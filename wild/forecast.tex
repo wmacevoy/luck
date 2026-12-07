@@ -1,0 +1,66 @@
+\chapter{Wild vignette: forecast calibration}\label{ch:forecast}
+
+\textit{Ingredients from Luck:} the Drive lever (find a model under which
+$\ell$ is uniform on $[0,1]$); the probability integral transform; the
+Kolmogorov--Smirnov-style summary of departures from uniformity; the
+coin-luck reading of a calibration deficit.
+
+\section{The forecaster's bargain}
+
+A weather service issues probabilistic forecasts: each day, a probability
+$\hat p_t$ that it will rain.  The verification problem is older than the
+service: \emph{is the forecaster well-calibrated?}  The luck framing
+gives a one-line answer.
+
+If the forecasts are well-calibrated, then under the joint distribution
+of (forecast, outcome), the luck $\ell_t = \Prob(\text{outcome at least
+as common as observed} \mid \hat p_t)$ is uniform on $[0,1]$ across $t$.
+Calibration is exactly the Drive lever's success condition.  Departures
+from uniform are the calibration deficit; the size of the departure, in
+coin-luck units, is the verdict.
+
+\section{Reliability diagrams as luck histograms}
+
+\todo{Take a year of forecast/outcome pairs.  Bin by forecast probability;
+plot observed frequency against $\hat p$.  Re-cast the same plot as a
+histogram of $\ell_t$ values; show that calibration is a flatness
+statement on the second plot.  Compute coin-luck on the chi-square test
+of uniformity, with the Drive-lever interpretation.}
+
+\section{Sharpness vs.\ calibration}
+
+\todo{Two forecasters: one always predicts the climatological base rate
+(perfectly calibrated, useless); one predicts $0$ or $1$ deterministically
+(badly calibrated when wrong, very sharp).  Show how luck separates these:
+calibration is a Drive-lever question, sharpness is a different
+diagnostic.  The chapter argues that luck is the right way to talk about
+calibration but \emph{not} a substitute for proper scoring rules on
+sharpness.}
+
+\section{Recalibration as model-fitting}
+
+\todo{If $\ell_t$ is non-uniform, fit a monotone transformation
+$g\colon [0,1]\to[0,1]$ so that $g(\hat p_t)$ produces uniform luck.
+This is isotonic regression in disguise; recover it as a Drive-lever
+solution.  Show the coin-luck improvement before/after.}
+
+\section{Honest comparison: Brier score and log-loss}
+
+\todo{Brier and log-loss are the standard tools.  Tabulate, for the same
+forecast/outcome dataset: Brier, log-loss, mean coin-luck, and the
+calibration coin-luck from the uniformity test.  Argue that coin-luck is
+not better at scoring forecasts but is better at \emph{communicating}
+miscalibration to a non-statistical audience: ``the forecaster is off by
+$3$ coin-flips of evidence per day.''}
+
+\section{When the framework breaks}
+
+\paragraph{Serial correlation.}  Daily forecasts are not independent.
+The uniformity-of-luck test as written treats them as such; the
+coin-luck reading is too aggressive.  Block bootstrap or autoregressive
+correction is the fix.
+
+\paragraph{Forecasts of rare events.}  When $\hat p_t \ll 1$ uniformly,
+the discreteness of the outcome dominates the luck distribution and the
+uniformity test loses power.  Rare-event verification needs a different
+target distribution; flag this as future work.

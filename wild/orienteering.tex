@@ -1,0 +1,46 @@
+\chapter{Orienteering}
+
+\begin{quote}
+    There are lies, damned lies, and statistics.  \\
+    \hfill --- Mark Twain (attributed)
+\end{quote}
+
+In a world of uncertainty and noise often designed to inhibit clarity, you must first ask what you seek. The goal of luck is to seek insight and to explain that insight with clarity. We do this by limiting our tools and concepts, and to tune those concepts to the human mind.
+
+Clarity requires precision, and prefers simplicity. Here is our simple and precise definitiom of luck:
+\begin{quote}
+Given a model M and an observed event X, the luck of X is the probability of something happening that is more probable than X plus half the probability of something happening that is equally probable to X (including X itself).
+\end{quote}
+
+Luck has a nice combination of human and mathematical properties:
+\begin{itemize}
+\item \textit{Human:} Luck is a single number on the intuitive [0,1] scale, where 0 is impossibly unlucky and 1 is impossibly lucky, and 0.5 is average luck.
+\item \textit{Mathematical:}  With only knowledge of the model probabilities, luck is the {\em most uniform way} to do this.
+\end{itemize}
+
+Craps example: What is the luck $L(x)$ of getting $x=3$ as the sum of two dice? The fair dice model probabilites are $p(7)=6/36$, $p(6)=p(8)=5/36$, $p(5)=p(9)=4/36$, $p(4)=p(10)=3/36$, $p(3)=p(11)=2/36$, $p(2)=p(12)=1/36$. 
+So $\{Y>3|\text{fair dice}\}=\{7,6,8,5,9,4,10\}$ is the set of outcomes which are more likely than 3, and $\{Y = 3|\text{fair dice}\}=\{3,11\}$ are equally likely to 3, and $\{2,12\}$ are less likely than 3. So
+\[
+\begin{aligned}
+\Luck(3|\text{fair dice})&=\Prob(\{Y>3|\text{fair dice}\}) + \frac{1}{2} \Prob(\{Y=3|\text{fair dice}\}) \,, \\
+  &= 1\cdot \frac{6}{36}+2\cdot \frac{5}{36}+2\cdot \frac{4}{36}+2\cdot \frac{3}{36}+\frac{1}{2}\cdot 2 \cdot \frac{2}{36} \,, \\
+  &=\frac{30}{36}+\frac{2}{36}=\frac{32}{36}=\frac{8}{9} \\
+  &\approx 0.89 \,.
+\end{aligned}
+\]
+A luck of 89\% means you would have gotten a more likely outcome slightly less than 89\% of the time ($\frac{30}{36}\approx 83\%$), and you would have gotten a less likely outcome slightly less than $100\%-L\approx 11\%$ of the time ($\frac{2}{36}\approx 6\%$), where ``slightly'' is precisely the second term of the luck formula, $\frac{2}{36}\approx 6\%$, which is precisely the gap between unluckier and luckier outcomes.
+
+Lots of 9's or 0's in luck becomes a human sense of lucky or unlucky, but a formula to convert Luck to a coin flip concept is:
+\[
+\Coin = \log_2\left(\frac{\Luck}{1-\Luck}\right),
+\]
+It is natural to think of tails as unlucky and heads as lucky, so $C$ is positive when $L > 0.5$ and negative when $L < 0.5$.  The magnitude of $C$ is the number of flips of evidence against the model --- e.g.\ $C = +4$ means the observed event is as unlikely as getting four heads in a row. For our two-die-sum example, $C(3)=\log_2(\frac{32/36}{4/36})=\log_2 8=3$ exactly, which feels a little lucky --- three heads in a row. Nothing to write home about.
+
+For a $C-\Coin$ event, it will take about $2^{|C|}$ trials to see a single event as lucky or unlucky the one just observed. A nice fact is $2^{10}$ is about $1000$, so every increase of 10 in $|C|$ is about 1000 times less likely to happen. For $|C|=30$, either (a) a one-in-a-billion event just happened, or (b) the model is wrong. Seeing $|C|\geq 100$ defies all bounds on reason for option (a), so only (b) remains: the model must be wrong. This is what is called a \textit{statistical proof}. At $|C|=100$, you are about as likely to get a wrong result (3 simultaneous bit errors, enough to be missed even by server grade error-correcting computer memory); more is just statistical theater.
+
+For the craps example, there is nothing outrageous about $C=3$. But what if the dice were loaded? Seeing a single event does not usually reveal that much. But luck has a few remaining superpowers.
+
+\begin{itemize}
+\item \textit{Z-Luck} is \emph{almost normal} with $\mu=0$ and $\sigma=1/\sqrt{2}$: If $Luck$ is uniform (there is no better), then $z_L=\erf^{-1}(2L-1)$ is normally distributed with $\mu=0$ and $\sigma=1/\sqrt{2}$, \marginnote{There are various normalizations of $\erf$. We use $\erf(x) = \frac{2}{\sqrt{\pi}} \int_0^x e^{-y^2} dy$.} 
+\end{itemize}
+

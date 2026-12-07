@@ -1,0 +1,268 @@
+\chapter{Reading and combining trials}\label{ch:trials}
+
+\textit{Ingredients from Luck:} the definition $L(x) = |\Omega(x)| +
+\tfrac{1}{2}|\omega(x)|$; the coin-luck $C = \log_2(L/(1-L))$; the
+combination of luck across independent experiments (\textit{Luck},
+``Combining Luck Exactly''), which this chapter leans on hardest; and the
+tea test of ``\nameref{ch:tea},'' which turns out to be the model for a
+two-arm trial.
+
+\textit{This chapter is a toy.}  The drug, the disease, the mechanism, and
+the numbers are illustrative.  No clinical claim is intended; the only
+purpose is to walk a single story end to end.  Every number below comes
+from simulating the hidden model, and \texttt{python/lethean.py}
+regenerates all of them.
+
+\section{Lethean}
+
+\emph{Lethean} is a fictional drug being investigated for slowing the
+onset of Alzheimer's disease.  The hidden model --- the truth, which no
+investigator in this chapter knows --- is:
+
+\begin{quote}\itshape Lethean halves the five-year Alzheimer's incidence
+in patients who never had chickenpox.  In patients who did, the drug has
+no effect.\end{quote}
+
+Chickenpox is common in the trial population: about $80\%$ had it, since
+they were born before the vaccine.  Untreated, five-year incidence is
+$20\%$ for everyone.  So the drug takes the $20\%$ of patients who never
+had chickenpox from $20\%$ incidence down to $10\%$, and does nothing for
+the rest.  Averaged over everyone, incidence moves from $20\%$ to
+$0.8 \cdot 20\% + 0.2 \cdot 10\% = 18\%$.  A real effect, diluted to two
+percentage points.
+
+Every reading in this chapter is against the same null model: \emph{Lethean
+does nothing.}
+
+\section{Ten small trials}
+
+Start with the simplest design.  Give Lethean to $100$ patients, count the
+cases of Alzheimer's after five years, and compare with the known $20\%$
+baseline.  Under the null the count $X$ is binomial, $p_i = \Prob(X=i) =
+\binom{100}{i}\, 0.2^i\, 0.8^{100-i}$, and the luck of a count $k$ is the
+probability of every count more probable than $k$, plus half of those
+exactly as probable:
+\begin{equation*}
+  L(k) = \sum_{i\,:\,p_i>p_k} p_i \;+\; \frac{1}{2}\sum_{i\,:\,p_i=p_k} p_i\,.
+\end{equation*}
+This is not a tail sum over $i<k$: the counts more probable than $k$ lie on
+both sides of the expected $20$.  Ten such trials:
+\begin{center}
+\begin{tabular}{crccc}
+\toprule
+trial & cases & $L$ & $C$ & $z_L$ \\
+\midrule
+1  & 16 & 0.651 & $+0.9$ & $+0.23$ \\
+2  & 17 & 0.507 & $+0.0$ & $-0.02$ \\
+3  & 19 & 0.148 & $-2.5$ & $-0.52$ \\
+4  & 23 & 0.583 & $+0.5$ & $+0.10$ \\
+5  & 15 & 0.764 & $+1.7$ & $+0.48$ \\
+6  & 23 & 0.583 & $+0.5$ & $+0.10$ \\
+7  & 24 & 0.711 & $+1.3$ & $+0.35$ \\
+8  & 20 & 0.050 & $-4.3$ & $-0.65$ \\
+9  & 19 & 0.148 & $-2.5$ & $-0.52$ \\
+10 & 12 & 0.961 & $+4.6$ & $+1.36$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Trial~8 looks unlucky and trial~10 lucky.  Trial~8 is exactly the baseline,
+$20$ cases, the single most probable count --- too typical, $C = -4.3$.
+Trial~10 has $12$ cases, $C = +4.6$.  Among ten trials, one of each is
+about what chance delivers, and the combination rule says so: the ten
+radii combine to $z_L = +0.004$, $C = +0.1$.  Pooled, the ten trials are
+$188$ cases in $1000$ patients, $C = +0.9$.  The drug works, and ten small
+trials cannot see it, separately or together.
+
+\section{Study 1}
+
+A proper trial randomizes.  Study~1 enrols $600$ patients, gives Lethean to
+$300$ and a placebo to the other $300$, and waits five years: $60$ cases in
+the control arm, $52$ in the treated arm.
+
+Under the null, the drug is irrelevant: $112$ patients were going to get
+Alzheimer's whichever arm they were in, and randomization decided which
+$300$ of the $600$ were treated.  That is the tea test again --- $600$
+cups, $112$ of them ``milk first,'' and a lady who picks $300$ --- and the
+luck of the treated arm's $52$ cases is read exactly the same way, from
+the hypergeometric distribution.  (This is Fisher's exact test, read as
+luck.)  The answer is $L = 0.595$, $C = +0.6$.
+
+Read in isolation, Study~1 is unremarkable.  The investigators write it up
+as a null finding, propose a larger follow-up, and the journal asks for
+revisions.
+
+\section{Why a single study cannot see it}
+
+The effect is small because it is averaged over a factor the study does
+not record.  In the $20\%$ of patients who never had chickenpox, Lethean
+is doing real work: incidence drops from $20\%$ to $10\%$.  In the other
+$80\%$, nothing happens.  Mixed together, the effect is
+$0.8 \cdot 0\% + 0.2 \cdot 10\% = 2\%$.
+
+This is \emph{moderator dilution}.  A trial powered to detect a ten-point
+effect in the patients it helps needs roughly $(10/2)^2 = 25$ times as
+many patients to detect the two-point effect in everyone.  At $300$ per
+arm, a single study of Lethean has a typical coin-luck of about $+0.5$;
+only one study in fifty reaches $C > 7$.
+
+\section{Twenty more studies}
+
+Studies~2 through~21 repeat the design.  This is a typical programme ---
+of $2000$ simulated programmes, it is the one whose pooled reading (below)
+is closest to the median --- chosen for being typical, not for its story:
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{crrr@{\hspace{1.5em}}crrr}
+\toprule
+study & control & treated & $C$ & study & control & treated & $C$ \\
+\midrule
+1  & 60 & 52 & $+0.6$ & 12 & 53 & 63 & $+1.2$ \\
+2  & 61 & 67 & $-0.3$ & 13 & 58 & 53 & $-0.6$ \\
+3  & 64 & 56 & $+0.5$ & 14 & 66 & 50 & $+3.2$ \\
+4  & 58 & 66 & $+0.5$ & 15 & 67 & 52 & $+2.8$ \\
+5  & 63 & 67 & $-1.2$ & 16 & 44 & 53 & $+1.1$ \\
+6  & 60 & 50 & $+1.3$ & 17 & 64 & 64 & $-4.6$ \\
+7  & 60 & 64 & $-1.1$ & 18 & 70 & 50 & $+4.5$ \\
+8  & 56 & 50 & $-0.1$ & 19 & 58 & 55 & $-1.6$ \\
+9  & 62 & 44 & $+4.1$ & 20 & 51 & 44 & $+0.4$ \\
+10 & 61 & 42 & $+4.6$ & 21 & 62 & 40 & $+5.8$ \\
+11 & 51 & 40 & $+1.9$ &    &    &    &        \\
+\bottomrule
+\end{tabular}
+\end{center}
+No single study is decisive.  A few are lucky.  In several, the treated
+arm did \emph{worse}.  Study~17 is too typical: $64$ cases in each arm, the
+most probable split there is.  There are two honest ways to read all of
+them together.
+
+\paragraph{Combining the studies' luck.}  The rule from \textit{Luck}
+translates each study's luck exactly into the radius of a normal outcome
+with the same luck, and adds the radii in quadrature: $R^2 = 31.5$ on
+$21$ degrees of freedom, $z_L = +1.1$, combined $C = +3.8$.  Something,
+but not much.
+
+\paragraph{Pooling the patients.}  The studies share a design and a
+population, so they can also be read as one trial of $12\,600$ patients:
+$1249$ cases in $6300$ controls ($19.8\%$), $1122$ in $6300$ treated
+($17.8\%$).  The same null, the same hypergeometric luck: $C = +8.0$.
+
+\paragraph{Why they differ.}  Luck belongs to whatever was observed.
+Combining the studies' luck reads twenty-one separate tables and asks
+whether they are, together, less typical than chance.  It is blind to
+direction by design: a study where the treated arm did worse counts as a
+departure from ``no effect'' just as one where it did better, and a study
+that is too typical, like Study~17, pulls the total back.  Pooling reads
+one table and asks about one difference, so a shared shift in one
+direction accumulates in a single place instead of spreading over
+twenty-one.  Neither modifies the tool; they are the same definition
+read on two different observations, answering two different questions.
+Pool when the studies share a design and a population, as these do.
+Combine their luck when they cannot be pooled --- different measures,
+different populations, different designs --- which is exactly when no
+other summary is available.
+
+\section{Watching it accumulate}
+
+Read the programme as it happens:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+studies so far & combined $C$ & pooled $C$ \\
+\midrule
+$1$  & $+0.6$ & $+0.6$ \\
+$5$  & $-1.8$ & $-3.7$ \\
+$10$ & $+1.4$ & $+2.8$ \\
+$15$ & $+2.3$ & $+5.3$ \\
+$21$ & $+3.8$ & $+8.0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+After five studies the pooled reading is \emph{unlucky}: the two arms
+agree a little too well, $C = -3.7$.  That is the moment programmes get
+cancelled.  It is also ordinary noise, and by the twenty-first study the
+pooled reading is eight coin-flips against chance.
+
+None of this depends on the programme shown.  Across the $2000$ simulated
+programmes, a single study has a median coin-luck of $+0.5$; the combined
+luck of all twenty-one, $+2.6$; the pooled reading, $+8.0$, and it passes
+$C = 7$ in $60\%$ of programmes.  The two-point effect is real, invisible
+to any one study, and visible to the programme read as a whole.
+
+\section{For whom}
+
+The pooled reading says \emph{that} Lethean does something.  It cannot say
+\emph{for whom}.  Suppose the studies had recorded each patient's
+chickenpox history, and someone thought to split on it:
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & control & treated & $C$ \\
+\midrule
+never had chickenpox & $242/1266$ ($19.1\%$) & $126/1183$ ($10.7\%$) & $+27.9$ \\
+had chickenpox       & $1007/5034$ ($20.0\%$) & $996/5117$ ($19.5\%$) & $+0.0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The whole effect lives in a fifth of the patients, at twenty-eight
+coin-flips.
+
+The split works here because a hypothesis named it in advance.  Search
+through every recorded variable after the fact and some split will look
+lucky by chance; the honest fix, as in ``\nameref{ch:climate},'' is to fix
+the question before reading the answer.  Finding the split without being
+told is a different job: ask whether luck is uniform across patients under
+the ``same effect for everyone'' model, and look at who is systematically
+luckier than the model predicts.  That is the Drive lever, and a later
+chapter's work.  The Read lever found \emph{that} the drug works; the Drive
+lever finds \emph{for whom}.
+
+\section{When to use $\ell$, $L$, and $C$ in conversation}
+
+\begin{itemize}
+\item $\ell$: when reporting a number computed from data, with a noise
+  bar.
+\item $L$: when speaking analytically, in proofs and thresholds.
+\item $C$: when explaining to a non-statistician, or comparing rare
+  events across orders of magnitude.
+\end{itemize}
+
+The pooled reading is reportable in plain English: ``the evidence has
+accumulated to about eight coin-flips against chance.''  A regulator, a
+journalist, and a clinician can each act on that sentence; the
+arithmetic does not need to be re-explained each time.
+
+\section{Common mistakes}
+
+\paragraph{Treating each study's coin-luck as the final reading.}  A
+$|C| < 2$ result on a single underpowered study is not evidence of no
+effect; it is evidence that one study cannot see this effect.  Filing the
+finding as null, instead of as a contribution to a later combined
+reading, is the most expensive mistake in this chapter.
+
+\paragraph{Cancelling when the reading dips, or stopping when it peaks.}
+After five studies the pooled reading here was $C = -3.7$; after
+twenty-one it was $+8.0$.  Stopping a programme the first time $C$ crosses
+a threshold, in either direction, turns ordinary noise into a verdict.
+Fix the number of studies, or the stopping rule, in advance.
+
+\paragraph{Expecting the combined luck to point.}  Combining the studies'
+luck asks whether they are together less typical than chance, in any
+direction.  A study where the treated arm did worse is a departure like
+any other, not a contradiction.  If the question is about one shared
+direction and the studies can be pooled, pool them.
+
+\paragraph{Combining luck across non-independent studies.}  The combination
+rule assumes independence.  Studies that share recruitment pools, share
+an investigator, or were stopped on a peek at interim results violate it.
+The remedy is modelling the dependence, not pretending it is absent.
+
+\paragraph{Searching for subgroups after the fact.}  With enough recorded
+variables, some split will reach a large coin-luck by chance.  Name the
+split before reading it, or count the search as part of the model.
+
+\paragraph{Reading luck without naming the model.}  ``This trial is one in
+a million'' is meaningless without saying \emph{under what model}.  Every
+coin-luck statement carries a hidden ``\ldots\ under model $M$'' clause.
+In the Lethean story the right $M$ involves chickenpox, and no single study
+could see that --- which does not relieve the analyst of stating which $M$
+each reading is against.

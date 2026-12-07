@@ -1,0 +1,216 @@
+% PARKED -- not included in main.tex.  This was the old Chapter 2 ("Reading
+% and combining luck", the Lethean trial).  The tea chapter (tea.tex) replaced
+% it as the book's opening story.  Kept for its one distinctive idea, moderator
+% dilution (a drug that works only in the chickenpox-naive subgroup looks
+% nearly useless in the whole population), which belongs in a later
+% Drive-lever chapter on finding *for whom* something works.
+\chapter{Reading and combining luck}\label{ch:trial}
+
+\section{Lethean: a fictional drug for our example}
+
+\emph{Lethean}, is being investigated for slowing the
+onset of Alzheimer's disease. The hidden model is Lethean's true
+behavior:
+
+\begin{quote}\itshape Lethean halves the five-year Alzheimer's incidence
+in patients who never contracted chickenpox.  In patients who did, the
+drug has no effect.\end{quote}
+
+Chickenpox prevalence in the trial population is roughly $80\%$ (the
+trial draws from cohorts born before universal vaccination).  So the
+\emph{marginal} effect of the drug --- averaged over chickenpox status,
+which the early studies do not record --- is small: from a baseline
+incidence of $20\%$, the drug shifts incidence to about $18\%$.  A two
+percentage-point gap on study sizes that the funder can afford.
+
+Let's start with the basic question: without knowing the hidden chickenpox factor or the actual effect, you would like to know just, does it work at all?
+So $p_0=0.8$ and $p_1=0.2$ is the probabilties of not getting ($p_0$) vs getting ($p_1$) Alzheimer's if the drug is ineffective. This is the where the
+correct answer is yes, a little, ($P_0=0.82$ and $P_1=0.18$).
+
+Here are the outcomes of 10 trials with 100 participants:
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+trial & $x_{\text{alz}}$ & $L(x)$ \\
+\midrule
+1 & 16 & 0.65049124 \\
+2 & 17 & 0.50716948 \\
+3 & 19 & 0.14833736 \\
+4 & 23 & 0.58258519 \\
+5 & 15 & 0.76417216 \\
+6 & 23 & 0.58258519 \\
+7 & 24 & 0.71127427 \\
+8 & 20 & 0.04965011 \\
+9 & 19 & 0.14833736 \\
+10 & 12 & 0.96102798 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Case 8 and 10 look unlucky / lucky, there there are 10 trials, so that seems about right. Now lets append the $z_L$ scores
+
+
+The distribution for $n$ patients is binomial: $$\Prob(X=k) = \frac{n!}{k!(n-k)!} p^k (1-p)^{n-k}\,,$$ and so the luck is a simple sum over the outcomes more probable than $k$, plus half of those exactly as probable:
+\begin{align*}
+L(k) &= |\Omega(k)|+\frac{1}{2}|\omega(k)| \\
+     &= \sum_{i\,:\,p_i>p_k} p_i \;+\; \frac{1}{2}\sum_{i\,:\,p_i=p_k} p_i\,, \qquad p_i=\Prob(X=i)\,.
+\end{align*}
+The table above is this sum with $n=100$ and $p=p_1=0.2$.  It is not a tail sum over $i<k$: the outcomes more probable than $k$ lie on both sides of the mode.
+
+
+
+If the drug did not matter, then $\Prob(\text{altzheimers}|\text{lethean})=\Prob(\text{altheihmers})$. a )
+\textit{Ingredients from Luck:} the analytic luck $L(x) = |\Omega(x)| +
+\tfrac{1}{2}|\omega(x)|$; the empirical estimator $\ell$ with noise bar
+$\sqrt{L(1-L)/n}$; the coin-luck $C = \log_2(\ell/(1-\ell))$; and --- the
+piece this chapter leans on hardest --- the rule for combining luck
+across independent studies, so that a series of inconclusive readings
+can compound into a decisive one.
+
+\textit{This chapter is a toy.}  The drug, disease, mechanism, and
+numbers are illustrative.  No clinical claim is intended; the only
+purpose is to walk a single story end-to-end so the rest of the book has
+a concrete referent.
+
+
+The point of the toy is exactly this gap.  A single study cannot see it.
+Many studies, read together, can.
+
+\section{Study 1, read in isolation}
+
+\todo{$n = 300$ per arm; control incidence $59/300$, treatment incidence
+$53/300$.  Compute $\ell$ for the observed difference under the null
+``no effect'' model (Fisher's exact or the binomial proportions form).
+Convert to coin-luck $C \approx +0.6$.  Conclusion: indistinguishable
+from chance.  Pull-quote: ``the noise bar swallows the effect.''}
+
+Read in isolation, Study~1 is unremarkable.  The investigators write up
+the result as a null finding, propose a larger follow-up, and the
+journal asks for revisions.
+
+\section{Why a single study cannot see it}
+
+The marginal effect is small because the true effect is being averaged
+over a moderator the study does not record.  In the chickenpox-naive
+$20\%$ of the population, Lethean is doing real work: incidence drops
+from $20\%$ to $10\%$.  In the chickenpox-positive $80\%$, nothing
+happens.  Mixed together, the effect is the population-weighted average:
+$0.8 \cdot 0\% + 0.2 \cdot 10\% = 2\%$ absolute reduction.
+
+This is the \emph{moderator dilution} pattern.  A trial powered to detect
+a $10\%$ effect in the responsive subpopulation needs roughly
+$1/0.04 = 25$ times the sample size to detect the diluted $2\%$ marginal
+effect.  Power calculations done against the wrong target are how
+inconclusive results get published as null findings.
+
+\section{Combining luck across studies}
+
+Suppose Studies~$1,\dots,K$ are run independently, each producing a luck
+$\ell_k$ under the same null.  The combination rule from \emph{Luck}
+(``Combining Luck Exactly'') gives the joint luck: each $\ell_k$ translates
+exactly into the radius $r_k$ of a normal outcome with the same luck, and
+the radii add in quadrature, $R^2=\sum_k r_k^2$ on $K$ degrees of freedom.
+Coin-lucks do not add.  A study that points the other way --- an
+occasional ``hurt'' --- has $r_k$ near $0$ and pulls the total back toward
+typical, which is an expected outcome, not a contradiction; a real shared
+signal makes $R^2$ grow faster than $K$, and the combined coin-luck with
+it.
+
+This is the same arithmetic that makes meta-analysis work, recovered
+inside the luck framework.  The unification claim is that the analyst
+does not need a separate vocabulary --- ``combined $p$-value,''
+``Fisher's method,'' ``Stouffer's $Z$'' --- to do this.  One statistic,
+one combination rule.
+
+\section{Twenty more studies}
+
+\todo{Twenty additional studies, each with $C_k$ drawn from the same
+sampling distribution as Study~1: median around $+0.5$, standard
+deviation around $1.2$.  Show: (i)~each individual $C_k$ is unremarkable;
+(ii)~the combined $C_{1:21}$, by the book's rule, is well past the
+threshold for ``not chance.''  Plot the running combined coin-luck against $K$, with
+the noise band, to make the accumulation visible.  Annotate the
+crossing point at which the funder, in retrospect, ``should have
+known.''}
+
+The accumulated reading converts a sequence of inconclusive trials into
+a confident assertion that \emph{something} is going on.  What it does
+not yet say is \emph{what}.  Lethean works, but the trial record cannot
+tell the analyst it works only in the chickenpox-naive subgroup --- that
+fact requires a different lever.
+
+\section{Foreshadowing: when uniform luck breaks}
+
+If the analyst treats the combined dataset under the ``uniform effect
+across patients'' model, and asks the Drive-lever question --- \emph{is
+$\ell$ uniformly distributed across patients?} --- the answer is no.
+Some patients are systematically luckier than the model predicts; some
+are systematically unluckier.  The structure of \emph{which} patients
+is the moderator.  Chapter~\todo{forward-ref to the
+moderator-discovery chapter} runs that recipe.  The Read lever found
+\emph{that} the drug works; the Drive lever finds \emph{for whom}.
+
+This is the unification this book is selling.  Two questions, two
+levers, one statistic.
+
+\section{When to use $\ell$, $L$, and $C$ in conversation}
+
+\begin{itemize}
+\item $\ell$: when reporting a number computed from data, with a noise
+  bar.
+\item $L$: when speaking analytically, in proofs and thresholds.
+\item $C$: when explaining to a non-statistician, or comparing rare
+  events across orders of magnitude.
+\end{itemize}
+
+The combined-study coin-luck is reportable in plain English: ``the
+evidence has accumulated to roughly five coin-flips against chance.''
+A regulator, a journalist, and a clinician can each act on that
+sentence; the underlying arithmetic does not need to be re-explained
+each time.
+
+\section{The Read lever}
+
+Every Read chapter in this book applies the same recipe to a specific
+domain:
+\begin{enumerate}
+\item Identify the model under which luck is being read.
+\item Compute $\ell$ (or $L$, when tractable) for the observation.
+\item Convert to coin-luck $C$ for interpretation.
+\item Decide: act, investigate, combine with other studies, or update
+  the model.
+\end{enumerate}
+
+Step~4 is what changes by chapter.  In a single trial, ``decide'' may
+mean publish or not.  In a programme of trials, as here, ``decide'' may
+mean combine and re-read.  In quality control or fraud detection it
+means accept, reject, or escalate.  The first three steps are universal.
+
+\section{Common mistakes}
+
+\paragraph{Treating each study's coin-luck as the final reading.}  A
+$|C| < 2$ result on a single underpowered study is not evidence of no
+effect; it is evidence that one study cannot see this effect.  Filing
+the finding as null, instead of as a contribution to a future combined
+reading, is the most expensive mistake in this chapter.
+
+\paragraph{Combining luck across non-independent studies.}  The
+combination rule in \emph{Luck} assumes independence.  Trials that share
+recruitment pools, share an investigator, or were stopped on a peek at
+interim results violate it.  The remedy is modelling the dependence,
+not pretending it is absent.
+
+\paragraph{Stopping when $C$ first crosses a threshold.}  Sequential
+peeking inflates the apparent coin-luck.  The combination rule applies
+to studies whose stopping rules were fixed in advance; optional
+stopping turns ordinary noise into spurious signal at a rate that grows
+with the number of looks.
+
+\paragraph{Reading luck without naming the model.}  ``This trial is one
+in a million'' is meaningless without specifying \emph{under what
+distribution}.  Every coin-luck statement carries a hidden ``\dots
+under model $M$'' clause.  In the Lethean story, the entire point is
+that the right $M$ involves chickenpox, and no individual study could
+see that --- but that does not relieve the analyst of stating which
+$M$ each reading is against.

@@ -1,0 +1,81 @@
+\chapter{Chi-square luck and goodness-of-fit}\label{ch:chi2}
+
+\textit{Ingredients from Luck:} the multinomial luck and its normal
+approximation, $L \approx \mathrm{CDF}[\chi^2_{d-1}](t)$, where $t$ is the
+Pearson statistic of the observed counts; the asymptotic equivalence
+$-2\log p_{\mathrm{mn}} \to \chi^2_{d-1}$ for fixed $\boldsymbol\pi$ and
+growing $n$; the $\chi^2_k$ luck $L[\chi^2_k](x)$, with its conjugate point
+$x^*$, for an observation that is itself $\chi^2$-distributed; the
+noncentrality parameter $\lambda$ under model misspecification; no tie
+correction is needed in the continuous limit.
+
+\section{Why chi-square is the wild workhorse}
+
+Most working statisticians compute luck on the chi-square scale without
+calling it that.  The luck of the observed counts is
+$L \approx \mathrm{CDF}[\chi^2_{d-1}](t)$, so the goodness-of-fit
+$p$-value is its complement, $p = 1 - L$.  A small $p$-value is a lucky
+fit, with $L$ near $1$; a $p$-value near $1$, a fit too good to be chance,
+is an unlucky one, with $L$ near $0$ --- evidence against the model that
+the $p$-value convention rarely reads at all.  This chapter makes the
+identification explicit: chi-square luck is the large-sample face of
+multinomial luck, and the same Read lever applies.
+
+\paragraph{Two chi-square lucks.}  Luck belongs to whatever was observed.
+When the observation is a vector of counts, its luck is
+$\mathrm{CDF}[\chi^2_{d-1}](t)$ above.  When the observation is itself a
+$\chi^2$-distributed quantity --- a sample variance, say --- its luck is
+the main text's $L[\chi^2_k](x) = |\mathrm{CDF}(x) - \mathrm{CDF}(x^*)|$,
+which uses the conjugate point $x^*$ and is a different function of $x$.
+The goodness-of-fit statistic $t$ summarises the counts; it is read with
+the first.
+
+The trade is honest: chi-square luck is easier to compute (one cdf
+evaluation) but loses the discrete tie structure that the small-$n$
+multinomial keeps.  Below the rule-of-thumb of $\min_i n\pi_i \gtrsim 5$,
+fall back to the recipes in ``\nameref{ch:dice}.''
+
+\section{Reading a chi-square statistic as luck}
+
+\todo{Worked example: $\chi^2 = 18.3$ on $k=10$ degrees of freedom.
+Compute $L = \mathrm{CDF}[\chi^2_{10}](18.3) \approx 0.950$ directly;
+convert to coin-luck, $C \approx +4.2$.  Compare to the
+``$p < 0.05$'' verdict and to the coin-luck verdict, side by side.
+Discuss why $C \approx +4$ is more legible than $p \approx 0.05$ when the
+audience does not have a calibrated prior on small probabilities.}
+
+\section{Power, noncentrality, and the Drive lever}
+
+\todo{When the null is wrong, $\chi^2$ is noncentral with parameter
+$\lambda$ that grows linearly in $n$.  This is the ``Drive'' face: by
+choosing $n$ to make the luck large (the coin-luck high) under a target
+alternative, the analyst is fitting an experimental design rather than a
+model.  Sketch a
+sample-size calculation in coin-luck units rather than power units.}
+
+\section{Worked example: histogram fit}
+
+\todo{Bin a sample of $n=200$ continuous observations into $d=10$ bins;
+compare to a hypothesised density.  Produce $\ell$ in three ways:
+(i)~chi-square cdf; (ii)~Monte~Carlo of the multinomial luck;
+(iii)~empirical bootstrap.  Show that all three agree to within their
+noise bars when $n$ is large enough; show where the chi-square form
+breaks first.}
+
+\section{Common mistakes}
+
+\paragraph{Using the chi-square form when cells are sparse.}  The
+asymptotic identification fails, and
+$\mathrm{CDF}[\chi^2_{d-1}](t)$ no longer tracks the multinomial luck.  Bin merging
+or the exact multinomial is the fix --- not a different test.
+
+\paragraph{Confusing the test statistic with luck.}  $\chi^2 = 18.3$ is
+not a luck; it is an input to luck.  The unification only kicks in once
+the cdf is applied.  Reporting the statistic without the cdf is the same
+mistake as reporting $-\log p$ without applying $L$.
+
+\paragraph{Treating degrees of freedom as a tuning knob.}  $k$ is a
+property of the model and the constraints, not a parameter the analyst
+picks.  Every constraint estimated from the data costs one degree of
+freedom; forgetting this inflates coin-luck by a fixed offset that
+masquerades as evidence.

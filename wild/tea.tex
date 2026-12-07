@@ -1,0 +1,197 @@
+\chapter{The lady tasting tea}\label{ch:tea}
+
+\textit{Ingredients from Luck:} the definition $L(x) = |\Omega(x)| +
+\tfrac{1}{2}|\omega(x)|$, the probability of an outcome more probable
+than $x$ plus half the probability of those exactly as probable; and the
+coin-luck $C = \log_2(L/(1-L))$.  Nothing else.  Every number in this
+chapter can be checked by hand.
+
+\section{The story}
+
+In the 1920s, at an afternoon tea at the Rothamsted Experimental Station
+in England, Ronald Fisher offered a cup to Muriel Bristol, a biologist who
+studied algae there.  She declined it: he had poured the milk after the
+tea, and she preferred milk first.  She could, she said, taste the
+difference.
+
+The story is usually told as Fisher being skeptical.  What he did next is
+the part that matters.  Instead of arguing, he designed a test, and he
+designed it so that the answer would mean something whichever way it
+came out.  Fisher built a chapter of \textit{The Design of Experiments}
+(1935) around her claim.  David Salsburg named his history of
+twentieth-century statistics after her: \textit{The Lady Tasting Tea}
+(2001).  It is not the birth of statistics --- that is centuries older ---
+but it is a fair claim to the birth of the randomized experiment.
+
+Salsburg reports that she got every cup right.  Treat that as legend; the
+design is the history.
+
+\section{The design}
+
+Pour eight cups: four with the milk first, four with the tea first.
+Present them in a random order.  Tell her there are four of each, and ask
+her to sort them into two groups of four.
+
+Because she knows there are four of each, only one number matters: $k$,
+how many of the four milk-first cups she puts in her milk-first group.
+There are $\binom{8}{4} = 70$ ways to choose four cups from eight.  If she
+is guessing, each is equally likely, and the number of ways to get exactly
+$k$ right is $\binom{4}{k}\binom{4}{4-k}$:
+\begin{center}
+\begin{tabular}{crccc}
+\toprule
+$k$ right & ways & $P(k)$ & $L(k)$ & $C(k)$ \\
+\midrule
+$4$ & $1$  & $1/70$  & $69/70$ & $+6.1$ \\
+$3$ & $16$ & $16/70$ & $52/70$ & $+1.5$ \\
+$2$ & $36$ & $36/70$ & $18/70$ & $-1.5$ \\
+$1$ & $16$ & $16/70$ & $52/70$ & $+1.5$ \\
+$0$ & $1$  & $1/70$  & $69/70$ & $+6.1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The luck of a perfect score}
+
+The model is ``she is guessing.''  Suppose she gets all four right.  The
+outcomes more probable than $k=4$ are $k=1,2,3$, with probability
+$68/70$.  The outcomes exactly as probable are $k=0$ and $k=4$, with
+probability $2/70$, and luck counts half of them:
+\[
+  L(4) = \frac{68}{70} + \frac{1}{2}\cdot\frac{2}{70} = \frac{69}{70}
+  \approx 0.986\,, \qquad
+  C(4) = \log_2 \frac{69/70}{1/70} = \log_2 69 \approx 6.1\,.
+\]
+A perfect score is about as lucky as six heads in a row.  Fisher's
+$p$-value for it is $1/70$, which here is exactly $1-L$.
+
+Read the other rows the same way.  Three right has $C = +1.5$ --- one and
+a half heads in a row, nothing to act on --- even though ``three out of
+four'' sounds good.  Fisher said as much: only a perfect score was worth
+anything in this design.
+
+\section{Getting them all wrong}
+
+Now suppose she gets all four \emph{wrong}.  Fisher's test looks only at
+how many she gets right, so it reads $k=0$ as no ability at all.
+
+Luck reads it as $C = +6.1$, exactly as lucky as a perfect score, because
+$k=0$ is exactly as improbable under guessing as $k=4$.  And luck is
+right.  A lady who sorts every cup into the wrong group can taste the
+difference perfectly; she has the names backwards.  Luck did not need to
+be told which direction counts.  It only asks how probable the outcome is
+under the model, and ``guessing'' does not produce a perfect sort in
+either direction.
+
+\section{Too typical}
+
+The most probable result is $k=2$, two right and two wrong, with
+$C = -1.5$.  Once, that is nothing: guessing produces it more than half
+the time.
+
+Suppose instead the test is run on ten afternoons and she gets exactly two
+right every time.  Each session alone is unremarkable.  Together they are
+not.  The ten sessions are one combined experiment, with $5^{10}$ possible
+records, and the definition of luck applies to it directly: add up the
+probability of every record more probable than ten twos, plus half of
+those exactly as probable.  The answer is $L \approx 0.00065$, or
+$C \approx -10.6$.  Guessing almost never lands on the middle every
+single time.  Twenty such sessions give $C \approx -20.2$.
+
+That is the unlucky side of luck: an outcome too typical to be chance.
+Something other than guessing is producing those twos --- a lady avoiding
+a confident answer, or an experimenter whose cups are not as random as he
+thinks.
+
+\section{Many afternoons}
+
+The same arithmetic combines sessions that go well.  Over five afternoons:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+correct, by session & combined $C$ \\
+\midrule
+$4,4,4,4,4$ & $+26.7$ \\
+$4,4,3,4,4$ & $+20.3$ \\
+$4,4,2,4,4$ & $+18.7$ \\
+$3,1,3,3,1$ & $+2.7$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+One bad afternoon costs about eight coin-flips of evidence, and leaves
+eighteen.  An occasional miss is an expected outcome, not a refutation.
+
+Five sessions have only $5^5 = 3125$ possible records, so the combined
+luck can be computed exactly, by listing them.  This is the definition of
+luck applied to the combined experiment, nothing more.  The normal
+translation in \textit{Luck} (``Combining Luck Exactly'') is the tool for
+when listing is impossible; with tie sets as large as these ($k=1$ and
+$k=3$ together carry $32/70$ of the probability) it is only approximate,
+and here it would read the five perfect sessions as $C \approx +16$.  With
+data this small, there is no reason to approximate.
+
+\section{Why eight cups}
+
+Fisher could have used six cups, three of each.  Then there are only
+$\binom{6}{3} = 20$ ways to sort them, and a perfect score has $L =
+19/20$, $C = \log_2 19 \approx 4.2$ --- the same coin-luck as the
+$p = 0.05$ in ``\nameref{ch:chi2}.''  Each extra pair of cups buys almost
+two more coin-flips:
+\begin{center}
+\begin{tabular}{cc}
+\toprule
+cups & $C$ for a perfect score \\
+\midrule
+$6$  & $4.2$ \\
+$8$  & $6.1$ \\
+$10$ & $8.0$ \\
+$12$ & $9.9$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+A design is a choice of how many coin-flips of evidence a perfect
+performance can earn.
+
+\section{The design is part of the model}
+
+Suppose she had not been told there were four of each, and each cup had
+been milk-first on the flip of a coin.  Then the model is eight
+independent fair guesses, a perfect score has probability $1/256$, and
+its luck is $L = 255/256$, $C = \log_2 255 \approx 8.0$.
+
+Same cups, same answers, different model, different luck.  Telling her
+``four of each'' is information she can use, so it belongs in the model.
+Every luck statement carries a hidden ``\ldots\ under model $M$'' clause,
+and here $M$ includes what the lady knew.
+
+\section{The Read lever}
+
+Every Read chapter in this book applies the same recipe to a specific
+domain:
+\begin{enumerate}
+\item Identify the model under which luck is being read: here, guessing,
+  with four of each known.
+\item Compute $L$ (or its estimate $\ell$ from a sample, when $L$ is out of
+  reach).  Here $L$ is exact.
+\item Convert to coin-luck $C$ for interpretation.
+\item Decide: act, investigate, run more sessions, or update the model.
+\end{enumerate}
+Step~4 is what changes by chapter.  The first three steps are universal.
+
+\section{Common mistakes}
+
+\paragraph{Reading only one tail.}  Counting only correct answers misses
+the lady who has the names backwards.  Luck reads both directions without
+being told.
+
+\paragraph{Calling three out of four a success.}  It is $C = +1.5$.  In a
+small experiment, ``mostly right'' is mostly chance.
+
+\paragraph{Leaving the design out of the model.}  Telling her ``four of
+each'' changes the luck of a perfect score from $C \approx 8.0$ to
+$C \approx 6.1$.  The model is the whole procedure, not just the cups.
+
+\paragraph{Stopping when $C$ first crosses a threshold.}  If sessions are
+added until the combined coin-luck looks impressive and then stopped,
+ordinary noise turns into apparent evidence.  Fix the number of sessions
+in advance.

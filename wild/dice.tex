@@ -1,0 +1,70 @@
+\chapter{Multinomial luck: dice and categorical data}\label{ch:dice}
+
+\textit{Ingredients from Luck:} the multinomial luck $\Luck_{\mathrm{mn}}$
+defined via the level sets of the multinomial pmf; the log-probability
+$\log p(k_1,\dots,k_d \mid n,\boldsymbol\pi)$; the chi-square approximation
+$-2\log p \approx \chi^2_{d-1}$ in the large-$n$ limit; the tie-correction
+$\tfrac{1}{2}|\omega|$ on the equiprobable level set.
+
+\section{From two faces to many}
+
+``\nameref{ch:tea}'' read luck off a table: five possible outcomes, ranked
+by probability, so that luck rises from the most probable outcome to the
+least probable ones at \emph{both} ends --- not a one-sided tail.  The natural extension is a $d$-faced die rolled $n$
+times, producing counts $(k_1,\dots,k_d)$ with $\sum k_i = n$, under a
+model $\boldsymbol\pi = (\pi_1,\dots,\pi_d)$.
+
+Three things change, all of them mild:
+\begin{itemize}
+\item Outcomes are no longer linearly ordered, so ``tail'' has to be
+  defined by the level sets of $p$, not by the sign of a deviation.
+\item Ties on the equiprobable surface are common for small $n$ and
+  symmetric $\boldsymbol\pi$; the $\tfrac{1}{2}|\omega|$ correction is no
+  longer cosmetic.
+\item Direct enumeration of $\Omega(x)$ is exponential in $d$; the chapter
+  on computation gives the recursive and Monte~Carlo estimators that make
+  it tractable.
+\end{itemize}
+
+\section{The fair-die test}
+
+\todo{$d=6$, $n=60$ rolls, observed counts $(8, 12, 9, 11, 13, 7)$.
+Compute $\ell$ under the fair-die model two ways: (i) recursive
+enumeration over the simplex of count vectors, (ii) Monte~Carlo from
+$\mathrm{Multinomial}(60, \mathbf{1}/6)$.  Convert to coin-luck.  Show the
+$\sqrt{\ell(1-\ell)/n}$ noise bar on the Monte~Carlo estimate.}
+
+\section{Loaded-die detection}
+
+\todo{Same data, alternative model $\pi_5 = 1/4$, others $3/20$.  Show
+that the observation has $C \approx \dots$ under fair, $C \approx \dots$
+under loaded.  The two coin-lucks are read side by side, each against its
+own model; their difference is \emph{not} the log-likelihood ratio, since
+$C$ is the log-odds of a rank, not of a probability.  When both models are
+fully specified, Neyman--Pearson's likelihood ratio is the sharper test;
+say so, and use the side-by-side reading to anchor the Read lever's
+decision step.}
+
+\section{When $d$ grows: sparse multinomials}
+
+\todo{Vocabulary-style problem: $d = 10\,000$, $n = 200$, most cells zero.
+Naive luck breaks because the equiprobable level set dominates.  Sketch
+the smoothed/regularised estimator.  Forward-reference to the chi-square
+chapter, which handles this regime via $-2\log p$ directly.}
+
+\section{Common mistakes}
+
+\paragraph{Comparing $\ell$ across different $d$.}  A coin-luck of $+5$
+under $d=2$ is not the same evidence as $+5$ under $d=100$; the noise
+floor depends on the size of the sample space.  Always read coin-luck
+\emph{relative to} a calibrated reference distribution from the same
+model class.
+
+\paragraph{Forgetting the tie correction.}  For small $n$ on a symmetric
+$\boldsymbol\pi$, $|\omega|$ can be a sizeable fraction of the simplex.
+Dropping the $\tfrac{1}{2}$ shifts $\ell$ by a non-negligible amount and
+biases the coin-luck systematically.
+
+\paragraph{Conditioning on $n$.}  The multinomial conditions on the total;
+if your data-generating process has random $n$ (Poisson sampling), the
+right luck is computed under the joint model, not the multinomial alone.

@@ -1,0 +1,75 @@
+\chapter{Wild vignette: quality control and acceptance sampling}\label{ch:quality}
+
+\textit{Ingredients from Luck:} the Read lever in a single-decision
+context; the coin-luck threshold $C^*$ as an acceptance criterion;
+operating-characteristic curves as the calibration of $C^*$ against
+producer's and consumer's risk.
+
+\section{The acceptance problem}
+
+A factory ships lots of $N$ items.  The buyer samples $n$ of them, finds
+$k$ defective, and must decide: accept the lot, reject it, or sample
+more.  Classical acceptance sampling solves this with binomial tail
+probabilities and pre-tabulated plans.  The luck framing reproduces the
+same plans and makes the threshold legible.
+
+Under the producer's claim ``defect rate is at most $\pi_0$,'' the
+observed $k$ has a luck $\ell$ on the binomial$(n, \pi_0)$.  A coin-luck
+threshold $C^*$ (e.g.\ $C^* = +4$, ``four flips of evidence against the
+claim'') yields a decision rule: reject if $C(k) > C^*$.  The
+operating-characteristic curve is recovered by sweeping the true defect
+rate $\pi$ and computing the rejection probability.
+
+\section{Single sampling plan in coin-luck}
+
+\todo{Worked example: $N=1000$, $n=80$, $\pi_0 = 0.02$.  Tabulate, for
+$k = 0,1,\dots,8$: the luck $\ell$, the coin-luck $C$, and the
+accept/reject decision at $C^* = 3, 4, 5$.  Compare to the published
+ANSI/ASQ Z1.4 plan with the same $\pi_0$.  Show that the luck plan and
+the classical plan agree to within one item at the boundary.}
+
+\section{Double sampling and sequential decisions}
+
+\todo{When the first sample is ambiguous ($|C| < C^*$), draw a second.
+Combine the two samples via the joint binomial and recompute coin-luck.
+Show that this is exactly Wald's sequential probability ratio test in
+coin-luck units, and that the stopping boundaries are flat lines on the
+$C$ scale.  This is the cleanest case where luck \emph{simplifies}
+the classical formulation, not merely matching it.}
+
+\section{Process drift: the Drive lever appears}
+
+\todo{Across many lots, defect rates drift.  The Drive lever fits a slowly
+varying $\hat\pi_t$ such that the per-lot luck is uniform.  This is a
+control chart in disguise: the standard CUSUM and EWMA charts are
+recovered as specific Drive-lever solutions.  Show side-by-side: a
+Shewhart chart, a CUSUM, and the luck-uniformity chart on the same
+factory data.}
+
+\section{Honest comparison: classical OC curves}
+
+\todo{The classical OC curve plots $P(\text{accept})$ vs.\ true defect
+rate.  The luck-OC curve plots the same thing with the threshold
+parametrised in coin-luck units.  Argue that the classical plan wins on
+brevity (one number, the AQL); the luck plan wins on
+\emph{transferability} --- the same $C^*$ used in this chapter is the
+same $C^*$ used in the forecast and chi-square chapters.  One threshold
+for many problems is the unification claim of the book.}
+
+\section{Common mistakes}
+
+\paragraph{Adjusting $C^*$ per problem.}  The whole point of the
+unification is a stable threshold across domains.  If you find yourself
+re-tuning $C^*$ chapter by chapter, the model is wrong, not the
+threshold.
+
+\paragraph{Ignoring lot-to-lot dependence.}  Successive lots from the
+same supplier are correlated.  Per-lot luck is fine; \emph{aggregate}
+luck across lots needs the dependence modelled or the coin-luck reading
+overstates the evidence.
+
+\paragraph{Using luck where utility is asymmetric.}  Acceptance sampling
+in safety-critical domains has wildly asymmetric costs (a defective
+pacemaker is not a defective shoelace).  Luck reads the evidence; the
+decision still needs a loss function.  The book is honest that luck is
+a unification of \emph{reading}, not of \emph{deciding}.

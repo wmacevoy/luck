@@ -15,8 +15,10 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\Z}{\mathbb{Z}}
 \DeclareMathOperator{\Luck}{Luck}
+\DeclareMathOperator{\Coin}{Coin}
 \DeclareMathOperator{\Prob}{Prob}
 \DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\erf}{erf}
 
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
@@ -50,13 +52,21 @@
 \tableofcontents
 
 \mainmatter
-
+\part{Understanding}
+\include{tea}
+\include{orienteering}
+% \include{techniques}
 \part{Reading Luck}
-\include{coin}
+\include{trials}
+\include{dice}
+\include{chi2}
 % \include{calibration}
 % \include{decision}
 
-\part{Computing with Luck}
+\part{Wild Applications}
+\include{climate}
+\include{forecast}
+\include{quality}
 % \include{engine}
 % \include{testing}
 % \include{selection}

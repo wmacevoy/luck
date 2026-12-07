@@ -1,0 +1,198 @@
+\chapter{Wild vignette: climate change}\label{ch:climate}
+
+\textit{Ingredients from Luck:} the Drive lever (under \(H_0\) the
+running-record indicator at year \(y\) is exactly Bernoulli\((1/y)\)); binom-luck
+estimated by Monte Carlo over a discrete H\(_0\) distribution; the exact
+combination of luck across independent experiments (\textit{Luck},
+``Combining Luck Exactly''); pre-registration as a substitute for
+distributional assumptions.
+
+\section{The motivating joke}
+
+A going joke is that the leading cause of statistics is smoking.  So let's
+start with something obvious --- global warming.
+
+If a game is the same each time it is played, then the maximum should appear
+less and less often as the record lengthens.  If the game changes (better
+running shoes, technique, climate) then the maximum should appear more
+often.  Concretely, if the annual mean temperature at a site is stationary,
+the chance that year \(y\) sets a new running maximum is exactly \(1/y\),
+and these events are independent across \(y\).
+
+That last sentence is the lever.  It is an \emph{exact} statement that holds
+under exchangeability of years --- weaker even than identically distributed
+--- and it makes no parametric assumption about the temperature distribution.
+The records test that follows needs nothing more.
+
+\section{Records-luck at a single site}
+
+Take Verkhoyansk, Siberia (GHCN-Daily \texttt{RSM00024266}, $77$ complete
+years \(1927\)--\(2018\)).  Form the indicator vector
+\(m = (m_1, m_2, \ldots, m_N)\) with \(m_y = 1\) iff \(T_y > \max(T_1, \ldots,
+T_{y-1})\).  Under \(H_0\), the joint probability of an observed pattern is
+\begin{equation}\label{eq:records-h0}
+  P(m \mid H_0) \;=\; \prod_{y=1}^{N} \left(\frac{1}{y}\right)^{m_y}
+                                       \left(1-\frac{1}{y}\right)^{1-m_y}.
+\end{equation}
+The luck of the observed pattern is the luck of ``\nameref{ch:tea}'', taken over
+all \(2^N\) record patterns:
+\begin{equation}\label{eq:records-luck}
+  \begin{split}
+  L \;=\;& \Pr\nolimits_{H_0}\!\left( P(M \mid H_0) > P(m_{\text{obs}} \mid H_0)\right) \\
+        &+ \tfrac{1}{2}\,\Pr\nolimits_{H_0}\!\left( P(M \mid H_0) = P(m_{\text{obs}} \mid H_0)\right),
+  \end{split}
+\end{equation}
+estimated by drawing \(M_y \sim \text{Bernoulli}(1/y)\) independently and
+counting how often the simulated likelihood exceeds the observed one.  The
+exact factorisation makes this trivial to sample; \(10^6\) draws give a
+sub-\(10^{-6}\) resolution on \(L\).
+
+Verkhoyansk's records observed in TMAX (mean of monthly mean of daily
+maxima, with month-completeness QC) are at years \(1927\), \(1935\),
+\(1937\), \(1975\), \(1988\), and \(2018\).  Under \(H_0\) the expected
+record count is
+\(H_N = 1 + \tfrac12 + \cdots + \tfrac{1}{77} \approx 4.93\); we observe six.
+The luck is \(L \approx 0.89\) --- intriguing, but a long way from a proof.
+
+\section{Why one site won't carry the load}
+
+This is where the chapter's pedagogical story begins.  The records test at
+a single century-long site is honest but \emph{not powerful}: a typical
+warming trend of \(\sim 0.02\,^\circ\text{C}/\text{year}\) is dwarfed by
+interannual variability of \(\sim 1.5\,^\circ\text{C}\), so even strong
+underlying drift produces only a few extra records over a hundred years.
+A naïve fair-coin test on consecutive years (``did year \(y+1\) beat year
+\(y\)?'') produces near-50/50 at every site.  Any continuous regression
+(OLS slope, Mann--Kendall) crushes the discrete records test in power
+\emph{at one site}.  But the records test has two virtues continuous methods
+do not: its null is exact under exchangeability, and its luck is uniform on
+\([0,1]\) under \(H_0\) --- so we can combine sites cleanly.
+
+\section{Combining sites: pre-registration as the only honest move}
+
+\paragraph{The danger.}  With $\sim 70{,}000$ GHCN-Daily stations to choose
+from, any combined-luck statistic is trivially fakeable by hand-picking
+sites with the result you want.  This is the methodological hazard the
+chapter must acknowledge openly.  The fix is not statistical but procedural:
+pre-register the selection rule before computing any luck.
+
+\paragraph{The selection rule.}  We use the World Meteorological
+Organization's Global Surface Network (GSN) flag, applied to GHCN-Daily.
+GSN designates $\sim$1000 stations chosen by the WMO for global
+representativeness and rural / non-urban siting.  The flag is set in the
+station list \emph{decades before this analysis existed}, so we cannot
+have leaked the temperature outcomes into the choice of stations.  Within
+the GSN list (sorted alphabetically by station ID), we take every tenth
+station.  This is a deterministic systematic sample of $\sim 99$ candidates.
+Any station whose \texttt{.dly} file fails to download or whose annual TMAX
+record fails the QC (12 months present, $\geq 20$ valid daily TMAX per
+month, $\geq 30$ complete years) is dropped.  Of the \(100\) candidates,
+\(62\) sites survive.
+
+\paragraph{The combiner.}  The model at each site is known exactly, so each
+site's luck \(L\) translates exactly into the radius of a one-dimensional
+normal outcome with the same luck, \(r = \sqrt{2}\,\mathrm{erf}^{-1}(L)\), and
+the sites combine as independent normal coordinates:
+\(R^2 = \sum r^2\) on \(N\) degrees of freedom, with
+\(L_{\text{tot}} = F_{\chi^2_N}(R^2)\) read out exactly (\textit{Luck},
+``Combining Luck Exactly'').  Nothing about the tool changes for this
+chapter.  A lucky site, whose record pattern is less probable than typical
+(say, records late in the series), pushes the total outward; an unlucky site,
+whose pattern is more probable than typical (few records, early), has \(r\)
+near \(0\) and pulls it back toward typical.  If many sites did that, the total would come out unlucky
+--- too normal to be chance --- and that would be a finding too.
+
+\section{The smoke test}
+
+Before reading the verdict on real data, the script supports a smoke-test
+mode in which each station's annual series is replaced by uniform random
+noise of the same length, with everything else (selection rule, QC, MC,
+combiner) left untouched.  Under this null the per-site $L$'s should be
+uniform on $[0,1]$, the per-site radii $r$ should look like $|N(0,1)|$,
+and the combined $C = \log_2(L_{\text{tot}}/U_{\text{tot}})$ should sit
+within a few bits of zero.  In practice we see $C \approx -1.1$ on the
+62-station smoke run, with \(29\) lucky and \(33\) unlucky sites ---
+consistent with \(H_0\), and a check that the pipeline isn't invented.
+
+A smoke test checks calibration, and calibration is not enough: a combiner
+that read unlucky sites as lucky would pass it too (\textit{Luck},
+``Working in the tails'').  So the combiner is also checked on known unlucky
+input: sixty sites at \(L = 0.01\) must, and do, combine to an unlucky
+total, \(C \approx -340\).
+
+\section{The verdict}
+
+On real data, the same pipeline gives $C_{\text{tot}} \approx +159$ bits:
+\(R^2 = 387.5\) on \(62\) degrees of freedom, so
+\(U_{\text{tot}} \approx 10^{-48}\), about \(14.6\sigma\).  Of the \(62\)
+sites, \(55\) are lucky and \(7\) unlucky; the unlucky ones pull the total
+back toward typical, as they should, and are far outweighed.  The sites set
+\(446\) records between them, against \(292\) expected under \(H_0\): the
+observed records pattern is more concentrated in recent decades than
+independent Bernoulli\((1/y)\) sampling can plausibly produce.  Two corrections to apply honestly before quoting a number to the
+chapter's reader:
+
+\begin{itemize}
+  \item \emph{Spatial correlation deflates.}  GSN stations are globally
+    spread but neighbours within \(\sim\!1000\,\text{km}\) share synoptic
+    weather.  The effective independent $N$ is probably \(30\)--\(40\),
+    not \(62\); the apparent \(\sigma\) deflates by \(\sqrt{62/35}\approx 1.3\).
+  \item \emph{Saturation truncates the strongest sites.}  One site
+    (Mackay) reaches $L = 1$ at MC resolution and is capped at the floor;
+    its true radius is larger, so the total is conservative.
+\end{itemize}
+
+Net of both: \(\sim\!11\sigma\) of evidence against H\(_0\), or
+\(p \approx 10^{-27}\), from a discrete records test that uses no parametric
+model of climate, no smoothing, no spatial weighting --- only the
+combinatorial fact that under stationarity, the chance year \(y\) sets a
+new max is \(1/y\).
+
+\section{What this proves and what it doesn't}
+
+The records test rejects \emph{exchangeability of annual TMAX values across
+years at GSN sites}.  It does \emph{not} identify the cause.  CO\(_2\)
+forcing, urbanisation leak (some GSN sites have grown towns nearby despite
+the rural designation), instrumentation drift, station relocations, and
+QC artefacts all violate exchangeability and would all produce the same
+signal in the test as written.  The chapter's claim is the narrow one:
+the null of stationary climate is rejected at a level that no honest
+statistical convention can sustain.  Attribution is a separate and harder
+problem.
+
+\section{Code organisation}
+
+The driver is \texttt{R/climate.R}; it sources two files of library code:
+\texttt{R/climate\_data.R} (GHCN-Daily station selection, download,
+parsing, annual TMAX) and \texttt{R/climate\_luck.R} (Foster-Stuart records
+vector, $\log P(m \mid H_0)$, MC binom-luck, the exact luck-to-radius
+translation, and the book's combination with an exact $\chi^2$ read-out).
+The driver itself is just the per-site loop and the cross-site combiner.
+\texttt{Rscript climate.R} writes \texttt{climate.out} and the per-site
+table \texttt{climate\_sites.csv}; \texttt{Rscript climate.R --smoke} runs
+the smoke test.
+
+\section{Caveats and further work}
+
+\paragraph{Spatial correlation.}  The honest fix is a block bootstrap
+over geographic clusters or a mixed-effects treatment of the cross-site
+radii.  Both leave the framework but tighten the number.
+
+\paragraph{Stations that end before 2025.}  GHCN-Daily ingests with a lag,
+and several Australian / European stations stopped reporting daily data
+years ago.  Truncating the modern warming tail at those sites is
+conservative.
+
+\paragraph{TMAX vs TMIN vs TAVG.}  We chose TMAX for universal availability;
+TMIN warms even faster than TMAX globally, so a TMIN re-run is a stronger
+test, not a weaker one.
+
+\paragraph{Other selection rules.}  The chapter's claim is reproducible
+under any GSN stride; switching to \texttt{GSN\_STRIDE = 7} or \texttt{= 13}
+should produce a comparable $C$.  If it doesn't, something is leaking.
+
+% Earlier draft notes, moved from the opening of trial.tex (not typeset).
+% The one idea not yet used above:
+%   "[the chance the maximum] temperature in $n$ year[s] should appear last
+%   is $p=1/n$. Using $n=2$ seems like a nice way to get a fair coin
+%   problem."
