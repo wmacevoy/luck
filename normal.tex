@@ -1,4 +1,4 @@
-\chapter{Normal Distribution}
+\chapter{Normal Distribution}\label{chap:normal}
 Suppose we are in a probability space well approximated by the multivariate normal (Gaussian) distribution of a random variable $x \in \R^{d_f}$ with mean $\mu$ and non-singular covariance $\Sigma$:
 \marginnote{The $d_f=1$ example in the introduction is just where where $\mu$ and $\Sigma$ are scalars.}
 \begin{align}
@@ -54,7 +54,7 @@ The last form uses the lower incomplete gamma function and gamma function, defin
 \index{Gamma $\Gamma$ ! definition}
 \Gamma(s) &= \gamma(s,\infty) \,.
 \end{align}
-For any value of $d_f$, but particularly for large values, we find the following approximation to be very good\marginnote{This comes from a Taylor expansion of the log of the integrand in (\ref{eq:normal-luck-as-integral}), and numerical experimentation on the $1/2$ factor.  The expansion is specifically invalid for $d_f=1$, hence the difference between the general case and the $d_f=1$ case (\ref{eq:normal-1d-luck}).}:
+For any value of $d_f$, but particularly for large values, the following approximation to be very good\marginnote{This comes from a Taylor expansion of the log of the integrand in (\ref{eq:normal-luck-as-integral}), and numerical experimentation on the $1/2$ factor.  The expansion is specifically invalid for $d_f=1$, hence the difference between the general case and the $d_f=1$ case (\ref{eq:normal-1d-luck}).}:
 \marginnote{\lstinline[language=Scilab]{Lapprox=0.5*(1+erf(R-sqrt(df-1/2)))}}
 \begin{equation}
 \label{eq:normal-luck-approx}
@@ -109,14 +109,25 @@ We can also use (\ref{eq:normal-luck-approx}) to disprove an observation came fr
 \end{figure}
 \end{example}
 
+\subsection{Creating Normal Luck}
+Since luck is as uniform as possible, inverting (\ref{eq:luck-normal}) creates a distribution that is as normal as possible as follows:
+\begin{itemize}
+\item Compute $z_N(x)=\Sigma^{-1/2}(x-\mu)$ the normal z-value.
+\item Compute $L(x)$ for the given distribution. This is discussed in other chapters, including how to estimate this from a sample.
+\item Compute $R(x)$ from inverting (\ref{eq:luck-normal}) for $R$.
+\item Scale $|z|$ to match $R(x)$: $z_L(x)=\frac{R(x)}{|z_N(x)|}\cdot z_N(x).$
+\end{itemize}
+By construction, up to errors of $O(|\omega(x)|^2)$, which is zero or almost zero for many practical applications, the distribution recovers the same moments and mean. A nice bound on $|\omega(x)|$ comes from $z$ itself: $|\omega(x)|\leq 2 \min(L,1-L)$.
+
 \subsection{Combining Normal Luck}
 The approximate result (\ref{eq:normal-luck-approx}) leads to a rule for combining (normal) luck:  Suppose there are two independent normal distributions parametrized by $\mu^{(x)}$ , $\Sigma^{(x)}$ of dimension $n_x$, and $\mu^{(y)}$, $\Sigma^{(y)}$ of dimension $n_y$.  What is the luck of a single combined observation $(x,y)$?
 \begin{align}
 L(x,y) &\approx \frac{1}{2}\left[1+\erf(\sqrt{R_x(x)^2+R_y(y)^2}-\sqrt{d_{fx}+d_{fy}-\frac{1}{2}}) \right] \,,
 \intertext{where}
-R_x(x) &= \erf^{-1}(2L_x -1)-\sqrt{n_x-\frac{1}{2}} = \sqrt{\left(\Sigma^{(x)}\right)^{-1}} \left(x-\mu^{(x)}\right) \,, \\
-R_y(y) &= \erf^{-1}(2L_y -1)-\sqrt{n_y-\frac{1}{2}} = \sqrt{\left(\Sigma^{(y)}\right)^{-1}} \left(y-\mu^{(y)}\right) \,.
+R_x(x) &= \left|\sqrt{\left(\Sigma^{(x)}\right)^{-1}} \left(x-\mu^{(x)}\right)\right| \approx \erf^{-1}(2L_x -1)+\sqrt{n_x-\frac{1}{2}} \,, \\
+R_y(y) &= \left|\sqrt{\left(\Sigma^{(y)}\right)^{-1}} \left(y-\mu^{(y)}\right)\right| \approx \erf^{-1}(2L_y -1)+\sqrt{n_y-\frac{1}{2}} \,.
 \end{align}
+The approximate inversion on the right is fine near typical luck, but not in the tails; section~\ref{sec:combine-exact} gives the exact rule.
 
 The approximations above, which in the limit are exact, lead to the following natural definition:
 \begin{definition}{$z$-luck $z_L$.}  For any distribution (not just a normal distribution) with finite mean $\mu=E(x)$ and finite positive definite covariance $\Sigma=E((x-\mu)(x-\mu)^T)$, where $x$ and $\mu$ are $d_f$-dimensional column vectors, it is natural to associate an observation $x$ with the {\em $z$-luck $z_L$}:
@@ -175,6 +186,33 @@ L=\frac{\gamma(\frac{d_f}{2},\frac{1}{2}(z_L+\sqrt{d_f-\frac{1}{2}})^2)}{\Gamma(
 There is less than a $0.01$ difference between $L_N$ and $L$ for $d_f \geq 22$.
 
 Combining $z$-luck is very useful for understanding the implications of multiple experiments.  If the model is good, the combined $z$-luck value will to stay small (within $\pm 6$) as you combine the outcomes of more experiments.  If it tends to get large or small, there is something wrong in the model.  If $z_L$ tends to negative infinity, this seems to be an indication of a non-stochastic process (it is being gamed), and if $z_L$ tends to positive infinity, the estimates for $\mu$ and/or $\Sigma$ are wrong.  The publication of $z_L$ and $d_f$ for experimental results would be very useful for meta analysis, and $L_N$ or $L$ would be a value much easier to interpret for a lay reader.
+
+\subsection{Combining Luck Exactly}\label{sec:combine-exact}
+\index{luck $L$ ! combining (exact)}
+Nothing in the combination rules needs the experiments themselves to be normal.  When the model of an experiment is known, its luck $L_k$ can be computed by any of the methods in the other chapters and then translated, as in Creating Normal Luck, into the radius of a normal outcome with exactly the same luck by inverting (\ref{eq:luck-normal}):
+\marginnote{\lstinline[language=Scilab]{R=sqrt(cdfchi("X",df,L,1-L))}}
+\begin{equation}
+\label{eq:luck-to-radius}
+\frac{\gamma(d_k/2,R_k^2/2)}{\Gamma(d_k/2)} = L_k \,.
+\end{equation}
+So $R_k^2$ is the $L_k$ quantile of $\rchi^2_{d_k}$; for $d_k=1$, $R_k=\sqrt{2}\,\erf^{-1}(L_k)$.  Under the model, $R_k$ is distributed exactly as the radius of a $d_k$-dimensional normal outcome (up to ties, $O(|\omega|^2)$), so independent experiments combine as independent normal coordinates with no further approximation:
+\marginnote{\lstinline[language=Scilab]{[L,U]=cdfchi("PQ",R^2,df)}}
+\begin{equation}
+\label{eq:luck-combine-exact}
+\index{luck $L$ ! combining (exact)}
+R^2=\sum_k R_k^2 \,,\qquad d_f=\sum_k d_k \,,\qquad L=\frac{\gamma(d_f/2,R^2/2)}{\Gamma(d_f/2)} \,.
+\end{equation}
+This is the same computation as (\ref{eq:zl-combine-n}), since $z_L^{(k)}+\sqrt{d_k-\frac{1}{2}}$ is just $R_k$, and the combined $z_L=R-\sqrt{d_f-\frac{1}{2}}$ is still the summary to publish.  The only approximation is reading $L$ back from $z_L$ with $L_N$.
+
+Each experiment keeps its own direction.  A lucky experiment has a large $R_k$ and pushes the combination outward.  An unlucky one has $R_k$ near $0$ and pulls the combination back toward typical, so an occasional experiment that ``hurts'' is an expected outcome, not an error.  Many unlucky experiments make the combination unlucky --- too typical to be chance --- just as many lucky ones make it lucky.
+
+\paragraph{Working in the tails.}  The combination is exact, but the arithmetic around it is easy to get wrong exactly where the evidence is, deep in a tail.
+\begin{itemize}
+\item \emph{Translate with the exact inverse.}  $\erf^{-1}(2L_k-1)$, the inverse of $L_N$, is not $z_L$.  It is a signed deviate that can fall below $-\sqrt{d_k-\frac{1}{2}}$, where no radius exists, and squaring it in (\ref{eq:zl-combine-n}) turns an unlucky experiment into a lucky one.  For $L_k=0.01$ and $d_k=1$, the exact radius is $R_k=0.0125$, so $z_L=-0.695$; but $\erf^{-1}(2L_k-1)=-1.645$, and (\ref{eq:zl-combine-n}) then returns $z_L=+0.23$ for this single unlucky experiment.
+\item \emph{Read the combined luck exactly.}  The $0.01$ agreement between $L_N$ and $L$ is absolute, and in the tails only the relative error matters.  Sixty experiments, each with $L_k=0.01$, combine to $z_L=-7.62$: (\ref{eq:luck-combine-exact}) gives $L\approx 10^{-102}$, while $L_N\approx 10^{-27}$ --- seventy-five orders of magnitude too generous to chance.
+\item \emph{Invert lucky experiments from $1-L_k$.}  In floating point $1-10^{-20}$ is $1$, so very lucky experiments must be translated from the upper tail $1-L_k$, and the combined luck kept as $\log L$ and $\log(1-L)$.
+\item \emph{Calibration alone does not catch these mistakes.}  Under the model each $L_k$ is uniform, so the wrong translation above is still perfectly calibrated: it passes a smoke test on simulated data while reading unlucky experiments backwards.  Test with known unlucky inputs as well as random ones.
+\end{itemize}
 
 \subsection{Scilab Reference Code}
 
@@ -265,7 +303,7 @@ and
 \begin{equation*}
 d_f^{A^n}=\sum_{k=1}^{n} d_f^{A_k} \,.
 \end{equation*}
-\item Seeing $|z_L|>Z$ should happen in less than $\frac{2Z}{\sqrt{\pi}} e^{-Z^2}$ fraction of cases.  This can be be a statistical proof (likelihood $O(10^{-45})$) at $Z=10$ with as little as one observation.
+\item Seeing $|z_L|>Z$ should happen in less than $\frac{1}{Z\sqrt{\pi}} e^{-Z^2}$ fraction of cases.  This can be be a statistical proof (likelihood $O(10^{-45})$) at $Z=10$ with as little as one observation.
 \end{itemize}
 
 \section{Exercises}
