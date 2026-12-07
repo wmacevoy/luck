@@ -1,7 +1,9 @@
 # Question — v1 (draft, not yet accepted)
 
-Whether a handwritten 7-or-1 is a K0 behind a lossy channel or a judgment, and how much of one: the
-degree of essential K1 (SE1/U10) at the thin end of the scale. Arm A of the experiment in
+How much 0-ness a handwritten 7-or-1 has: not whether the label is a K0, since no label is absolutely,
+but how near the floor of judges' disagreement comes to zero, at the thin end of the scale of
+essential K1 (SE1/U10). A K0 is a promise made inside a model, and luck is the check on whether the
+model still applies; ordinary luck keeps the promise standing, and never proves it. Arm A of the experiment in
 `HANDOFF.md` §2; its partner is `ml/plays/`.
 
 Client: Warren MacEvoy · Date sent: 2026-12-07 · *Tell us what is wrong with it.*
@@ -31,8 +33,8 @@ Held by: Warren MacEvoy
   are evidence; judge readings separately and pay log₂ of their count (`HANDOFF.md` §5).
 - **PIPE-2** *(since v1)* *(judged)* Every number a chapter uses is printed by a `python/` script from
   raw, numpy/scipy only where possible, beside `python/drive_kalman.py` and `python/lethean.py`.
-- **PIPE-3** *(since v1)* *(judged)* No judge is privileged. The nearest thing to K0 is the printed
-  prompt, itself a near-unanimous judge; the label is scored as one verdict among others.
+- **PIPE-3** *(since v1)* *(judged)* No judge is privileged. The most 0-ness is the printed
+  prompt's, itself a near-unanimous judge; the label is scored as one verdict among others.
 - **Says no to:** large models and deep tuning (the claim is about labels, not accuracy); a single
   "true" label to score against.
 - **Exceptions:** none yet.

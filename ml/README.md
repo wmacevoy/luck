@@ -1,8 +1,10 @@
 # ML: luck and essential K1
 
-Two questions, one experiment (see `HANDOFF.md` §2 for the reasoning): is the label a classifier is
-trained on a K0, or a judgment that more case information cannot settle (SE1/U10, essential K1), and
-by how much? Two points on that scale:
+Two questions, one experiment (see `HANDOFF.md` §2 for the reasoning): how much 0-ness does the label a
+classifier is trained on have? Not "is it a K0": nothing in reality is absolutely, and a K0 is a
+promise that one is working inside a model that may or may not apply. The measure is the judges'
+disagreement that more case information cannot lower (SE1/U10, essential K1), and luck is the check
+that the model's promise still holds. Two points on that scale:
 
 | Directory | Question | Degree of essential K1 (predicted) |
 | --------- | -------- | ---------------------------------- |

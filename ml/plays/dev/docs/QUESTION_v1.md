@@ -1,7 +1,8 @@
 # Question — v1 (draft, not yet accepted)
 
-Whether "comedy or tragedy" for a play of Shakespeare's is a K0 nobody wrote down or a judgment, and
-how much of one: the degree of essential K1 (SE1/U10) at the middle of the scale. Arm B of the
+How much 0-ness "comedy or tragedy" has for a play of Shakespeare's: not whether a true genre exists
+that nobody wrote down, but how far the judges' disagreement stays from zero with the whole play in
+hand, at the middle of the scale of essential K1 (SE1/U10). Arm B of the
 experiment in `HANDOFF.md` §2; its partner is `ml/digits/`.
 
 Client: Warren MacEvoy · Date sent: 2026-12-07 · *Tell us what is wrong with it.*
