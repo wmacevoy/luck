@@ -77,29 +77,38 @@ person's on another day. Optimizing for *match* is wrong, akin to ML for "justic
 veto, only the judge may pass". U10 is *decided without a trial* (SE1 GAPS.md); its falsifier:
 "across projects, no proxy is found that judges reject once it is optimized hard."
 
-Warren's distinction, which organizes the experiment:
+Warren's distinctions, which organize the experiment (in the order he made them):
 
-- **7 vs 1:** a true version existed in the writer's head when they wrote it. The ink lost some of
-  it. *A hidden K0 behind a lossy channel.*
-- **Justice:** nobody has a true version, **nor can they**. *Essential K1.*
-- **Shakespeare too, and the author is no exception** (Warren, added 2026-12-07): minds do not —
-  cannot — know themselves. Had Shakespeare labelled a play himself, that label would be one more
-  judge's verdict, still an essential K1. **There is no K0 to be found anywhere.**
+- **7 vs 1:** a true version is claimed to exist in the writer's head when they wrote it; the ink
+  lost some of it.
+- **Justice:** nobody has a true version, **nor can they**.
+- **Shakespeare, author included:** minds do not (cannot) know themselves. Had Shakespeare labelled
+  a play himself, that label would be one more judge's verdict. **There is no K0 to be found
+  anywhere.**
+- **Settled 2026-12-07: they are all essential K1, by degrees.** Justice and friendship are the
+  real blur. The digit is not a K0 behind a lossy channel: its nearest thing to K0 is the printed
+  prompt on the form, a judge so widely agreed with that it is *almost* K0. So essentialness is a
+  **quantity**, not a category, and the experiment measures it at two points on the scale.
 
-| | 7 or 1 | comedy or tragedy (Shakespeare) |
-|---|---|---|
-| head that holds the truth | the writer's, at writing time | none, nor can there be, the author's included |
-| more case information | shrinks the uncertainty (knowing the writer) | does not; every judge read the whole play |
-| log loss converges on | P(intent \| ink): a fact | the judges' spread: a fact about judges |
-| luck can | veto **and pass** | **only veto** |
-| readers / critics are | estimators of the truth, can be biased | the verdict itself |
-| the author's own label | — | one more judge, not privileged |
+| | 7 or 1 | comedy or tragedy | justice, friendship |
+|---|---|---|---|
+| degree of essential K1 | small: the blur is thin | middle: most plays agreed, a few blurred | the real blur |
+| nearest thing to K0 | the printed prompt (a near-unanimous judge) | none; the author's label is one more judge | none |
+| more case information | shrinks the spread, down to a small floor | leaves the spread on contested plays (every judge read the whole play) | — |
+| log loss converges on | the spread of verdicts, nearly one-hot | the judges' spread | — |
+| luck can | veto, and pass *up to the small degree* | veto; passes only where judges agree | veto |
+| in the experiment | arm A | arm B | motivation, not an arm |
 
-**Operational test for "essential"** (proposed in discussion, untried): a K1 is essential when
-adding more about the case does not shrink the judges' disagreement. This gives U10 a falsifier
-that can fire. The two arms are U10's missing trial: digits are the control (the proxy should
-convert, luck stays ordinary down to the channel floor); Shakespeare is the treatment (luck vetoes
-the hard-optimized proxy; disagreement does not move with more case information).
+**Measuring the degree** (proposed in discussion, untried): the degree of essential K1 is the
+judges' disagreement that remains once the case is fully known, in bits — the floor that more case
+information cannot lower. Luck supplies the check that a model has reached the floor and not gone
+below it (below it is too typical: the model agrees with one judge more than judges agree with each
+other). This turns SE1/U10 from a category into a measurement, and gives it a falsifier that can
+fire: a K1 thought essential whose floor goes to zero as case information grows. The two arms are
+U10's missing trial at two degrees: for digits the proxy should nearly convert, luck staying
+ordinary down to a thin floor; for Shakespeare luck should veto the hard-optimized proxy on the
+contested plays, whose floor does not move with more case information. Report the two floors side by
+side; the write-up's thesis is the scale, not a dichotomy.
 
 ### How luck reads a classifier (main-text luck, no variants — see §5)
 
@@ -117,7 +126,7 @@ the hard-optimized proxy; disagreement does not move with more case information)
   "historical bias" row of DM1/R10, made measurable). Ordinary luck earns a look; only the judge
   passes.
 
-### Arm A — 7 vs 1 (control)
+### Arm A — 7 vs 1 (thin blur)
 
 1. **MNIST, 1s and 7s only.** NIST forms prompted the digits, so the label approximates intent
    (*verify*; a few known MNIST label errors are probably writer slips — the "label = intent"
@@ -130,14 +139,14 @@ the hard-optimized proxy; disagreement does not move with more case information)
    conditioning (prediction: knowing the writer shrinks uncertainty while luck stays ordinary);
    same-person-different-days; **the writer as a blind reader of their own shuffled ink weeks later**
    — the one case where the head that held the truth is also a judge.
-3. **Where the digit's K0 lives** (my inference from Warren's Shakespeare point — confirm with
-   him): if minds cannot know themselves, the digit's truth is not the writer's self-knowledge but
-   the **printed prompt** on the form, external and fixed before the pen moved. That is what makes
-   the arm a control. The writer-as-blind-reader test then measures whether the ink carries the
-   prompt back to its own author, not whether the author knows their mind; a writer slip (wrote a
-   1 when prompted 7) is a disagreement between prompt and ink, and the label is the prompt.
+3. **Where the digit's nearest K0 lives** (Warren confirmed 2026-12-07): not in the writer's
+   self-knowledge — minds cannot know themselves — but in the **printed prompt** on the form,
+   external and fixed before the pen moved. The prompt is still a judge, only a near-unanimous one;
+   the digit is essential K1 to a small degree. The writer-as-blind-reader test measures whether the
+   ink carries the prompt back to its own author. A writer slip (prompted 7, wrote 1) is the prompt
+   and the ink disagreeing; label with the prompt and count the slips as part of the floor.
 
-### Arm B — comedy vs tragedy (treatment)
+### Arm B — comedy vs tragedy (middle blur)
 
 - Units: the 36 First Folio plays (+ *Pericles* optionally). Public-domain texts (Project Gutenberg;
   Folger texts are CC BY-NC).
