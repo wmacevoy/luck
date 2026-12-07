@@ -82,14 +82,18 @@ Warren's distinction, which organizes the experiment:
 - **7 vs 1:** a true version existed in the writer's head when they wrote it. The ink lost some of
   it. *A hidden K0 behind a lossy channel.*
 - **Justice:** nobody has a true version, **nor can they**. *Essential K1.*
+- **Shakespeare too, and the author is no exception** (Warren, added 2026-12-07): minds do not —
+  cannot — know themselves. Had Shakespeare labelled a play himself, that label would be one more
+  judge's verdict, still an essential K1. **There is no K0 to be found anywhere.**
 
 | | 7 or 1 | comedy or tragedy (Shakespeare) |
 |---|---|---|
-| head that holds the truth | the writer's, at writing time | none, nor can there be |
+| head that holds the truth | the writer's, at writing time | none, nor can there be, the author's included |
 | more case information | shrinks the uncertainty (knowing the writer) | does not; every judge read the whole play |
 | log loss converges on | P(intent \| ink): a fact | the judges' spread: a fact about judges |
 | luck can | veto **and pass** | **only veto** |
 | readers / critics are | estimators of the truth, can be biased | the verdict itself |
+| the author's own label | — | one more judge, not privileged |
 
 **Operational test for "essential"** (proposed in discussion, untried): a K1 is essential when
 adding more about the case does not shrink the judges' disagreement. This gives U10 a falsifier
@@ -126,6 +130,12 @@ the hard-optimized proxy; disagreement does not move with more case information)
    conditioning (prediction: knowing the writer shrinks uncertainty while luck stays ordinary);
    same-person-different-days; **the writer as a blind reader of their own shuffled ink weeks later**
    — the one case where the head that held the truth is also a judge.
+3. **Where the digit's K0 lives** (my inference from Warren's Shakespeare point — confirm with
+   him): if minds cannot know themselves, the digit's truth is not the writer's self-knowledge but
+   the **printed prompt** on the form, external and fixed before the pen moved. That is what makes
+   the arm a control. The writer-as-blind-reader test then measures whether the ink carries the
+   prompt back to its own author, not whether the author knows their mind; a writer slip (wrote a
+   1 when prompted 7) is a disagreement between prompt and ink, and the label is the prompt.
 
 ### Arm B — comedy vs tragedy (treatment)
 
@@ -139,6 +149,12 @@ the hard-optimized proxy; disagreement does not move with more case information)
   Measure for Measure, All's Well, Troilus as Boas's problem plays; Richard III titled "Tragedy" but
   placed in Histories. Epigraph candidate: Polonius, *Hamlet* II.ii, "tragical-comical-historical-
   pastoral".
+- **No judge is privileged, the author included.** Minds do not (cannot) know themselves, so even
+  a label in Shakespeare's own hand would be one more verdict in the spread, not a K0 to score
+  against. Where an author's or a lifetime label exists (the quarto title pages, chosen by
+  publishers, are the nearest), it enters as a judge like the others. Never fit or score against a
+  "true" genre: there is none to find. The write-up should say this outright — it is what
+  separates the arms more sharply than "nobody wrote it down".
 - Model: very few knobs (n is tiny — the Drive chapter's measurements-per-knob point): a handful of
   word counts or ending features (Act 5 weddings vs bodies), trained only on plays all judges agree
   on.
