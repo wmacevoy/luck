@@ -1,0 +1,138 @@
+# Question — v1 (draft, not yet accepted)
+
+Whether a handwritten 7-or-1 is a K0 behind a lossy channel or a judgment, and how much of one: the
+degree of essential K1 (SE1/U10) at the thin end of the scale. Arm A of the experiment in
+`HANDOFF.md` §2; its partner is `ml/plays/`.
+
+Client: Warren MacEvoy · Date sent: 2026-12-07 · *Tell us what is wrong with it.*
+
+**Status:** drafted by Claude Opus 5.5 on 2026-12-07 from `HANDOFF.md` §2 and the session's
+discussion. Every line is a proposal until Warren accepts it; *(invented)* marks numbers nobody has
+chosen yet. No outcome has been examined: no data has been downloaded.
+
+## The decision
+
+- **Decision:** whether the Wild chapters claim that luck measures the degree of essential K1 (the
+  floor of judge disagreement that more case information cannot lower), and whether the result goes
+  to SE1 GAPS as U10's missing trial and to DM1 as a v1.6 issue.
+- **What we would do if the answer came out the other way:** if the floor for digits is not thin, or
+  luck cannot tell a model at the floor from one below it, the chapters say so and the scale is
+  dropped as the thesis; the SE1/DM1 write-ups report a miss.
+- **DECISION-1** *(since v1)* *(judged)* The experiment supports writing "essentialness is a
+  quantity, and luck can read it." Judge: Warren, on the two arms' results side by side, when both
+  are in. Veto: a floor that does not separate the arms, or a luck reading that does not distinguish
+  "at the floor" from "below it" (too typical) on data where the answer is known by construction.
+
+## Fundamental shape
+
+Held by: Warren MacEvoy
+
+- **PIPE-1** *(since v1)* *(judged)* Main-text luck only: the book's combiner, unmodified; both tails
+  are evidence; judge readings separately and pay log₂ of their count (`HANDOFF.md` §5).
+- **PIPE-2** *(since v1)* *(judged)* Every number a chapter uses is printed by a `python/` script from
+  raw, numpy/scipy only where possible, beside `python/drive_kalman.py` and `python/lethean.py`.
+- **PIPE-3** *(since v1)* *(judged)* No judge is privileged. The nearest thing to K0 is the printed
+  prompt, itself a near-unanimous judge; the label is scored as one verdict among others.
+- **Says no to:** large models and deep tuning (the claim is about labels, not accuracy); a single
+  "true" label to score against.
+- **Exceptions:** none yet.
+
+## People in the data
+
+MNIST's digits were written by NIST's writers, US Census Bureau employees and high-school students,
+for NIST's character-recognition work *(to verify against NIST SD-1/SD-3 documentation)*. Using them
+to study handwriting recognition is in line with that purpose. No writer is named, and MNIST carries
+no writer IDs.
+
+The self-collected forms (phase 2) are new data about volunteers: their handwriting, and their
+readings of their own and others' ink. Consent, retention, and what may leave the machine are
+decided before the first form is collected.
+
+## Bias
+
+- **Who asks about one case, and which reference class will the answer describe:** a reader of the
+  book asking "is this 7 a 7?"; the answer describes the population of writers in the data, not
+  handwriting in general.
+- **Groups that matter:** the two writer populations MNIST mixes (Census employees, students), if
+  they can be told apart *(to verify)*; in phase 2, each writer. Who said so: proposed here.
+- **BIAS-1** *(since v1)* Luck of the calibration counts, per writer population, read separately (not
+  combined) and charged log₂ of the count. Largest acceptable gap: *(invented)* none set; this is
+  measured and reported, not passed.
+
+| Source | Present here? How we will check |
+| ------ | ------------------------------- |
+| Historical | Yes: the label is a judge's verdict. Measured as "too typical" against the judges' spread. |
+| Selection, representation | Two writer pools in MNIST; phase 2 volunteers are not a sample of anyone. |
+| Measurement | Scanning, size-normalising and anti-aliasing changed the ink. Not checkable for MNIST. |
+| Aggregation | Pooling writers hides writer-conditioning; phase 2 tests it directly. |
+| Evaluation | Train and test writers are disjoint in MNIST *(to verify)*. |
+| Deployment | None: nothing is deployed. |
+| Unequal treatment | None: no decision about a person is made. |
+
+## Definitions
+
+- **KIND-1** *(since v1)* The kind of claim: described. The degree of essential K1, in bits, as the judges' disagreement
+  that remains once the case is known. A predicted claim (the classifier's probability) is the
+  instrument, not the result. *(See FINDINGS, For DM1: R12 has no kind for this.)*
+- **UNIT-1** *(since v1)* One image of one handwritten digit, prompted as 1 or 7.
+- **OUT-1** *(since v1)* Phase 1: the MNIST label, standing in for the printed prompt (a K4, below).
+  Phase 2: the prompt, and each judge's reading of the ink, the writer included.
+- **PRED-1** *(since v1)* The moment of reading: only the ink is known (and in phase 2's
+  writer-conditioning test, the same writer's other ink).
+- **FLOOR-1** *(since v1)* The floor: the entropy, in bits, of the judges' readings of one image,
+  averaged over images, as case information grows. "Below the floor" means the model agrees with one
+  judge more than judges agree with each other: too typical.
+
+## The bar
+
+Predictions, written before any data is seen (`HANDOFF.md` §2):
+
+- **BAR-1** *(since v1)* A model fitted hard to the training labels reads **too typical in-sample and
+  lucky on the held-out writers** (the Drive overfitting signature), at |C| ≥ *(invented)* 10 on each
+  side.
+- **BAR-2** *(since v1)* A model that outputs a calibrated probability reads **ordinary** on held-out
+  writers: calibration-bin luck, combined exactly, |C| < *(invented)* 5.
+- **BAR-3** *(since v1)* The floor for 1-vs-7 is thin: *(invented)* under 0.05 bits per image in
+  phase 2, and writer-conditioning shrinks the model's spread while its luck stays ordinary.
+
+Each bar can veto; none passes DECISION-1.
+
+## The price of each error
+
+| Error | What it looks like here | Who pays | Relative cost |
+| ----- | ----------------------- | -------- | ------------- |
+| False positive | The book claims luck reads the degree of essential K1 and it does not | readers; SE1/DM1 adopt a wrong rule | high |
+| False negative | A real effect is reported as a miss | the book loses its thesis | moderate: the data stays for a retry |
+
+## Envelope
+
+- **Data:** MNIST 1s and 7s: about 13,000 training and 2,200 test images *(to verify)*. Phase 2: a few
+  writers, two days, some dozens of digits each.
+- **Labels:** MNIST, one per image; phase 2, J readings per image.
+- **Compute:** seconds to minutes per run on a laptop.
+- **Expert time:** Warren's, for phase 2's forms and volunteers.
+- **Inference:** not applicable.
+- **Freshness:** not applicable.
+
+## Assumptions (K4s), read back to the client
+
+- "We're assuming the MNIST label is the printed prompt, and a few known MNIST label errors are
+  writer slips. True?" — _not yet asked_
+- "We're assuming MNIST's train and test writers are disjoint. True?" — _to verify from NIST's documentation_
+- "We're assuming judges who read the same ink independently are independent judges. True?" — _not yet asked_
+
+## Not for
+
+- Handwriting in general, other digits, other scripts: only 1 vs 7, from these writers.
+- Any claim about a person's handwriting or ability.
+
+## Not applicable
+
+| Row | Why |
+| --- | --- |
+
+## Not yet answered
+
+- The *(invented)* thresholds in BAR-1 to BAR-3 — Warren, before the plan is written.
+- Phase 2: volunteers, consent, dates — Warren.
+- Whether NIST's source data keeps writer identity — to verify from NIST SD-19 documentation.

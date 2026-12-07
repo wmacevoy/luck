@@ -35,3 +35,6 @@ R/data/
 .ipynb_checkpoints/
 .virtual_documents/
 *.synctex.gz
+
+# ML experiment data (raw downloads, derived); the holdout lives outside the repo
+ml/*/data/

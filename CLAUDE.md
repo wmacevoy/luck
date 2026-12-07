@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Working agreements (loaded at every start)
+
+@AGENTS.md
+@AGENTS-DM.md
+@vendor/se1/QUICKREF.md
+
+`AGENTS.md` is SE1 v1.9's working agreement and `AGENTS-DM.md` is DM1 v1.6-rc.1's; both are copies of
+`vendor/se1/AGENTS.md` and `vendor/dm1/AGENTS.md`. Do not edit anything under `vendor/` or these two
+copies: local rules go in this file, which wins where they disagree. To move to a new release, re-copy
+from the tag and read *For copies* in that release's CHANGELOG.
+
 ## What this repository is
 
 Research notes / book titled "Luck" by Warren D. MacEvoy on a probability-theory concept (a "luck" statistic built from a Mahalanobis-style radius for normal / chi-square / multinomial models). The repo contains:
