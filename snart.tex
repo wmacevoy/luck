@@ -1,5 +1,5 @@
 \documentclass{article}
-\usepackage{asymptote}
+\usepackage{tikz}
 \usepackage[utf8]{inputenc}
 \usepackage{amssymb}
 \usepackage{amsmath}
@@ -11,10 +11,6 @@
 \DeclareMathOperator{\diag}{diag}
 \DeclareMathOperator{\erf}{erf}
 
-%\def\asydir{}
-%\begin{asydef}
-
-%\end{asydef}
 
 
 \title{The Human Password Model}
@@ -70,7 +66,7 @@ For any fixed outcome $w$ and large independent sample $W=\left\{w_i\right\}_{i=
 \item $L(w) \leq 1$, and $L(w)=1$ only if $P(w)=0$, so you must be perfectly lucky to get an impossible outcome.
 \item If $L(w)$ is close to 1, then $P(w)$ is comparatively small, and most outcomes in $W$ would have a higher probability (you are lucky).  
 \item If $L(w)$ is close to 0, then $P(w)$ is comparatively large, and most outcomes in $W$ would have a lower probability (you are unlucky).
-\item The $f$ fraction of typical (neither lucky nor unlucky) outcomes would have luck in the range $\frac{1}{2} \pm \frac{1}{2}f$. 
+\item The $f$ fraction of typical (neither lucky nor unlucky) outcomes would have luck in the range $\frac{1}{2} \pm \frac{1}{2}$. 
 \end{itemize}
 
 Luck is a uniformizing mapping of the probability space to the unit interval.  Unlike a cumulative distribution, it makes a value choice on arranging the space from high-probability events through low probability events, which is consistent to with the natural sense of "luck" in everyday life.  For any finite set of probabilities,
@@ -168,25 +164,10 @@ Since $W$ follows a multinomial distribution (which is not necessarily normal).
 \begin{figure}
 \caption{A probabilistic automota.}
 \begin{center}
-\begin{asy}
-import math;
-import graph;
-
-size(4cm,0);
-
-
-pair p0=(2,1);
-pair p1=(2,3);
-pair pa=(3,2);
-pair pb=(1,2);
-
-real r=0.30;
-
-draw(circle(p0,r)); label("$0$",p0);
-draw(circle(p1,r)); label("$1$",p1);
-draw(circle(pa,r)); label("$[a]$,pa);
-draw(circle(pb,r)); label("$[b]$,pb);
-\end{asy}
+\begin{tikzpicture}[x=1.54cm, y=1.54cm]
+  \foreach \p/\t in {{(2,1)/$0$}, {(2,3)/$1$}, {(3,2)/$[a]$}, {(1,2)/$[b]$}}
+    \draw \p circle[radius=0.30] node {\t};
+\end{tikzpicture}
 \end{center}
 \label{fig:pa}
 \end{figure}

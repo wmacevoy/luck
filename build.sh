@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
+# Build the PDFs in the pixi environment (Linux/macOS); they land in pdfs/.
+#   ./build.sh                  # the book and wild (make all)
+#   ./build.sh main slides      # targets: main, wild, slides, snart, figures
+# ./build-docker.sh runs the same environment inside Docker (same arguments).
 set -euo pipefail
-
-IMAGE=luck-latex
-BASE=devcontainer-latex:latest
-BASE_DIR=../devcontainer-latex
 
 cd "$(dirname -- "${BASH_SOURCE[0]}")"
 
-if ! docker image inspect "$BASE" >/dev/null 2>&1; then
-  echo "base image $BASE not found locally; building it from $BASE_DIR..."
-  ( cd "$BASE_DIR" && ./build.sh )
+if ! command -v pixi >/dev/null 2>&1; then
+  if [ -x "$HOME/.pixi/bin/pixi" ]; then
+    PATH="$HOME/.pixi/bin:$PATH"
+  else
+    echo "pixi not found; install it from https://pixi.sh" >&2
+    exit 1
+  fi
 fi
 
-docker build -q -t "$IMAGE" -f .devcontainer/Dockerfile .devcontainer/
-
-docker run --rm -v "$(pwd):/workspace" -w /workspace "$IMAGE" \
-  make -B "${@:-all}"
+exec pixi run build "$@"

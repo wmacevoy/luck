@@ -1,0 +1,11 @@
+% The x* conjugate for chi^2_4 at x = 5 (chi2.tex).
+% pdf(x) = x e^{-x/2} / 4, drawn scaled so its peak (x = k-2 = 2) has height 4:
+% g(x) = 2e x e^{-x/2}.  x* = 0.5367762 solves g(x*) = g(5) = 2.2313.
+\begin{tikzpicture}[x=0.075\linewidth, y=0.075\linewidth, >=Latex]
+  \draw[<->] (0,0) -- (10,0);
+  \draw[<->] (0,-0.3) -- (0,4.2) node[left] {$y$};
+  \draw[domain=0:10, samples=200, smooth] plot (\x, {2*exp(1)*\x*exp(-\x/2)});
+  \draw[dashed] (0.5367762,0) -- (0.5367762,2.2313) -- (5,2.2313) -- (5,0);
+  \node[below] at (5,0) {$x$};
+  \node[below] at (0.5367762,0) {$x^*$};
+\end{tikzpicture}

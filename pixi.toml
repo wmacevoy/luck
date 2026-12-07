@@ -1,0 +1,57 @@
+# The build toolchain: ./build.sh and the Docker image
+# (.devcontainer/Dockerfile, ./build-docker.sh) all install this environment.
+#
+#   ./build.sh                 # the book (and wild)
+#   ./build.sh slides snart    # specific targets
+#   pixi run test              # python + R tests (the "test" environment)
+#   pixi run clean
+#
+# Drives the Makefile with ENGINE=tectonic: a XeTeX-based engine that fetches
+# TeX packages on demand and caches them. (conda-forge's texlive-core ships no
+# LaTeX packages, so LuaLaTeX is not an option here; makeindex isn't packaged
+# either, so tools/makeindex.py stands in for it.)
+#
+# pixi.lock is intentionally untracked: the environment is solved per machine.
+
+[workspace]
+name = "luck"
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
+
+[dependencies]
+tectonic = ">=0.15"
+python = ">=3.9"
+make = ">=4"
+
+# The Makefile's recipes are POSIX shell; GNU make on Windows runs them with
+# sh.exe from m2-bash.
+[target.win-64.dependencies]
+m2-bash = "*"
+m2-coreutils = "*"
+m2-sed = "*"
+m2-gawk = "*"
+
+[activation.env]
+ENGINE = "tectonic"
+PYTHON = "python"
+
+[tasks.build]
+cmd = "make"
+
+[tasks.clean]
+cmd = "make clean"
+
+# The reference implementations' tests. Scilab and Maxima are not here: their
+# test_*.sci scripts are run by hand in a Scilab session.
+[feature.test.dependencies]
+numpy = "*"
+scipy = "*"
+sympy = "*"
+r-base = "4.4.*"
+r-testthat = "*"
+
+[feature.test.tasks.test]
+cmd = "make test"
+
+[environments]
+test = ["test"]

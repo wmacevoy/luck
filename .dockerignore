@@ -1,0 +1,4 @@
+# Image build context: only what .devcontainer/Dockerfile copies.
+*
+!pixi.toml
+!.devcontainer/

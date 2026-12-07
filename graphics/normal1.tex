@@ -1,0 +1,21 @@
+% Exact vs approximate luck for the 1-d normal (introduction.tex).
+% The curves are computed by python/figures.py into normal1.dat.
+\begin{tikzpicture}
+\begin{axis}[
+    width=\linewidth, height=0.42\linewidth,
+    xmin=0, xmax=3, ymin=0, ymax=1,
+    axis lines=left,
+    xtick={0,1,2,3}, ytick={0,0.2,0.4,0.6,0.8,1},
+    tick label style={font=\scriptsize},
+    xlabel={$x$}, ylabel={$L$},
+    ylabel style={rotate=-90},
+    legend pos=south east, legend cell align=left,
+    legend style={font=\footnotesize, draw=none},
+  ]
+  \addplot[no markers]        table[x=x, y=exact]    {graphics/normal1.dat};
+  \addlegendentry{$\mathtt{erf}\,\lvert x/\sqrt{2}\rvert$ --- exact}
+  \addplot[no markers,dashed] table[x=x, y=estimate] {graphics/normal1.dat};
+  \addlegendentry{$(1+\mathtt{erf}(x-\sqrt{1/2}))/2$ --- estimate}
+
+\end{axis}
+\end{tikzpicture}

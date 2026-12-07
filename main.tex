@@ -33,7 +33,9 @@
 \usepackage{siunitx} % align decimals in tables
 \usepackage{nth}     % 1st, 2nd, ...
 \usepackage{microtype} % Improves character and word spacing
-\usepackage{asymptote} % for asymptote graphics
+\usepackage{pgfplots} % figures (graphics/*.tex), drawn by the TeX engine itself
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
 \usepackage{lipsum} % Inserts dummy text
 \usepackage{booktabs} % Better horizontal rules in tables
 \usepackage{graphicx} % Needed to insert images into the document
@@ -192,15 +194,6 @@
 \renewcommand{\smallcapsspacing}[1]{#1}
 \renewcommand{\textsc}[1]{\textsmallcaps{#1}}
 
-\def\asydir{graphics}
-\begin{asydef}
-// Global Asymptote definitions can be put here.
-//import three;
-//usepackage("bm");
-//texpreamble("\def\V#1{\bm{#1}}");
-// One can globally override the default toolbar settings here:
-// settings.toolbar=true;
-\end{asydef}
 \frontmatter
 \maketitle % Print the title page
 
@@ -272,9 +265,13 @@ Under the following terms:
 \include{randomness}
 \include{conclusion}
 \include{proofs}
-\include{cliffnotes}
+\include{reference}
 \backmatter
 
+% Until inline \cite{...} calls are added, \nocite{*} forces every
+% entry in bibliography.bib to appear in the printed bibliography.
+% Remove this line once inline citations are in place.
+\nocite{*}
 \bibliography{bibliography} % Use the bibliography.bib file for the bibliography
 \bibliographystyle{plainnat} % Use the plainnat style of referencing
 \printindex % Print the index at the very end of the document

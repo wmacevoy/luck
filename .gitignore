@@ -23,4 +23,15 @@
 __pycache__/
 python/luck_config.json
 main.pdf
-graphics/*.pdf
+
+# pixi + tectonic build
+.pixi/
+pixi.lock
+tmp/
+pdfs/
+
+# R: downloaded station data, Jupyter scratch
+R/data/
+.ipynb_checkpoints/
+.virtual_documents/
+*.synctex.gz

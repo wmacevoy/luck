@@ -1,7 +1,8 @@
 {
-  "name": "Luck (LuaLaTeX + Scilab + R + Python + Maxima)",
+  "name": "Luck (pixi + tectonic, with python and R for the tests)",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+    "context": ".."
   },
   "customizations": {
     "vscode": {
@@ -9,6 +10,5 @@
         "james-yu.latex-workshop"
       ]
     }
-  },
-  "remoteUser": "vscode"
+  }
 }

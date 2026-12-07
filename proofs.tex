@@ -1,4 +1,4 @@
-\chapter{Proofs}
+\chapter{Proofs}\label{chap:proofs}
 
 \section{Luck more generally.}
 Fundamentally, defining luck depends on a partial ordering of the elements of the probability space in question.  In a finite or countable space, this can be done just from the probability.  In larger spaces more topological structure is required:
@@ -66,7 +66,7 @@ Proof.  Since $L(x)$ is close to 0, write $L(x)=\varepsilon(x)$, where $\varepsi
 
 First, $L(x)=|\Omega(x)|+\frac{1}{2}|\omega(x)|$, so
 \begin{equation*}
-\omega(x) \leq 2\varepsilon(x) \,.
+|\omega(x)| \leq 2\varepsilon(x) \,.
 \end{equation*}
 
 Second, $|\Omega(x)|+|\omega(x)|=|\Omega(x)|+\frac{1}{2}|\omega(x)|+\frac{1}{2}|\omega(x)| \leq 2\varepsilon(x)$, so
@@ -168,6 +168,50 @@ The shift from $\sqrt{n}$ to $\sqrt{n-1/2}$ was a result of numerical experiment
 \caption[$\sqrt{n}$ vs $\sqrt{n-1/2}$]{This is a plot of $E(n)=\max_{0 \leq R \leq \infty}|L-L_1|/\max_{0 \leq R \leq \infty} |L-L_2|$ vs $\log_{10} n$. The $\sqrt{n-1/2}$-shift is always better than $\sqrt{n}$, and $4 \times$ better for $n \geq 4$ ($\log_{10} 4 \approx 0.6$).  The constant line is $1/4$ for reference.}
 \label{fig:estluck}
 \end{figure}
+
+The closed-form definition (\ref{eq:luck-adjusted-z-score}) of $z$-luck is stated in the chapter Normal Distribution for any distribution with finite mean and finite positive-definite covariance.  Its use as a calibrated statistic --- in particular the assertion that $|z_L|>Z$ should occur in fewer than $(2Z/\sqrt{\pi}) e^{-Z^2}$ of cases (chapter Summary, final bullet) --- presumes a central-limit-like convergence that does not hold for arbitrary distributions.  The following theorem proves the convergence in the restricted setting where it does, namely when the experiments being combined are themselves normal.  The unrestricted case is handled by a different construction, discussed after the theorem.
+
+\begin{theorem}{Asymptotic normality of combined $z$-luck under normal experiments.}
+\label{thm:zluck-clt}
+Suppose experiments $A_1, \ldots, A_n$ are independent, and that each $A_k$ produces an observation $x_k$ drawn from a multivariate normal distribution of dimension $d_f^{A_k}$, with possibly distinct means $\mu^{(A_k)}$ and positive-definite covariances $\Sigma^{(A_k)}$.  Let $z_L^{A^n}$ be the combined $z$-luck defined by (\ref{eq:zl-combine-n}) and let $N = \sum_{k=1}^n d_f^{A_k}$ be the combined dimension.  Then as $N \to \infty$,
+\begin{equation}
+\label{eq:zluck-clt}
+z_L^{A^n} \to N\!\left(0,\, \tfrac{1}{2}\right) \text{\ in distribution} \,,
+\end{equation}
+and equivalently $L_N^{A^n} = \tfrac{1}{2}\!\left[1 + \erf(z_L^{A^n})\right]$ converges in distribution to $\mathrm{Uniform}(0,1)$.
+
+Proof.  For each $k$, the change of variable used in the chapter Normal Distribution (just above (\ref{eq:normal-luck-as-integral})) shows that $R_k^2 = |(\Sigma^{(A_k)})^{-1/2}(x_k - \mu^{(A_k)})|^2$ has a $\chi^2_{d_f^{A_k}}$ distribution.  Independence of the experiments makes the $R_k^2$ independent, so
+\begin{equation*}
+S = \sum_{k=1}^n R_k^2 \sim \chi^2_N \,,
+\end{equation*}
+with $E(S) = N$ and $\Var(S) = 2 N$.  By the central limit theorem applied to the standardised chi-square,
+\begin{equation*}
+Z = \frac{S - N}{\sqrt{2 N}} \to N(0,1) \text{\ in distribution as $N \to \infty$.}
+\end{equation*}
+Writing $S = N + \sqrt{2 N}\, Z$ and expanding the square root,
+\begin{align*}
+\sqrt{S}
+  &= \sqrt{N}\,\sqrt{1 + \sqrt{2/N}\, Z}
+   = \sqrt{N} + \tfrac{1}{\sqrt{2}}\, Z + O(N^{-1/2}) \,,
+\intertext{and similarly}
+\sqrt{N - \tfrac{1}{2}} &= \sqrt{N} + O(N^{-1/2}) \,.
+\end{align*}
+Combining the definition (\ref{eq:zl-combine-n}) of $z_L^{A^n}$ with these expansions,
+\begin{equation*}
+z_L^{A^n} = \sqrt{S} - \sqrt{N - \tfrac{1}{2}} = \tfrac{1}{\sqrt{2}}\, Z + O(N^{-1/2}) \,.
+\end{equation*}
+Slutsky's theorem gives the limit in (\ref{eq:zluck-clt}).  For the uniformity statement, $\sqrt{2}\, z_L^{A^n} \to N(0,1)$ in distribution, so $\Phi(\sqrt{2}\, z_L^{A^n})$ converges in distribution to $\mathrm{Uniform}(0,1)$, and the standard identity $\Phi(\sqrt{2}\, t) = \tfrac{1}{2}\!\left[1 + \erf(t)\right]$ closes the argument.
+\end{theorem}
+
+\paragraph{Two tools in one toolbox.}
+The hypothesis in Theorem \ref{thm:zluck-clt} --- that each experiment is itself normal --- is what makes the per-experiment $R_k^2$ chi-square, which is what makes $\Var(R_k^2) = 2\, d_f^{A_k}$, which is what makes the asymptotic variance of $z_L^{A^n}$ equal $1/2$.  For a non-normal experiment with finite fourth moments, the central limit theorem still applies to $S = \sum R_k^2$, but $\Var(R_k^2)$ generally differs from $2\, d_f^{A_k}$ by an amount that depends on the fourth cumulants of $\Sigma^{-1/2}(x - \mu)$.  The conclusion of the theorem is then false: $z_L^{A^n}$ converges to a centred Gaussian with the wrong variance, and $L_N^{A^n}$ converges to a non-uniform distribution on $[0,1]$.  The closed form (\ref{eq:luck-adjusted-z-score}) is therefore a calibrated statistic only on the restricted class of distributions covered by Theorem \ref{thm:zluck-clt}.
+
+The unrestricted case is handled instead by the probability-integral-transform construction.  For any observation $x$ from a continuous distribution, the exact luck $L(x)$ is uniformly distributed on $[0,1]$, so
+\begin{equation}
+\label{eq:zluck-pit}
+z(x) = \erf^{-1}(2 L(x) - 1)
+\end{equation}
+is exactly $N(0, 1/2)$ for every sample size, with no moment hypotheses.  In the normal case, (\ref{eq:zluck-pit}) and (\ref{eq:luck-adjusted-z-score}) agree in the large-$d_f$ limit --- by Theorem \ref{thm:zluck-clt} the closed-form $z_L$ converges to the same $N(0, 1/2)$ that the PIT form delivers exactly --- so the two are not competitors but a pair: the closed form (\ref{eq:luck-adjusted-z-score}) preserves the per-experiment dimension and is faster to compute when the normal hypothesis holds; the transform form (\ref{eq:zluck-pit}) works on any continuous distribution at the cost of collapsing each experiment to $d_f = 1$.  An analyst who has the model in closed form and trusts normality picks the first; an analyst who has the luck $L(x)$ from simulation or a non-normal model picks the second.
 
 \section{From Computation}
 
@@ -281,10 +325,10 @@ E([\ell-L]^2) = \frac{1}{n} \left\{ L \cdot (1-L) - \frac{1}{4} |\omega| \right 
 which is the other thing we wanted to prove.
 
 \section{Infinite and continuous spaces.}
-Theorems 4-6 have been proven for any finite probability space $X$.  
+Theorems \ref{thm:fifty}, \ref{thm:smooth-uniformity}, and \ref{thm:moments} have been proven for any finite probability space $X$.
 \begin{align}
-T_4(X)&: E(L(x))=\frac{1}{2} \,, \\
-T_5(X)&: \left|E(f(L))-\int_0^1 f(L) \, dL \right| \leq \frac{\max_L |f''(L)| \cdot \sup_x |\omega(x)|^2}{24} \,, \\
-T_6(X)&: 0 \leq \frac{1}{p+1}-E(L^p) \leq \frac{p\cdot(p-1)\cdot \sup_x |\omega(x)|^2}{24} \,.
+T_{\text{avg}}(X)&: E(L(x))=\frac{1}{2} \,, \\
+T_{\text{smooth}}(X)&: \left|E(f(L))-\int_0^1 f(L) \, dL \right| \leq \frac{\max_L |f''(L)| \cdot \sup_x |\omega(x)|^2}{24} \,, \\
+T_{\text{moment}}(X)&: 0 \leq \frac{1}{p+1}-E(L^p) \leq \frac{p\cdot(p-1)\cdot \sup_x |\omega(x)|^2}{24} \,.
 \end{align}
 But expectation $E(\cdot)$ and measure $|\cdot|$ are continuous in the space of probability measures, and the inequalities are closed, so by a cauchy sequence of measures, these statements are true in general.
