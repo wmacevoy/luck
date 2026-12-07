@@ -19,8 +19,10 @@ the decision it serves. Warren's correction: *"essentialness is a quantity luck 
 'luck can read it' implies there is a model behind it, for justice i don't think there is."* Luck
 reads a claim inside a model; where the outcome space cannot be fixed without already giving a
 verdict, as for justice (`HANDOFF.md`), the scale has an edge, and that is a finding, not a point on
-the scale. Every other line is v1's, and every v1 ID other than DECISION-1 keeps its meaning and its
-citation (`Q1/…`). The outcomes examined so far are in each arm's FINDINGS.
+the scale. Also changed, the same day: **the bars report C and judge nothing** (BAR-1 to BAR-3;
+Warren: *"just report the C without interpretation; the point is to keep the uncertainty, and maybe
+have some reference values for understanding"*). Every other line is v1's, and every v1 ID other
+than DECISION-1 and the bars keeps its meaning and its citation (`Q1/…`). The outcomes examined so far are in each arm's FINDINGS.
 
 ## The decision
 
@@ -105,17 +107,38 @@ decided before the first form is collected.
 
 ## The bar
 
-Predictions, written before any data is seen (`HANDOFF.md` §2):
+**No threshold, no verdict** *(since v2)*. Each bar names what is expected and what is reported; the
+judge of Q2/DECISION-1 reads the numbers. Every reading is reported as:
 
-- **BAR-1** *(since v1)* A model fitted hard to the training labels reads **too typical in-sample and
-  lucky on the held-out writers** (the Drive overfitting signature), at |C| ≥ *(invented)* 10 on each
-  side.
-- **BAR-2** *(since v1)* A model that outputs a calibrated probability reads **ordinary** on held-out
-  writers: calibration-bin luck, combined exactly, |C| < *(invented)* 5.
-- **BAR-3** *(since v1)* The floor for 1-vs-7 is thin: *(invented)* under 0.05 bits per image in
-  phase 2, and writer-conditioning shrinks the model's spread while its luck stays ordinary.
+- **C**, in bits, as the book computes it;
+- **the instrument's own reference:** the median and range of C over worlds in which the model is
+  right (outcomes drawn from its own p), because a right model does not always read 0 (the plays
+  arm reads −10 to +6; digits, −1.0 to +0.4);
+- **what was looked at:** the number of cases and the number of readings, given as counts and not
+  subtracted from C. The reader charges log₂ of them: Q1/PIPE-1's payment, made by the
+  reader rather than in the report.
 
-Each bar can veto; none passes Q2/DECISION-1.
+Reference values, for understanding only:
+
+| bits | odds | for comparison |
+| ---- | ---- | -------------- |
+| 4.3 | 1 in 20 | p = 0.05 |
+| 10 | 1 in 1,000 | |
+| 20 | 1 in a million | |
+| 21.7 | 1 in 3.5 million | 5σ, one-sided |
+| 30 | 1 in a billion | about where the machinery itself (memory, labels, code) starts to lie; past it, look for a fault before a finding |
+
+- **BAR-1** *(since v2)* Expected: a model fitted hard to the training labels reads **too typical
+  in-sample and lucky on the held-out writers** (the Drive overfitting signature). Reported: C on
+  each side, as above.
+- **BAR-2** *(since v2)* Expected: a model that outputs a calibrated probability reads **ordinary** on
+  held-out writers (calibration-bin luck, combined exactly). Reported: C, as above.
+- **BAR-3** *(since v2)* Expected: the floor for 1-vs-7 is thin, and writer-conditioning shrinks the
+  model's spread while its luck stays ordinary (phase 2). Reported: the floor in bits per image, and
+  C, as above.
+
+Superseded: Q1/BAR-1 to Q1/BAR-3's *(invented)* thresholds (|C| ≥ 10; |C| < 5; under 0.05 bits per
+image). Phase 1 was run against them; FINDINGS keeps those verdicts, marked superseded.
 
 ## The price of each error
 
@@ -155,7 +178,6 @@ Each bar can veto; none passes Q2/DECISION-1.
 
 ## Not yet answered
 
-- The *(invented)* thresholds in Q1/BAR-1 to Q1/BAR-3 — Warren, before the plan is written.
 - Phase 2: volunteers, consent, dates — Warren.
 - Whether NIST's source data keeps writer identity — to verify from NIST SD-19 documentation.
 - Whether the write-up treats justice as the edge of the scale (no model of the judging to promise),

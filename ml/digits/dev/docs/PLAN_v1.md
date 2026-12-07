@@ -108,6 +108,14 @@ Warren said "go ahead with the experiment" on 2026-12-07 without changing the dr
 - 2026-12-07 — **the holdout run re-logged validation.** `run.py --holdout` refits everything before
   reading the holdout, so it appended rows 55–81, identical to 28–54 (deterministic). Rows 82–83 are
   the holdout's single spending. The code now logs validation only without `--holdout`.
+- 2026-12-07, after the holdout — **readings re-read against right-model worlds** (`run.py
+  --right`), after ml/plays found that luck's zero moves with the model (plays PLAN_v2, departures 1
+  and 2). For the prior, the hard fit and the chosen model (seed 0), on training and validation:
+  labels drawn 300 times from Bernoulli(p_i), the model's own p, and **q** is the share of worlds
+  whose C is below the observed (ties half). The holdout is not read again: a right-model world needs
+  only p, but p on the holdout needs its images, and reading them is a stop-and-ask (DM1/F5); whether
+  the holdout readings need it is judged from what training and validation show. One ledger row; the
+  search is refitted, deterministically, and not re-logged.
 
-Count: 83 ledger rows; 24 distinct fits plus the baseline, three seeds, scored on validation in three
+Count: 83 ledger rows before the re-read; 24 distinct fits plus the baseline, three seeds, scored on validation in three
 runs (one with a stopping bug, one repeated); the holdout spent once, on two models.

@@ -148,3 +148,31 @@ Six readings, charged log₂ 6; one model family; every model has read the judge
    model has to be simulated for each model, not once per plan.
 3. **One bar moves:** the spread-fitter, first reported inside the threshold, is vetoed once it is read
    against its own zero.
+
+---
+
+# Third follow-up comment for #4: posted 2026-12-07 as https://github.com/wmacevoy/data-mining/issues/4#issuecomment-7499667464
+
+**Third note: the bars stop judging, and a doctor misfit.**
+
+1. **The digits arm, re-read against worlds where each model is right, is centred.** Right-model
+   medians fall between −1.0 and +0.4 bits, so its raw readings stand: +35 on new writers for the hard
+   fit, +8 for the chosen model. The plays' moving zero came from few judges per play and a split
+   that selects on the outcome. Neither applies here. Whether an instrument needs this check can't be
+   told in advance; running it is cheap.
+2. **The bars now report C and judge nothing** (owner's decision, 2026-12-07: *"just report the C
+   without interpretation; the point is to keep the uncertainty, and maybe have some reference
+   values for understanding"*). Every reading gives three things: C; the median and range of C over
+   worlds where the model is right; and the counts of cases and readings, so the reader pays log₂
+   of them. A fixed table gives reference values: 4.3 bits ≈ p 0.05, 20 ≈ one in a million, 21.7 ≈
+   5σ, 30 ≈ where the machinery itself starts to lie. The earlier verdicts against invented
+   thresholds are kept, marked superseded. DM1/R2 and the question template assume a bar that can
+   veto. A described claim may have expectations to report against and no veto at all. The guide
+   doesn't say whether that is a question without a bar or a bar of another kind.
+3. **Doctor: a deliberate citation of an older version reads as stale.** When the bars moved to v2,
+   `question citations` failed 16 + 27 citations of `Q1/BAR-n` in the v1 plan, the scorers and the
+   phase 1 results. Each correctly names what phase 1 was judged by. Rewriting them to `Q2` would
+   edit history to pass a check (SE1/U9). There is no way to mark a citation as intentionally of an
+   earlier version, for example inside a section that says it is superseded. Left failing.
+Details: `ml/digits/dev/docs/FINDINGS.md` (*re-read against right-model worlds*; *Verdicts
+superseded*; *For DM1*) and both arms' `QUESTION_v2.md`, *The bar*.

@@ -128,6 +128,20 @@ rows re-scoring the same deterministic fits.
 
 What it changed: PLAN_v1's bars re-read; Q1/BAR-2 moves from "inside the threshold" to missed.
 
+## Verdicts superseded: C reported, not judged (2026-12-07)
+
+Warren: *"just report the C without interpretation; the point is to keep the uncertainty, and maybe
+have some reference values for understanding"* (QUESTION_v2, The bar; PLAN_v2, departure 3). Every
+verdict above is **superseded** and kept as the record of what was judged and when: Q1/BAR-1 ("a
+miss", "no power"), Q1/BAR-2 ("inside the threshold", then "now misses"), Q1/BAR-3 ("held, weakly"),
+and P1 to P3 ("missed", "held", "missed"). "Vetoed", "overconfident" and "too typical" above stand
+as descriptions of the q and closeness beside them, not as verdicts. The tables above already report
+what Q2/BAR-1 to Q2/BAR-3 ask for: C, the right-model median, and q; the counts are 36 plays (24
+agreed, 12 contested), 11 PLAN_v1 configurations, and 6 LLM readings of 3 asks each. Nothing was
+re-run.
+
+What it changed: QUESTION_v2's bars; PLAN_v2 departure 3.
+
 ## For DM1 (toward a v1.6 issue)
 
 Each entry: date, what was observed, and the principle it touches. Seen, not inferred, unless marked.

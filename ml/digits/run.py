@@ -82,6 +82,27 @@ def readings(z, y):
             "bins": [list(map(float, b)) for b in bins]}
 
 
+def right_model(z, y, rng, sims=300):
+    """Each reading against worlds where the model is right (PLAN_v1, departure of 2026-12-07,
+    after ml/plays PLAN_v2 departures 1 and 2): labels drawn from Bernoulli(p_i), the model's own p.
+    q is the share of worlds whose C is below the observed one (ties half): uniform if the model
+    is right; near 1 lucky, near 0 too typical. Lucky is not itself a direction of confidence."""
+    obs = readings(z, y)
+    p = np.exp(log_sigmoid(np.asarray(z, float)))
+    keys = ("C_cal", "C_fit", "C_err")
+    sim = {k: [] for k in keys}
+    for _ in range(sims):
+        r = readings(z, (rng.random(len(p)) < p).astype(float))
+        for k in keys:
+            sim[k].append(r[k])
+    out = {}
+    for k in keys:
+        a = np.array(sim[k])
+        out[k] = {"C": obs[k], "right-model median C": float(np.median(a)),
+                  "q": float(np.mean(a < obs[k]) + 0.5 * np.mean(a == obs[k]))}
+    return out
+
+
 def slices(z, y, ink, ink_cuts):
     """PLAN_v1 slices, read separately: error luck in each (predicted class replaces
     true class; see Departures)."""
@@ -123,6 +144,9 @@ def main():
     ap.add_argument("--small", action="store_true", help="500 per class, no ledger")
     ap.add_argument("--holdout", metavar="WHY", help="spend the holdout, with the decision it serves")
     ap.add_argument("--again", metavar="WHY", help="allow a second holdout spending, with the reason")
+    ap.add_argument("--right", action="store_true",
+                    help="read prior, hard fit and chosen against right-model worlds (train, validation; "
+                         "seed 0); one ledger row, the search is not re-logged")
     a = ap.parse_args()
 
     data = np.load(RAW)
@@ -144,7 +168,7 @@ def main():
         zt, zv = np.full(len(tr), prior), np.full(len(va), prior)
         rt, rv = readings(zt, y[tr]), readings(zv, y[va])
         results[("prior", seed)] = (None, rt, rv, tr, va)
-        if not (a.small or a.holdout):
+        if not (a.small or a.holdout or a.right):
             ledger(base_row("baseline: prior P(7)", "train/validation (same writers)", seed,
                             {"train": rt, "validation": rv}, "no", "seconds"))
         for lam in LAMBDAS:
@@ -152,7 +176,7 @@ def main():
             rt, rv = readings(X[tr] @ w, y[tr]), readings(X[va] @ w, y[va])
             rt["converged"], rt["iterations"] = ok, nit
             results[(float(lam), seed)] = (w, rt, rv, tr, va)
-            if not (a.small or a.holdout):
+            if not (a.small or a.holdout or a.right):
                 ledger(base_row(f"logistic, pixels, L2 lambda={lam:.3g}", "train/validation (same writers)",
                                 seed, {"train": rt, "validation": rv}, "no", "about a minute"))
         print(f"seed {seed} done")
@@ -178,6 +202,23 @@ def main():
         print(f"\nslices, validation, seed 0, {name}:")
         for s, r in slices(X[va] @ w, y[va], ink[va], ink_cuts).items():
             print(f"  {s:12s} n={r['n']:5d}  errors {r['errors']:4d} vs {r['E_errors']:7.1f}  C_err {r['C_err']:+8.1f}")
+
+    if a.right:
+        if a.holdout:
+            sys.exit("--right reads training and validation only; the holdout is not read again")
+        out = {}
+        for name, k in (("prior", "prior"), ("hard fit", hard), ("chosen", chosen)):
+            w, _, _, tr, va = results[(k, 0)]
+            for split, idx in (("train", tr), ("validation", va)):
+                z = X[idx] @ w if w is not None else np.full(len(idx), np.log(y[tr].mean() / (1 - y[tr].mean())))
+                r = right_model(z, y[idx], np.random.default_rng(2026))
+                out[f"{name}, {split}"] = r
+                print(f"right-model  {name:8s} {split:10s} " + "  ".join(
+                    f"{c} {r[c]['C']:+7.1f} (right {r[c]['right-model median C']:+6.1f}) q {r[c]['q']:.3f}"
+                    for c in r))
+        if not a.small:
+            ledger(base_row("right-model re-read: prior, hard fit, chosen (seed 0)",
+                            "train/validation (same writers)", 0, out, "no", "about 20 minutes"))
 
     if a.holdout:
         if a.small:

@@ -34,6 +34,61 @@ ones in QUESTION_v1, run as written.
   blur itself. They are the first natural multi-judge set: read blind by several judges, they give a
   floor on exactly the images where the model and the label disagree.
 
+## Results, re-read against right-model worlds (2026-12-07)
+
+`run.py --right` (PLAN_v1, last departure): prior, hard fit and chosen model, seed 0, each reading
+against 300 worlds whose labels are drawn from the model's own p. q: share of worlds reading below
+(ties half). Ledger row 84. The holdout was not read again.
+
+| model, set | C_cal (right median) q | C_fit (right) q | C_err (right) q |
+| --- | --- | --- | --- |
+| prior, train | −8.0 (+0.2) 0.000 | +0.0 (−0.1) 0.51 | −8.0 (+0.2) 0.000 |
+| prior, validation | −1.3 (+0.2) 0.29 | +0.9 (+0.4) 0.60 | −1.3 (+0.2) 0.29 |
+| hard fit, train | +0.6 (−0.3) 0.68 | **−6.4 (−0.3) 0.015** | +4.5 (−0.0) 0.95 |
+| hard fit, validation | +1.4 (−1.0) 0.87 | +1.3 (−0.4) 0.76 | +0.0 (+0.0) 0.45 |
+| chosen, train | +8.6 (−0.1) 1.000 | −32.9 (−0.1) 0.000 | +29.2 (−0.1) 1.000 |
+| chosen, validation | +0.8 (−0.7) 0.76 | −4.1 (−0.2) 0.043 | +1.2 (−0.4) 0.69 |
+
+- **Here the instrument is centred:** every right-model median is within about one coin toss of 0
+  (−1.0 to +0.4), unlike the plays (−10 to +7). Thousands of items per reading, and no reading set
+  chosen by its outcome (the slices are by prediction). So the raw C values above, the holdout's
+  included, read as reported; the holdout did not need a second look.
+- **Q1/BAR-1's in-sample side, against its zero:** the hard fit's C_fit −6.4 is lower than all
+  but 1.5% of right-model worlds (q 0.015): the signature is there, at a size the *(invented)*
+  |C| ≥ 10 did not reach. Still a miss at the threshold as written.
+- **The prior's −8.0 in-sample** is its one fitted parameter matching the training count it was fitted
+  to: right-model worlds fix p, they do not refit it, so any in-sample reading of a fitted model
+  carries this. On validation the prior is ordinary.
+- **The chosen model in-sample reads both ways:** more argmax errors than it claims (C_err +29) and a
+  label vector more probable than it allows (C_fit −33). Two readings of one vector, never combined
+  (above); not interpreted further here.
+- **Lucky is not a direction of confidence** (plays, PLAN_v2 departure 2). The holdout's "overconfident"
+  rests on more than luck's sign: 10 of 12 errors were confident 1s, 3 above 99%. The strong-L2
+  models' "underconfident" rests on their p being diffuse where the labels are not.
+
+What it changed: the digits readings stand as reported; Q1/BAR-1's in-sample side is too typical by
+q but misses the invented threshold; nothing moves in Q1/BAR-2 or the holdout.
+
+## Verdicts superseded: C reported, not judged (2026-12-07)
+
+Warren: *"just report the C without interpretation; the point is to keep the uncertainty, and maybe
+have some reference values for understanding"* (QUESTION_v2, The bar). The Q1/BAR-1 and Q1/BAR-2
+verdicts above ("split", "miss", "a miss at the threshold") were reached against *(invented)*
+thresholds and are **superseded**, kept as the record of what phase 1 was judged by. Words above such
+as "overconfident", "underconfident" and "too typical" stand as descriptions of the numbers beside
+them, not as verdicts. Nothing was re-run. The readings, as Q2/BAR-1 and Q2/BAR-2 report them
+(right-model median in brackets; one seed; the hard fit's and chosen model's holdout from phase 1,
+where the instrument was found centred):
+
+| bar | reading | C (right-model median) | cases, readings |
+| --- | --- | --- | --- |
+| Q2/BAR-1 | hard fit, train, C_fit | −6.4 (−0.3) | ~13,000 images; 3 readings per set |
+| Q2/BAR-1 | hard fit, holdout, C_fit / C_cal | +35.2 / +20.1 (not simulated; centred elsewhere) | ~2,200 images; 2 models, 2 readings |
+| Q2/BAR-2 | chosen, holdout, C_fit / C_cal | +8.3 / +8.0 (as above) | as above |
+
+What it changed: QUESTION_v2's bars (Q2/BAR-1 to Q2/BAR-3); the verdicts above are history, not
+results.
+
 ## For DM1 (toward a v1.6 issue)
 
 Each entry: date, what was observed, and the principle it touches. Seen, not inferred, unless marked.
@@ -105,3 +160,14 @@ Each entry: date, what was observed, and the principle it touches. Seen, not inf
 - **2026-12-07 — the doctor counts holdout spending by ledger row.** One spending that read two
   models wrote two rows, and the doctor reports "holdout spent 2 time(s)". Whether a spending is a
   decision or a row is for DM1/F5 to say; the template's *Holdout? why* column is per row.
+- **2026-12-07 — a citation of a superseded version, on purpose, reads as stale.** When the bars
+  moved to v2 (reported, not judged), the doctor failed 16 citations here and 27 in `ml/plays`, all
+  of `Q1/BAR-n` in PLAN_v1, the scorers and the phase 1 results. Each names what phase 1 was judged
+  by, and is right as `Q1`. Rewriting them to `Q2` would edit history to pass a check (SE1/U9). The
+  doctor has no way to mark a citation as deliberately of an earlier version, such as one inside a
+  section that says it is superseded. Left failing.
+- **2026-12-07 — a question whose bars judge nothing.** Warren moved both arms' bars to "report C,
+  with its right-model reference and the counts; no threshold, no verdict", to keep the uncertainty.
+  DM1/R2 and the template assume a bar that can veto. A described claim (Q1/KIND-1 was already
+  *described*) may have expectations to report against and no veto at all; the guide does not say
+  whether that is a question without a bar or a bar of another kind.

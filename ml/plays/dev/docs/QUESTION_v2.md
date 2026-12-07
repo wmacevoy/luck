@@ -11,10 +11,11 @@ Client: Warren MacEvoy · Date sent: 2026-12-07 · *Tell us what is wrong with i
 until Warren accepts it; *(invented)* marks numbers nobody has chosen yet. No outcome has been
 examined: no judge's table has been built, and none may be built from memory.
 
-**What changed from v1** (2026-12-07): only DECISION-1, which now cites the digits question's v2
+**What changed from v1** (2026-12-07): DECISION-1, which now cites the digits question's v2
 (`ml/digits/dev/docs/QUESTION_v2.md`, Q2/DECISION-1: luck *helps* read essentialness, where a model
-of the judging can be written). Every other line is v1's, and every other ID keeps its citation
-(`Q1/…`).
+of the judging can be written); and the bars, which report C and judge nothing, as in
+`ml/digits/` Q2/BAR-1 to Q2/BAR-3 (Warren, 2026-12-07). Every other line is v1's, and every other ID
+keeps its citation (`Q1/…`).
 
 ## The decision
 
@@ -72,11 +73,21 @@ used). The judges are editors and critics, cited as published.
 
 ## The bar
 
-- **BAR-1** *(since v1)* A model fitted to the Folio's single label shows the overfitting signature and
-  gives confident verdicts on the contested plays; luck against the judges' spread vetoes it.
-- **BAR-2** *(since v1)* A model that outputs the judges' spread reads ordinary.
-- **BAR-3** *(since v1)* No text feature shrinks the judges' disagreement on the contested plays.
-- Luck here is a few bits at most (small n). Thresholds *(invented)*: none yet.
+**No threshold, no verdict** *(since v2)*. Every reading is reported as in `ml/digits/`
+(`QUESTION_v2`, The bar): C, the median and range of C over worlds in which the model is right, and
+the number of cases and readings, with the same reference values. Here the right-model reference is
+not optional: on these few-judge plays a right model reads from about −10 to +6, depending on how
+confident it is and on which plays are read (`PLAN_v1`, departure; FINDINGS).
+
+- **BAR-1** *(since v2)* Expected: a model fitted to the Folio's single label shows the overfitting
+  signature and gives confident verdicts on the contested plays. Reported: C, as above.
+- **BAR-2** *(since v2)* Expected: a model that outputs the judges' spread reads ordinary. Reported: C,
+  as above, and its closeness to the judges' observed fractions.
+- **BAR-3** *(since v2)* Expected: no text feature shrinks the judges' disagreement on the contested
+  plays. Reported: each feature's rank correlation with the disagreement, as `PLAN_v1` measures it.
+
+Superseded: Q1/BAR-1 to Q1/BAR-3 (the same expectations, with luck as the veto; no threshold had been
+set). FINDINGS keeps their phase 1 verdicts, marked superseded.
 
 ## The price of each error
 

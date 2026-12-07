@@ -41,7 +41,7 @@ that is not JSON, is reported and dropped, not repaired.
 **Spread:** each reading is the median C over its 3 asks; the range is reported (the seed spread,
 DM1/F7; the sampling temperature is not under our control).
 
-## Predictions (written before any call; thresholds *(invented)*)
+## Predictions (written before any call; thresholds *(invented)*, superseded by departure 3)
 
 - **P1, overconfidence:** `genre` reads lucky on the contested plays, **C ≥ +5**, for every model.
   *Counts against:* any model with C < +5 there.
@@ -78,3 +78,9 @@ DM1/F7; the sampling temperature is not under our control).
   fractions, against worlds where it is right (share of those worlds closer). Near 0 means p matches
   the observed spread more exactly than the judges' own sampling allows: the too-typical signature
   of having fitted, or read, the outcome. Six more ledger rows re-score the same 18 responses.
+- 2026-12-07, **3: C is reported, not judged.** Warren: *"just report the C without interpretation;
+  the point is to keep the uncertainty, and maybe have some reference values for understanding"*
+  (`ml/digits/` Q2/BAR-1 to Q2/BAR-3; `ml/plays/` QUESTION_v2). P1 to P3's thresholds (C ≥ +5,
+  |C| < 5) no longer decide anything. Each reading is reported with the right-model median and range
+  (departure 1), closeness (departure 2), and the counts (36 plays, 6 readings, 3 asks each). The P1
+  to P3 verdicts in FINDINGS stay, marked superseded. No response was re-scored for this.
