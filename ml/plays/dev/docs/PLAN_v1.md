@@ -95,6 +95,14 @@ proposed judges. All departures below were decided before any luck was read on t
   enumeration of 12! orderings is not feasible.
 - 2026-12-07 — **units need at least two verdicts**; every play has the Folio and the Riverside, so
   this drops none.
+- 2026-12-07, after the run — **every configuration re-read against worlds where it is right**
+  (PLAN_v2, departure 1, which found that the combined C is not centred on 0 for a right model on
+  sets selected by their outcome). For each configuration, judges are drawn 500 times from its own p
+  (same J per play) and **q** is the share of worlds whose combined C is below the observed (ties
+  half): over all the plays it gives a p for, and on agreed and contested with the split re-applied
+  in each world. Checked first: with data drawn from the model, q came out near uniform (mean 0.44
+  to 0.50 over 60 worlds). A full re-run appends a new set of ledger rows for the same
+  configurations; the fits are deterministic and their numbers do not change.
 
 Configurations: 6 feature sets, the baseline, the Folio-matcher (lightly regularised, LOO and
 in-sample, and hard in-sample), the spread-fitter: 10 readings in the ledger, charged log₂ of their

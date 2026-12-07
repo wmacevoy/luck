@@ -134,6 +134,32 @@ def read(units, logps, counts):
     return {"C": float(Cc), "d": d, "per": {k: float(v) for k, v in per.items()}}
 
 
+def split(units, counts):
+    """The rule of PLAN_v1: agreed if every verdict maps to one category, else contested."""
+    agreed = [u for u in units if np.count_nonzero(counts[u]) == 1]
+    return agreed, [u for u in units if u not in agreed]
+
+
+def right_model(units, lp, counts, rng, sims=500):
+    """Read a model against worlds where it is right (PLAN_v2, departure 1; PLAN_v1, departure of
+    2026-12-07): judges drawn from the model's own p, same J per play. q is the fraction of worlds
+    whose combined C is below the observed one (ties half): uniform if the model is right, near 1 overconfident,
+    near 0 underconfident. For agreed and contested, the split is re-applied in each world, since
+    it selects on the outcome."""
+    def three(cs):
+        ag, co = split(units, cs)
+        return [read(s, [lp[u] for u in s], cs)["C"] if s else np.nan for s in (units, ag, co)]
+    obs = three(counts)
+    sim = np.array([three({u: rng.multinomial(counts[u].sum(), np.exp(lp[u])) for u in units})
+                    for _ in range(sims)])
+    out = {}
+    for i, name in enumerate(("all", "agreed", "contested")):
+        col = sim[:, i][np.isfinite(sim[:, i])]
+        out[name] = {"C": float(obs[i]), "right-model median C": float(np.median(col)),
+                     "q": float(np.mean(col < obs[i]) + 0.5 * np.mean(col == obs[i]))}  # ties count half, as in luck
+    return out
+
+
 def logloss(units, logps, counts):
     """Mean negative log-probability per judge's verdict."""
     tot = sum(-np.sum(counts[u] * lp) for u, lp in zip(units, logps))
@@ -243,6 +269,7 @@ def main():
     lc = [base_lp(agreed)] * len(contested)
     results["baseline"] = {"loo_logloss": logloss(agreed, lo, counts), "agreed": read(agreed, lo, counts),
                            "contested": read(contested, lc, counts)}
+    allp = {"baseline": dict(zip(agreed + contested, lo + lc))}
 
     def model_lp(fs, train, targets, test):
         idx = [FEATS.index(f) for f in fs]
@@ -254,6 +281,7 @@ def main():
         lc = list(model_lp(fs, agreed, onehot, contested)) if contested else []
         results["+".join(fs)] = {"loo_logloss": logloss(agreed, lo, counts),
                                  "agreed": read(agreed, lo, counts), "contested": read(contested, lc, counts)}
+        allp["+".join(fs)] = dict(zip(agreed + contested, lo + lc))
     best = min((k for k in results if k != "baseline"), key=lambda k: results[k]["loo_logloss"])
     bfs = tuple(best.split("+"))
 
@@ -275,11 +303,16 @@ def main():
                                                    "contested": read([u for u in fol if u in contested], [hard[fol.index(u)] for u in fol if u in contested], counts)},
                                 "folio accuracy (the 'match' metric)": float(np.mean([np.argmax(loo[i]) == CATS.index(votes[u]["folio"]) for i, u in enumerate(fol)]))}
 
+    allp["folio-matcher LOO"] = dict(zip(fol, loo))
+    allp["folio-matcher in-sample"] = dict(zip(fol, ins))
+    allp["folio-matcher hard in-sample"] = dict(zip(fol, hard))
+
     # spread-fitter (Q1/BAR-2, departure): soft targets = judges' vote fractions, every play, LOO
     sp = [model_lp(bfs, [t for t in units if t != u], spread, [u])[0] for u in units]
     results["spread-fitter"] = {"features": best,
                                 "agreed": read(agreed, [sp[units.index(u)] for u in agreed], counts),
                                 "contested": read(contested, [sp[units.index(u)] for u in contested], counts)}
+    allp["spread-fitter"] = dict(zip(units, sp))
 
     # Q1/BAR-3: does any feature track the judges' disagreement on the contested plays?
     ent = np.array([entropy_bits(counts[u]) for u in contested])
@@ -290,6 +323,21 @@ def main():
             bar3[f] = {"rho": rho, "C": Cr, "how": how}
     results["Q1/BAR-3"] = bar3
 
+    # every configuration against worlds where it is right, over the plays it gives a p for
+    rights = {}
+    for k, lp in allp.items():
+        us = [u for u in units if u in lp]
+        rights[k] = right_model(us, lp, counts, np.random.default_rng(2026))
+        if k.startswith("folio-matcher"):
+            results["folio-matcher"].setdefault("right-model", {})[k[len("folio-matcher "):]] = rights[k]
+        else:
+            results[k]["right-model"] = rights[k]
+
+    print("\nagainst worlds where the model is right (q: share of worlds reading below; ~U(0,1) if right)")
+    for k in allp:
+        r = rights[k]
+        print(f"  {k:30s} " + "  ".join(f"{s} C {r[s]['C']:+6.1f} (right {r[s]['right-model median C']:+6.1f}) q {r[s]['q']:.3f}"
+                                         for s in ("all", "agreed", "contested")))
     print(f"\nbest feature set by LOO log loss on agreed plays: {best} (best of {len(sets)}; "
           f"charge log2({len(sets) + 2}) = {np.log2(len(sets) + 2):.1f} coin tosses)")
     for k, r in results.items():

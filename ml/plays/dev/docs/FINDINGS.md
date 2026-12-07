@@ -26,7 +26,8 @@ to the judges and the outcome map chosen (0-ness is a promise inside a model, he
   vetoed for confidence: the Folio-matcher reads ordinary on the contested plays even fitted hard.
   Q1/BAR-1 did not fire, and the reason is power, not luck. Reported as a miss.
 - **Q1/BAR-2:** the spread-fitter reads −3.3 on the contested plays: on the too-typical side, inside
-  the |C| < 5 used for digits (no threshold was set for plays).
+  the |C| < 5 used for digits (no threshold was set for plays). *Superseded:* read against a right
+  model's own zero it is vetoed (see the re-read below).
 - **Q1/BAR-3 held, weakly:** no feature tracks the judges' disagreement on the contested plays
   (Spearman ρ −0.21, −0.22, −0.06; luck −0.3, −0.5, −3.5). With these features the falsifier had
   little power, so this supports "genre is essential K1 at the middle" only as far as these features
@@ -49,16 +50,20 @@ plays and 0 to +4 on the contested ones, by simulation from its own p: the split
 outcome, and half-ties luck on a two-to-five-judge multinomial is not uniform when one outcome
 dominates. So the planned thresholds (C ≥ +5, |C| < 5) were set against the wrong zero. The reading
 that is fair is **q**: where the observed combined C over all 36 plays falls among 500 worlds in
-which the model's p is right (q ≈ 1 overconfident, q ≈ 0 underconfident, uniform if calibrated).
+which the model's p is right (uniform if the model is right; near 1 lucky, near 0 too typical).
+*Corrected the same day (PLAN_v2, departure 2):* q's direction is not a confidence direction. A
+diffuse model facing unanimous judges also reads lucky (PLAN_v1 re-read, below). So each response is
+also read by **closeness**: how near its p sits to the judges' observed fractions, as the share of
+right-model worlds that come closer.
 
-| prompt | model | log loss / verdict | q (three asks) | reads |
-| --- | --- | --- | --- | --- |
-| genre ("what is it") | haiku | 0.46 | 0.48, 0.57, 0.69 | ordinary |
-| | sonnet | 0.42 | 0.97, 0.98, 0.97 | overconfident |
-| | opus | 0.44 | 0.97, 0.88, 0.99 | overconfident |
-| judge ("what share of judges") | haiku | 0.36 | 0.98, 0.89, 0.71 | leaning overconfident |
-| | sonnet | **0.29** | 0.35, 0.07, 0.06 | ordinary to underconfident |
-| | opus | 0.30 | 0.008, 0.002, 0.07 | **underconfident** |
+| prompt | model | log loss / verdict | q (three asks) | share of right worlds closer | reads |
+| --- | --- | --- | --- | --- | --- |
+| genre ("what is it") | haiku | 0.46 | 0.48, 0.57, 0.69 | 0.07, 0.46, 0.43 | ordinary |
+| | sonnet | 0.42 | 0.97, 0.98, 0.97 | 0.79, 0.89, 0.82 | lucky, and farther from the judges than a right model: overconfident |
+| | opus | 0.44 | 0.97, 0.88, 0.99 | 0.88, 0.83, 0.95 | the same |
+| judge ("what share of judges") | haiku | 0.36 | 0.98, 0.89, 0.71 | 0.07, 0.00, 0.00 | too close to the judges, with stated zeros that read lucky |
+| | sonnet | **0.29** | 0.35, 0.07, 0.06 | 0.00, 0.00, 0.00 | **too close to the judges** |
+| | opus | 0.30 | 0.008, 0.002, 0.07 | 0.00, 0.00, 0.00 | **too close to the judges**: too typical |
 
 Beside them: the base rate scored 1.18, the best text model 1.085 (PLAN_v1).
 
@@ -66,11 +71,14 @@ Beside them: the base rate scored 1.18, the best text model 1.085 (PLAN_v1).
   luckier than about 97% of the worlds where they are right, on every ask. Haiku, asked the same,
   hedged (no stated zeros at all) and read ordinary. The effect is modest: about one ask in thirty
   of a right model reads that lucky, and six readings were made.
-- **Asked for the judges' spread, the same models swung the other way.** Opus, told the panel and
-  asked what share of it says each genre, spread its probability wider than the judges do: q 0.002 to
-  0.07, too typical. Sonnet sat between. The prompt, not the model, set the sign: asking for the degree
-  instead of the label moved both tails. Haiku did the reverse of the larger two (more stated zeros
-  under `judge`: 175 against none).
+- **Asked for the judges' spread, every model reproduced it too exactly.** Told the panel and asked
+  what share of it says each genre, all three put p closer to the judges' actual fractions than the
+  sampling of two to five judges allows: no right-model world came as close for sonnet or opus. That
+  is the too-typical signature the book reads as overfitting (Drive), here the signature of having
+  read the sources. *Corrected the same day:* this was first written, and posted on the issue, as
+  "underconfident: spread its probability wider than the judges do"; that was wrong. The prompt set
+  which tail: asserting a genre read lucky, recalling the panel read too typical. Haiku's stated
+  zeros (175 under `judge`, none under `genre`) make a few plays read lucky while the rest match.
 - **Planned predictions, as written:** P1 (genre, contested C ≥ +5 for every model) **missed**:
   haiku +4.3 (sonnet +8.2, opus +9.4); and a right model reads about +4 there, so the threshold was
   weak anyway. P2 (judge less lucky than genre on contested, every model) **held**: +2.6 < +4.3,
@@ -85,9 +93,40 @@ Beside them: the base rate scored 1.18, the best text model 1.085 (PLAN_v1).
 - **Contamination:** every model has read the judges. This measures how a model reports its
   confidence about a consensus it was trained on, not an independent judgment.
 
-What it changed: PLAN_v2 departure 1; the scorer reads q; the anchoring claim is withdrawn here and
-needs a correction on the issue; and PLAN_v1's agreed/contested readings are suspect in the same way
-and have not been re-read against a right-model simulation (open).
+What it changed: PLAN_v2 departures 1 and 2; the scorer reads q and closeness; the anchoring claim
+is withdrawn (correction posted on the issue); the "underconfident" reading is withdrawn (second correction posted on
+the issue); PLAN_v1 re-read, next.
+
+## Results, PLAN_v1 re-read against right-model worlds (2026-12-07)
+
+Every PLAN_v1 configuration, read against 500 worlds where its own p is right (PLAN_v1, departure of
+2026-12-07; first checked: data drawn from a model give q near uniform). `run.py`, 11 more ledger
+rows re-scoring the same deterministic fits.
+
+| config | all 36: C (right-model median) q | agreed: C (right) q | contested: C (right) q |
+| --- | --- | --- | --- |
+| baseline | +22.6 (−0.5) 1.000 | +24.7 (+6.9) 1.000 | +2.0 (−7.4) 1.000 |
+| wed / death / prose | +18.1 / +20.9 / +16.7 (≈ −0.4) 1.000 | +22.4 / +25.3 / +20.0 (≈ +6.5) 1.000 | −0.4 / −0.2 / +0.3 (≈ −6.4) 1.000 |
+| wed+death / wed+prose / death+prose | +19.4 / +15.5 / +20.2 (≈ −0.4) 1.000 | +24.7 / +20.2 / +25.4 (≈ +6.1) 1.000 | −1.3 / −1.4 / −1.1 (≈ −5.7) 0.98 to 1.00 |
+| Folio-matcher LOO / in-sample / hard | +15.7 / +9.6 / +11.2 (≈ −0.5) 1.000 / 0.998 / 1.000 | +18.1 / +12.0 / +12.2 | +1.0 / −0.1 / +1.7; hard: q 0.86 |
+| spread-fitter | +11.4 (−0.4) 1.000 | +16.6 (+6.5) 0.99 | −3.3 (−6.5) 0.92 |
+
+- **For a diffuse model the selection runs the other way:** a right base-rate model reads about +6
+  on the agreed plays and −6 on the contested ones, because a unanimous panel is improbable under a
+  spread-out p. (A confident model gave −8 to −10 and 0 to +4, PLAN_v2.) The zero depends on the
+  model; that is why each reading needs its own simulation.
+- **Every text model is vetoed** (q = 1.000 over all 36, C +10 to +23 against a right-model ≈ 0).
+  The judges are far more concentrated per play than these models allow. "The judges agree more
+  than the text models explain" stands, about +6 of the +12 to +25 being the split. The cause is
+  the models' ignorance of the plays (the LLMs explain the agreement), not, as far as shown,
+  anchoring.
+- **Q1/BAR-1, unchanged in substance:** every model is vetoed overall, so luck does not single out
+  the Folio-matcher; on the contested plays the hard fit is not vetoed (q 0.86). Still no power.
+- **Q1/BAR-2 now misses:** the spread-fitter is not ordinary (q 1.000 overall, 0.92 contested). It
+  was first reported as −3.3, "inside |C| < 5"; read against its own zero, it is vetoed with the
+  rest. Q1/BAR-3 (Spearman) is not affected.
+
+What it changed: PLAN_v1's bars re-read; Q1/BAR-2 moves from "inside the threshold" to missed.
 
 ## For DM1 (toward a v1.6 issue)
 
@@ -133,7 +172,8 @@ Each entry: date, what was observed, and the principle it touches. Seen, not inf
   by construction (a simulation is enough), and forbid sets chosen on the outcome as reading sets
   without it.
 - **2026-12-07 — the prompt set the sign of an LLM's miscalibration.** The same model was
-  overconfident asked what a play *is* and underconfident asked what share of judges say so. DM1/A3
+  overconfident asked what a play *is*, and too close to the judges' actual spread asked what share
+  of judges say so: recall, read as too typical. (First written as "underconfident": corrected.) DM1/A3
   treats an agent's output as a claim; a model's stated confidence is a claim whose calibration
   depends on the question asked, and needs reading against outcomes, both tails.
 - **2026-12-07 — an agent built the outcome table, and only a sample was re-read.** The judges'

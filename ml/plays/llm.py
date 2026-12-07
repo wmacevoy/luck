@@ -36,6 +36,20 @@ def null_q(units, lp, counts, obs, rng):
     return float(np.mean(np.array(sims) < obs)), float(np.median(sims))
 
 
+def closeness(units, lp, counts, rng):
+    """How close the model's p sits to the judges' observed fractions (mean total variation),
+    against worlds where the model is right. Returns (observed TV, right-model median TV, share of
+    right worlds closer). A share near 0: p matches the observed spread more exactly than the
+    judges' own sampling allows, the too-typical signature of having fitted, or read, the outcome."""
+    p = {u: np.exp(lp[u]) for u in units}
+
+    def tv(cs):
+        return float(np.mean([0.5 * np.abs(cs[u] / cs[u].sum() - p[u]).sum() for u in units]))
+    obs = tv(counts)
+    sims = np.array([tv({u: rng.multinomial(counts[u].sum(), p[u]) for u in units}) for _ in range(SIMS)])
+    return obs, float(np.median(sims)), float(np.mean(sims < obs))
+
+
 def answer(path):
     """The model's JSON answer inside the CLI envelope, and the envelope's facts."""
     env = json.loads(path.read_text())
@@ -96,6 +110,8 @@ def main():
                  "p": {u: np.exp(lp[u]).round(4).tolist() for u in lp}}
             r["q"], r["null median C"] = null_q(list(lp), lp, counts, r["all"]["C"],
                                                 np.random.default_rng(2026 + k))
+            r["tv"], r["right-model median tv"], r["share closer"] = closeness(
+                list(lp), lp, counts, np.random.default_rng(3000 + k))
             asks.append(r)
         med = {s: float(np.median([r[s]["C"] for r in asks])) for s in ("agreed", "contested")}
         rng = {s: [float(min(r[s]["C"] for r in asks)), float(max(r[s]["C"] for r in asks))]
@@ -103,7 +119,9 @@ def main():
         ll = float(np.median([r["logloss"] for r in asks]))
         qs = [round(r["q"], 3) for r in asks]
         print(f"{prompt:5s} {model:6s} all 36: C {[round(r['all']['C'], 1) for r in asks]}  "
-              f"right-model median {[round(r['null median C'], 1) for r in asks]}  q {qs}")
+              f"right-model median {[round(r['null median C'], 1) for r in asks]}  q {qs}  "
+              f"tv {[round(r['tv'], 3) for r in asks]} (right {[round(r['right-model median tv'], 3) for r in asks]}) "
+              f"share closer {[round(r['share closer'], 3) for r in asks]}")
         print(f"{prompt:5s} {model:6s} n={len(asks)}  logloss {ll:.3f}  "
               f"agreed C {med['agreed']:+7.1f} {rng['agreed']}  contested C {med['contested']:+7.1f} {rng['contested']}  "
               f"model {asks[0]['model']}  dropped {sum(len(r['dropped']) for r in asks)}  floored {sum(r['floored'] for r in asks)}")
@@ -112,7 +130,7 @@ def main():
                   {u[:14]: round(c, 1) for u, c in r["contested"]["per"].items()})
         if not a.check:
             row = {"when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                   "who": "Claude Opus 5.5 (ml/plays/llm.py)", "question": "PLAN_v2 P1, P2, P3 (and departure 1: q)",
+                   "who": "Claude Opus 5.5 (ml/plays/llm.py)", "question": "PLAN_v2 P1, P2, P3 (departure 1: q; departure 2: closeness)",
                    "what": f"LLM {prompt} prompt, {model}", "would_count_against":
                    "P1: genre contested C < +5; P2: judge not less lucky than genre on contested; "
                    "P3: judge agreed |C| >= 5",

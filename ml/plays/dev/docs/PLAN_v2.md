@@ -71,3 +71,10 @@ DM1/F7; the sampling temperature is not under our control).
   the observed one; q near 1 is overconfident, near 0 underconfident. The planned readings are kept
   and reported. The six ledger rows before this have no q; six rows after it re-score the same 18
   responses.
+- 2026-12-07, **2: q's direction is not a confidence direction; closeness added.** Departure 1 read
+  q ≈ 1 as overconfident and q ≈ 0 as underconfident. Re-reading PLAN_v1 showed diffuse text models
+  at q ≈ 1 too: lucky means only that the data are improbable under the model. So each response is
+  also read by **closeness**: the mean total variation between its p and the judges' observed
+  fractions, against worlds where it is right (share of those worlds closer). Near 0 means p matches
+  the observed spread more exactly than the judges' own sampling allows: the too-typical signature
+  of having fitted, or read, the outcome. Six more ledger rows re-score the same 18 responses.

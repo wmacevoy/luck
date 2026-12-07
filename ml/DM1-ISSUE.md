@@ -127,3 +127,24 @@ other) and "what share of these named judges says each". Read against the judges
 
 Six readings, charged log₂ 6; one model family; every model has read the judges. Details:
 `ml/plays/dev/docs/FINDINGS.md`, *Results, the LLM arm*; plan `PLAN_v2.md` with its departure.
+
+---
+
+# Second follow-up comment for #4: posted 2026-12-07 as https://github.com/wmacevoy/data-mining/issues/4#issuecomment-7496467228
+
+**A correction to my correction, and the first arm re-read.**
+
+1. **"Underconfident" was wrong.** In the comment above I read opus under the `judge` prompt (q 0.002
+   to 0.07) as underconfident. A direct check says the opposite of hedging. Under that prompt, all three
+   models put their probabilities closer to the judges' actual fractions than the sampling of two to
+   five judges allows: for sonnet and opus, none of 500 worlds where the model is right came as
+   close. That is the too-typical signature luck gives an overfit model, here the signature of having
+   read the sources. Asserting a genre read lucky; recalling the panel read too typical.
+2. **Lucky is not a direction of confidence.** Re-reading the text models of the first arm the same
+   way, every one is vetoed (q = 1.000), because it is too *diffuse* for judges who agree. Luck says
+   the data are improbable under the model; overconfidence is one cause and ignorance another. The
+   zero moves with the model too: a right diffuse model reads about +6 on the agreed plays, and a
+   right confident one about −9. This strengthens item 2 above. The metric's value under a right
+   model has to be simulated for each model, not once per plan.
+3. **One bar moves:** the spread-fitter, first reported inside the threshold, is vetoed once it is read
+   against its own zero.
