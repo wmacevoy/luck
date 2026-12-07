@@ -49,4 +49,11 @@ never from memory, an agent's included (Q1/PIPE-4).
 
 ## Known problems
 
-- None recorded yet.
+- 2026-12-07 — Troilus is absent from the Folio Catalogue; its Folio verdict is the play's heading
+  ("THE TRAGEDIE OF"), a different kind of verdict from the other 35.
+- 2026-12-07 — the modern judge is the Riverside 2nd ed. (Norton 3rd unreachable); Dowden is the
+  1879 New Edition of the primer (1877 not found). Quarto cells for 2 and 3 Henry VI are *The
+  Contention* (no genre word: no verdict) and *The True Tragedie* (an octavo). The Taming of A Shrew
+  and The Troublesome Raigne are not counted as quartos of these plays.
+- 2026-12-07 — re-read by the main session: the Folio Catalogue (all rows) and Boas p. ~345. Other
+  cells rest on the subagent's citations.

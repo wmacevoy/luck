@@ -35,7 +35,7 @@ self-collected forms get their own datasheet when that stage is reached.
 
 | Column | Meaning | Units / clock | Sentinels and defaults | Knowable at | Absent / late / wrong / lying |
 | ------ | ------- | ------------- | ---------------------- | ----------- | ----------------------------- |
-| image | 28×28 grey levels of one digit | 0 to 255, 0 = background | none | reading time (PRED-1) | wrong: segmentation cut or merged strokes |
+| image | 28×28 grey levels of one digit | 0 to 255, 0 = background | none | reading time (Q1/PRED-1) | wrong: segmentation cut or merged strokes |
 | label | the digit the dataset says this is | 0 to 9; we keep 1 and 7 | none | after the fact: the prompt, or a later labeller *(to verify which)* | lying in the sense that matters here: a judge's verdict standing in for the prompt (Q1/OUT-1) |
 | index | position in the file | 0-based | none | always | the only identity a row has |
 

@@ -1,0 +1,46 @@
+Below are 36 plays by William Shakespeare. Each play has been given a genre verdict in print by some of these judges: the title page of a quarto edition printed in Shakespeare's lifetime or shortly after (where one exists); the First Folio of 1623; Edward Dowden (1879); Frederick S. Boas (1896); and the Riverside Shakespeare (1997). Each printed verdict is sorted into one of three categories:
+
+- comedy
+- tragedy
+- other: history, chronicle, romance, problem play, or a mixed label such as "tragical-comical"
+
+For each play, give the probability that a judge drawn at random from among those who printed a verdict on it puts it in each category.
+
+Answer from your own knowledge only. Reply with only a JSON object, no other text: each key is a play's title exactly as written below, and each value is {"comedy": p, "tragedy": p, "other": p}, the three summing to 1.
+
+A Midsummer Night's Dream
+All's Well That Ends Well
+Antony and Cleopatra
+As You Like It
+Coriolanus
+Cymbeline
+Hamlet
+Henry IV, Part 1
+Henry IV, Part 2
+Henry V
+Henry VI, Part 1
+Henry VI, Part 2
+Henry VI, Part 3
+Henry VIII
+Julius Caesar
+King John
+King Lear
+Love's Labour's Lost
+Macbeth
+Measure for Measure
+Much Ado About Nothing
+Othello
+Richard II
+Richard III
+Romeo and Juliet
+The Comedy of Errors
+The Merchant of Venice
+The Merry Wives of Windsor
+The Taming of the Shrew
+The Tempest
+The Two Gentlemen of Verona
+The Winter's Tale
+Timon of Athens
+Titus Andronicus
+Troilus and Cressida
+Twelfth Night

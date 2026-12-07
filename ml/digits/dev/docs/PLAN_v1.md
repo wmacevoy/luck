@@ -4,7 +4,7 @@ What we will do, and how we will judge it, written **before the outcome is exami
 plan covers phase 1 (MNIST); phase 2 (self-collected forms) gets its own version when its forms
 exist, because its design is part of its model.
 
-Question: `QUESTION_v1` · Written: 2026-12-07, by Claude Opus 5.5, for Warren to accept · Outcome examined yet? no
+Question: `QUESTION_v1` · Written: 2026-12-07, by Claude Opus 5.5, for Warren to accept · Outcome examined yet? yes, since 2026-12-07 (validation, then the holdout once)
 No data has been downloaded and no model fitted.
 
 ## What phase 1 can and cannot show
@@ -24,7 +24,7 @@ and lucky on new writers, before it is trusted to read a floor.
   choose among configurations, and every result that cites it says "same writers".
 - **Holdout:** MNIST's test 1s and 7s, new writers *(to verify)*, in `../luck-holdout/digits/`,
   written there by the fetch script, never by hand. Read only by the scoring script's holdout step. **Spent once**, to read the final pair of models (the hardest-fitted and the calibrated one)
-  for BAR-1 and BAR-2; that reading is logged in the ledger with the decision it served. A second
+  for Q1/BAR-1 and Q1/BAR-2; that reading is logged in the ledger with the decision it served. A second
   spending is a departure, logged below.
 - **Time:** not applicable; MNIST has no time.
 
@@ -45,8 +45,8 @@ and lucky on new writers, before it is trusted to read a floor.
 - **Second metric**, the one the search is not told about (DM1/F9): **log loss and accuracy**. The
   search's knob (regularisation) is chosen on validation log loss; luck is read after, never used to
   choose.
-- **Baseline:** the prior, P(7) = training share of 7s, for every image. Scored when the plan is
-  accepted. Its calibration luck should be ordinary by construction on train, which checks the code.
+- **Baseline:** the prior, P(7) = training share of 7s, for every image. Scored on 2026-12-07:
+  validation log loss 0.693, accuracy 0.515, C_cal −1.3, C_fit +0.9 (seed 0). Its calibration luck should be ordinary by construction on train, which checks the code.
 - **Interval:** luck is itself the interval; additionally, three seeds for the train/validation
   split, all reported.
 
@@ -88,4 +88,26 @@ Each slice is a separate reading, charged log₂ of the number of readings.
 
 ## Departures
 
-- _none yet_
+Warren said "go ahead with the experiment" on 2026-12-07 without changing the drafts; the plan and the
+*(invented)* thresholds in QUESTION_v1 were run as written, except:
+
+- 2026-12-07 — **true-class slices replaced by predicted-class slices**, before any run: slicing by
+  the true label conditions on the outcome, so the error count in it is not Poisson binomial under
+  the model. Outcome not seen.
+- 2026-12-07 — **log-safe combiner.** The first full run (ledger rows 1–27) read C_cal = +inf for the
+  underconfident models: `lethean.combine` underflows past about C = 1000. `ml/lucklib.py` now
+  inverts the radius with `ndtri_exp` and uses an asymptotic χ² tail; it agrees with `lethean` where
+  both are finite. Validation readings had been seen; the holdout had not.
+- 2026-12-07 — **the hard fit fitted hard.** In rows 1–27, L-BFGS-B's default tolerance stopped
+  λ = 10⁻⁶ after 66 iterations, regularising it by early stopping. Rows 28–54 use ftol 10⁻¹⁵, gtol
+  10⁻¹⁰ (356 iterations). Validation readings had been seen; the change makes the run match the plan's
+  "nearly unregularised", and the choice of λ did not move (1.39×10⁻⁵ both times).
+- 2026-12-07 — **the holdout reads the seed-0 models** as fitted on 5/6 of the training images, not a
+  refit on all of them. Decided before the holdout was read.
+
+- 2026-12-07 — **the holdout run re-logged validation.** `run.py --holdout` refits everything before
+  reading the holdout, so it appended rows 55–81, identical to 28–54 (deterministic). Rows 82–83 are
+  the holdout's single spending. The code now logs validation only without `--holdout`.
+
+Count: 83 ledger rows; 24 distinct fits plus the baseline, three seeds, scored on validation in three
+runs (one with a stopping bug, one repeated); the holdout spent once, on two models.

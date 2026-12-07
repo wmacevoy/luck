@@ -97,7 +97,7 @@ Predictions, written before any data is seen (`HANDOFF.md` §2):
 - **BAR-3** *(since v1)* The floor for 1-vs-7 is thin: *(invented)* under 0.05 bits per image in
   phase 2, and writer-conditioning shrinks the model's spread while its luck stays ordinary.
 
-Each bar can veto; none passes DECISION-1.
+Each bar can veto; none passes Q1/DECISION-1.
 
 ## The price of each error
 
@@ -135,6 +135,6 @@ Each bar can veto; none passes DECISION-1.
 
 ## Not yet answered
 
-- The *(invented)* thresholds in BAR-1 to BAR-3 — Warren, before the plan is written.
+- The *(invented)* thresholds in Q1/BAR-1 to Q1/BAR-3 — Warren, before the plan is written.
 - Phase 2: volunteers, consent, dates — Warren.
 - Whether NIST's source data keeps writer identity — to verify from NIST SD-19 documentation.
