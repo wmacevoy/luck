@@ -176,3 +176,24 @@ Six readings, charged log₂ 6; one model family; every model has read the judge
    earlier version, for example inside a section that says it is superseded. Left failing.
 Details: `ml/digits/dev/docs/FINDINGS.md` (*re-read against right-model worlds*; *Verdicts
 superseded*; *For DM1*) and both arms' `QUESTION_v2.md`, *The bar*.
+
+---
+
+# Fourth follow-up comment for #4: posted 2026-12-07 as https://github.com/wmacevoy/data-mining/issues/4#issuecomment-7499790111
+
+**Doctor bug: "no holdout" counts as a holdout spending.**
+
+`spent()` (dm.py, v1.6-rc.1) treats a ledger row as a spending when its `split` field contains the
+word "holdout":
+
+```python
+if str(k).lower() == "split" and "holdout" in v:
+    return True
+```
+
+A question with no holdout writes `"split": "agreed / contested by rule; no holdout"` on every row,
+so `ml/plays` reports "holdout spent 23 times" when it has no holdout at all. The `holdout` key's
+own check already accepts "no"; the `split` check has no such exception. Suggested fix: count a
+spending from the `holdout` field only, or skip `split` text that says "no holdout".
+
+*Erratum, posted 2026-12-07 as https://github.com/wmacevoy/data-mining/issues/4#issuecomment-7499801149: the doctor now reports "holdout spent 40 time(s)", one per plays ledger row; 23 was the count when the bug was first seen.*
