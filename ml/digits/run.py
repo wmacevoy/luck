@@ -107,7 +107,7 @@ def base_row(what, split, seed, metrics, holdout, cost):
     return {"when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "who": "Claude Opus 5.5 (ml/digits/run.py)", "question": "Q1/BAR-1, Q1/BAR-2",
             "what": what, "would_count_against": "hard fit not too typical in-sample, or not lucky on new "
-            "writers (BAR-1); best-log-loss model not ordinary, |C| >= 5 (BAR-2)",
+            "writers (Q1/BAR-1); best-log-loss model not ordinary, |C| >= 5 (Q1/BAR-2)",
             "split": split, "seed": seed, "data": raw_version(),
             "env": f"pixi test; numpy {np.__version__}, scipy {scipy.__version__}",
             "commit": commit(), "metrics": metrics, "cost": cost, "holdout": holdout}

@@ -22,7 +22,7 @@ root, where `CLAUDE.md` loads the agreements (`AGENTS.md`, `AGENTS-DM.md`, SE1's
 ## Data rules for this repository
 
 - **Raw data:** lives in `data/raw/`, untracked and read-only, never hand-edited.
-- **The ledger:** `dev/docs/ledger.jsonl`, appended by `run.py`, one line per configuration scored.
+- **The ledger:** `dev/docs/ledger.jsonl`, appended by the scoring code in run.py, one line per configuration scored.
 - **The holdout:** `../luck-holdout/digits/` (outside the repository): the MNIST test-set 1s and 7s, split off by the fetch script before anyone explores. Read only by the scoring code, at a decision, and logged in the ledger.
 - **Data about people:** MNIST: anonymous writers, no IDs. Phase 2 forms: volunteers' handwriting and readings; consent and what may leave this machine are decided before the first form.
 - **Training setting:** off (read from the account by `./dm --doctor`, off since 2026-11-01).

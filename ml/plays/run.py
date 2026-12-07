@@ -181,8 +181,8 @@ def ledger(what, metrics, cost="seconds"):
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     row = {"when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "who": "Claude Opus 5.5 (ml/plays/run.py)", "question": "Q1/BAR-1, Q1/BAR-2, Q1/BAR-3",
-           "what": what, "would_count_against": "Folio-matcher not vetoed on contested plays (BAR-1); "
-           "spread-fitter not ordinary (BAR-2); a feature that predicts judges' disagreement (BAR-3)",
+           "what": what, "would_count_against": "Folio-matcher not vetoed on contested plays (Q1/BAR-1); "
+           "spread-fitter not ordinary (Q1/BAR-2); a feature that predicts judges' disagreement (Q1/BAR-3)",
            "split": "leave-one-play-out; no holdout", "seed": None,
            "data": {"pg100": "eb61e33cab23", "judges.csv": commit_file(JUDGES)},
            "env": f"pixi test; numpy {np.__version__}, scipy {scipy.__version__}",
@@ -206,9 +206,9 @@ def main():
         JUDGES = pathlib.Path(a.judges)
     feats = parse.table()
     units = sorted(feats)
+    counts, votes, rows = load_judges(units)   # every unit: the table names all 36
     if a.small:
         units = units[::3]
-    counts, votes, rows = load_judges(units)
     units = [u for u in units if counts[u].sum() >= 2]          # a spread needs two verdicts
     agreed = [u for u in units if np.count_nonzero(counts[u]) == 1]
     contested = [u for u in units if np.count_nonzero(counts[u]) > 1]
@@ -257,7 +257,7 @@ def main():
     best = min((k for k in results if k != "baseline"), key=lambda k: results[k]["loo_logloss"])
     bfs = tuple(best.split("+"))
 
-    # Folio-matcher (BAR-1): fitted to the Folio's verdict on every play, in-sample and LOO
+    # Folio-matcher (Q1/BAR-1): fitted to the Folio's verdict on every play, in-sample and LOO
     def folio(u):
         t = np.zeros(len(CATS))
         t[CATS.index(votes[u]["folio"])] = 1
@@ -275,20 +275,20 @@ def main():
                                                    "contested": read([u for u in fol if u in contested], [hard[fol.index(u)] for u in fol if u in contested], counts)},
                                 "folio accuracy (the 'match' metric)": float(np.mean([np.argmax(loo[i]) == CATS.index(votes[u]["folio"]) for i, u in enumerate(fol)]))}
 
-    # spread-fitter (BAR-2, departure): soft targets = judges' vote fractions, every play, LOO
+    # spread-fitter (Q1/BAR-2, departure): soft targets = judges' vote fractions, every play, LOO
     sp = [model_lp(bfs, [t for t in units if t != u], spread, [u])[0] for u in units]
     results["spread-fitter"] = {"features": best,
                                 "agreed": read(agreed, [sp[units.index(u)] for u in agreed], counts),
                                 "contested": read(contested, [sp[units.index(u)] for u in contested], counts)}
 
-    # BAR-3: does any feature track the judges' disagreement on the contested plays?
+    # Q1/BAR-3: does any feature track the judges' disagreement on the contested plays?
     ent = np.array([entropy_bits(counts[u]) for u in contested])
     bar3 = {}
     if len(contested) >= 4:
         for f in FEATS:
             rho, Cr, how = spearman_luck(np.array([feats[u][f] for u in contested]), ent)
             bar3[f] = {"rho": rho, "C": Cr, "how": how}
-    results["BAR-3"] = bar3
+    results["Q1/BAR-3"] = bar3
 
     print(f"\nbest feature set by LOO log loss on agreed plays: {best} (best of {len(sets)}; "
           f"charge log2({len(sets) + 2}) = {np.log2(len(sets) + 2):.1f} coin tosses)")
