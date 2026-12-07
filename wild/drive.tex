@@ -1,0 +1,279 @@
+\chapter{Driving luck: tuning without overfitting}\label{ch:drive}
+
+\textit{Ingredients from Luck:} the definition $L(x) = |\Omega(x)| +
+\tfrac{1}{2}|\omega(x)|$ and the coin-luck $C = \log_2(L/(1-L))$; the
+exact luck of a normal outcome, $L = \mathrm{CDF}[\chi^2_d](R^2)$;
+``Combining Luck Exactly,'' including ``Landing at the top''; and, from
+this book, the Drive lever: find a model under which luck is uniform.
+Every number in this chapter comes from \texttt{python/drive\_kalman.py}.
+
+\section{Luck explains overfitting}
+
+A model $M(p)$ is an approximation with knobs.  The Drive lever turns the
+knobs until the model's lucks look the way lucks should: uniform, with no
+pattern left in them.  The obvious way to do that --- turn the knobs until
+every reading is ordinary --- is exactly how tuning fails.  Luck says why,
+and it says so from both sides.
+
+A model tuned on the same data it is then read on comes out \emph{too
+typical}.  Tuning spends the data's randomness: fit $p$ to the noise in a
+stretch of data and that stretch looks ordinary by construction.  Its
+lucks crowd the middle.  Read the same tuned model on the next stretch,
+whose noise is new, and it comes out \emph{lucky}: its lucks crowd the
+ends.  Both are departures from uniform, and luck reads both.
+
+Here is the effect, measured.  A Kalman filter (below) has two knobs.
+Re-fit both on every window of data, then read each window's luck twice:
+on the window it was fitted on, and on the next one.  Uniform luck puts
+$|C|<1$ in a third of windows and $|C|>3$ in two ninths:
+\begin{center}
+\begin{tabular}{rcccc}
+\toprule
+ & \multicolumn{2}{c}{fitted window} & \multicolumn{2}{c}{next window} \\
+measurements per knob & $|C|<1$ & $|C|>3$ & $|C|<1$ & $|C|>3$ \\
+\midrule
+$12$  & $0.84$ & $0.00$ & $0.21$ & $0.44$ \\
+$25$  & $0.69$ & $0.00$ & $0.24$ & $0.48$ \\
+$50$  & $0.47$ & $0.00$ & $0.28$ & $0.38$ \\
+$100$ & $0.40$ & $0.10$ & $0.16$ & $0.21$ \\
+\midrule
+uniform & $0.33$ & $0.22$ & $0.33$ & $0.22$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+With twelve measurements per knob, $84\%$ of fitted windows read as
+nothing at all and none reads as surprising; on the next window, $44\%$
+are surprising.  The fewer measurements each knob gets, the stronger both
+signatures.  A $p$-value convention that only reads one tail sees half of
+this; the too-typical half is the giveaway, and it is visible before any
+new data arrives.
+
+The same reading points to the cure:
+\begin{enumerate}
+\item \emph{Read luck only on data the model was not tuned on.}  Then it is
+  an honest prediction, not a fit.
+\item \emph{Correct only on accumulated evidence.}  Individual readings are
+  supposed to spread: if the model is right, $C > 3$ happens one time in
+  nine.  A tuner that answers every reading is answering noise.  Let the
+  evidence accumulate, and correct when the accumulated $|C|$ is large.
+\item \emph{Pay for looking.}  Checking an accumulator after every window is
+  checking many times.  If the model is right, a single look passes
+  $|C| > c$ with probability about $2 \cdot 2^{-c}$, so $K$ looks at a
+  false-alarm rate $\alpha$ need
+  \[
+    c \approx \log_2 \frac{2K}{\alpha}\,:
+  \]
+  every doubling of the number of looks costs one coin-flip of threshold.
+\item \emph{Count the corrections.}  With the model right, alarms arrive at
+  the designed rate.  Far more means no setting of the knobs will do: the
+  model's \emph{structure} is wrong.
+\end{enumerate}
+The rest of the chapter puts these to work on the cleanest laboratory
+there is.
+
+\section{The laboratory: a linear Kalman filter}
+
+An object moves along a line with a randomly wandering velocity; its
+position is measured with noise.  The state is position and velocity,
+$x_k = F x_{k-1} + w_k$, and the measurement is $y_k = x_k[0] + v_k$, with
+process noise of size $q$ and measurement noise of size $r$.  The truth
+here is $q = 0.05$ and $r = 1$.  The model $M(q,r)$ is a Kalman filter
+with the knobs set to some guess.
+
+Before each measurement the filter predicts it.  The miss, the
+\emph{innovation} $\nu_k$, has a variance $S_k$ that the filter also
+predicts.  If the knobs are right, the innovations are independent and
+normal with exactly those variances, so each step has an exact luck,
+\[
+  L_k = \mathrm{CDF}[\chi^2_1]\!\left(\nu_k^2 / S_k\right),
+\]
+uniform and independent from step to step.  The Drive lever has an exact
+target.  And each innovation is already an honest prediction --- it uses
+only the data before it --- so overfitting can enter only through the
+knobs, when they are tuned on the data being read.
+
+Each window of $200$ steps gives two readings, both exact under the model:
+\begin{itemize}
+\item \emph{scale}: $\sum \nu_k^2/S_k$ is $\chi^2_{200}$.  Its coin-luck is
+  positive when the filter is overconfident (misses bigger than it
+  predicts) and negative when it is too typical (misses smaller).
+\item \emph{lag}: the normalized innovations of neighbouring steps should be
+  uncorrelated.  A wrong balance between $q$ and $r$ makes the filter lag
+  or overreact, and the correlation shows it.
+\end{itemize}
+The readings are judged separately, not combined into one.  Translated to
+radii, a too-typical reading sits near the centre, and ``Landing at the
+top'' in \textit{Luck} says what happens next: one reading at $C \approx
+-30$ combined with an ordinary one comes out near $C \approx -2$.  An
+underconfident filter would hide behind its ordinary lag reading.  So each
+reading is judged on its own, and looking at two costs one coin-flip.
+
+\section{Six ways to turn the knobs}
+
+\begin{description}
+\item[Fixed.]  Fit $(q,r)$ once, by maximum likelihood, on the first half of
+  the data; never change it.
+\item[Ungated.]  Re-fit $(q,r)$ on every window.  This is the overfitter.
+\item[Gated.]  One filter; halve or double $q$ only when a window's scale
+  reading passes the threshold $c = 8$.  Run twice: with $r$ right, and with
+  $r$ wrong ($3$ instead of $1$), which $q$ alone cannot fix.
+\item[Swarm.]  A hundred filters with knobs scattered over a wide range.
+  After each window, each filter dies with probability
+  $1 - 2^{-\max(0,\,|C| - c)}$ --- every coin-flip of evidence past the
+  threshold halves its chance of surviving --- and the dead are replaced by
+  slightly mutated copies of survivors, with one in ten mutating widely.
+\item[Hybrid.]  The swarm, but replacements are placed using pairs.  The
+  filters share the data, so the difference between two filters' readings
+  is much quieter than either reading alone: every pair is a free
+  finite difference.  If a pair's scale readings have opposite signs, the
+  right setting lies between them, and the child goes where the line
+  between their readings crosses zero.  If both readings are the same sign,
+  the child goes past the better one.  If both are under the threshold,
+  there is no direction to take, and the child is a plain mutation.
+\item[Ideal.]  The best a linear model allows (next section).
+\end{description}
+
+\section{The ideal for a linear model}
+
+Scaling $q$ and $r$ by the same factor $\lambda$ changes nothing the filter
+does --- the same gain, the same estimates, the same innovations --- except
+that every predicted variance $S_k$ is multiplied by $\lambda$.  So the
+overall scale has an exact answer, $\hat\lambda = \frac{1}{n}\sum
+\nu_k^2/S_k$ from a filter at unit scale, and the scale reading is exactly
+its test; the scale moves to $\hat\lambda$ only when that reading passes
+the threshold.  Only the \emph{shape}, $q/r$, needs searching, and it is what
+the lag reading sees: the two readings are the problem's natural
+coordinates.
+
+The shape is searched with three filters, at the current shape and one
+standard error either side.  Their likelihoods fix a parabola, and the
+parabola gives the next step and the uncertainty.  The step is taken only
+when the evidence for it is strong: twice the likelihood gain is
+$\chi^2_1$ if the current shape is right, and its coin-luck must pass
+$c$.  Evidence accumulates from one move to the next.
+
+\section{A steady truth}
+
+Over the second half of the data, the median of five runs.  Every row is
+read on data its setting was not tuned on, except ``ungated, fitted,''
+which is the overfitter read on its own window, on purpose:
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+ & \multicolumn{2}{c}{combined $C$} & \\
+ & scale & lag & \\
+\midrule
+true knobs        & $-0.7$ & $+2.0$ & \\
+fixed             & $+1.8$ & $+2.5$ & \\
+ungated, fitted   & $-2.4$ & $-2.8$ & too typical \\
+ungated, next     & $+4.2$ & $+6.7$ & lucky \\
+gated, $r$ right  & $-4.4$ & $+3.6$ & $4$ corrections \\
+gated, $r$ wrong  & $+66$  & $\gg$  & $19$ corrections, never settles \\
+swarm             & $-3.1$ & $+5.5$ & \\
+hybrid            & $-3.5$ & $+4.8$ & \\
+ideal             & $+4.2$ & $+2.6$ & $1$ scale and $3$ shape moves \\
+\bottomrule
+\end{tabular}
+\end{center}
+The true knobs read ordinary, which is the check that the readings
+themselves are honest.  The ungated fit shows the lead of this chapter at
+a hundred measurements per knob: too typical where it was fitted, lucky
+on the next window.  The gated filter with $r$ right settles after four
+corrections.  With $r$ wrong, no value of $q$ can fix it, and it never
+stops correcting: the structure signal, from a single filter.
+
+The swarm, the hybrid, and the ideal all find the knobs.  In units of
+$\log_{10}$, the truth is $(q,r) = (-1.30, 0.00)$; they end at
+$(-1.27, 0.00)$, $(-1.29, 0.02)$ and $(-1.32, -0.01)$.  The ideal gets
+closest with the fewest moves, and its $95\%$ interval contains the truth
+in $94\%$ of windows.
+
+The swarm's survivors are a picture of what the data can and cannot say.
+A filter with a little too much $q$ and a little too much $r$ behaves much
+like the truth, so there is a ridge of nearly equal settings, and the
+swarm spreads along it instead of pretending to a precision it does not
+have.
+
+\section{When the truth changes}
+
+Halfway through, $q$ jumps tenfold.  Windows until each method is back
+--- estimate within $0.2$ decades of the new $q$, readings ordinary ---
+for the five runs:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+swarm  & $5$, never, $4$, $3$, $11$ \\
+hybrid & $5$, $5$, $6$, $3$, $6$ \\
+ideal  & $7$, $9$, $7$, $9$, $11$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The pairs made the swarm's recovery reliable rather than faster.  The
+ideal, the best of the three when the truth holds still, is the slowest
+when it moves.  Its evidence accumulates since its last move, so the data
+from before the jump anchors it; the swarm judges each window afresh and
+forgets on its own.  That is the oldest trade in estimation, between
+precision when nothing changes and speed when something does, and luck
+does not abolish it.  It only states it in coin-flips.
+
+\section{When no setting works}
+
+Give every method the wrong model: a filter that tracks position as a
+random walk, with no velocity at all.  No setting of $q$ and $r$ makes its
+lucks uniform.  The swarm goes extinct in $38$ of $40$ windows --- every
+filter's evidence passes the threshold, and nothing survives to breed.
+The gated filter corrects $28$ times in $40$ windows; the ideal's scale
+moves $16$ times and never settles.  Three different ways of saying the
+same thing: stop tuning, and change the model.
+
+\section{What the Drive lever is}
+
+The Drive lever is not ``make every reading ordinary.''  It is: read
+luck honestly, on data the model has not seen; let the evidence
+accumulate; correct when the accumulated evidence is large, and only
+then; and pay, in coin-flips, for every look.  Luck's two-sidedness is
+what makes this work.  An overfit model is too typical before it is
+lucky, so luck catches it on the data in hand.  And a model whose
+corrections never stop, or whose swarm dies out, is telling you about its
+structure, not its knobs.
+
+\paragraph{Honest comparison.}  For a linear Gaussian filter none of this
+beats the established estimators.  Maximizing the innovations' likelihood
+is the efficient way to set $q$ and $r$; expectation--maximization
+(Shumway and Stoffer, 1982) and autocovariance least squares (Odelson,
+Rajamani and Rawlings, 2006) do it in closed form; the normalized
+innovation tests are standard in tracking, and the lag reading is
+Mehra's (1970) whiteness test.  Reading predictions only on data not yet
+seen is Dawid's (1984) prequential principle; a bank of filters is
+Magill's (1965) multiple-model estimation; the hybrid's pairs are
+differential evolution (Storn and Price, 1997).  What luck adds is the
+too-typical side, which turns overfitting from a suspicion into a
+measurement; one unit, the coin-flip, for evidence, thresholds, and the
+cost of looking; and a swarm rule that does not need the model to be
+linear, Gaussian, or even to have a likelihood.
+
+\section{Common mistakes}
+
+\paragraph{Tuning on every reading.}  A reading with $|C| = 4$ happens
+under the right model about one window in eight.  Correcting on it is
+chasing noise.
+
+\paragraph{Reading luck on the data that set the knobs.}  It comes out too
+typical, and the more knobs per measurement, the more so.  That reading
+is evidence of overfitting, not of a good model.
+
+\paragraph{Combining different readings into one.}  A too-typical reading
+lands near the centre, where an ordinary second reading absorbs it.
+Judge readings separately and pay $\log_2$ of their number.
+
+\paragraph{Peeking for free.}  Checking an accumulator after every window
+without raising the threshold turns ordinary noise into corrections at a
+rate that grows with the number of looks.
+
+\paragraph{Mistaking the operating point for the estimate.}  A gated tuner
+deliberately waits for strong evidence before moving, so its current
+setting lags what the data say.  The estimate, and its uncertainty, belong
+at the likelihood's peak; the operating point is a decision.
+
+\paragraph{Retuning a wrong structure.}  If corrections never stop, or the
+swarm dies out, no setting of the knobs will help.  Change the model.
