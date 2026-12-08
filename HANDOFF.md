@@ -188,8 +188,8 @@ side; the write-up's thesis is the scale, not a dichotomy.
 
 Two Wild chapters, the digits arm and the Shakespeare arm, adjacent, in the voice of the existing
 chapters (`wild/tea.tex` is the model: a story, small data, exact enumeration, the design is part of
-the model). Placement is Warren's call — perhaps a Part on judged luck, or after Drive since both
-lean on its overfitting result. If the trial result is clean, a finding for SE1 GAPS (U10's trial)
+the model). Placement: after Drive, in Part "Driving Luck" (Warren, 2026-12-08), since both lean on its
+overfitting result; `wild/main.tex` has the two includes, commented until the chapters exist. If the trial result is clean, a finding for SE1 GAPS (U10's trial)
 is a separate decision in the other repository, Warren's.
 
 ## 4. Smaller open items offered earlier, not requested
