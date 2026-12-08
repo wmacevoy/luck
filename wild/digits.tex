@@ -1,0 +1,233 @@
+\chapter{Seven or one: how much a label is a fact}\label{ch:digits}
+
+\textit{Ingredients from Luck:} the definition $L(x) = |\Omega(x)| +
+\tfrac{1}{2}|\omega(x)|$ and the coin-luck $C = \log_2(L/(1-L))$;
+``Combining Luck Exactly''; and, from this book, the Drive chapter's
+signature of overfitting: too typical where a model was fitted, lucky
+where it was not.  Every number in this chapter comes from
+\texttt{ml/digits/run.py}, and each run is a line in its ledger.
+
+\section{The story}
+
+Around 1990 the US National Institute of Standards and Technology
+handed out forms with boxes to fill in.  Each box was printed with what to
+write in it: a 7, a 1, a word.  Census Bureau employees filled in some of
+the forms and high-school students filled in others.  In 1998 Yann LeCun,
+Corinna Cortes and Christopher Burges cut the digits out, mixed the two
+groups of writers, centred and scaled each digit to $28 \times 28$ grey
+pixels, and published the result as MNIST: 60{,}000 training images and
+10{,}000 test images, the test written by people who wrote none of the
+training images.  It became the first data set most people meet in
+machine learning.\footnote{This history is as MNIST is usually described
+  (LeCun, Cortes and Burges, \textit{The MNIST database of handwritten digits};
+  NIST Special Databases~1 and~3).  It has not yet been checked against
+  those sources.}
+
+Every image carries a label, and the label is treated as the answer.  But
+whose answer?  A 7 written fast, without its crossbar and with a short
+top stroke, is a 1 to some readers.  The writer meant one or the other
+when the pen moved; the ink kept most of that and lost some.  The label
+was not read off the ink.  It is the box the digit was written in: the
+printed prompt.
+
+That makes the prompt a judge, and a very good one: nearly everyone who
+reads a 7 written in a box marked 7 calls it a 7.  But it is still a
+judge.  A writer who slips and writes 1 in the box marked 7 has made a
+digit whose label and ink disagree, and no amount of reading the ink will
+recover the label.  So the question this chapter asks is not ``is the
+label true?''  It is: \emph{how much of a fact is it?}  How close does
+the disagreement between judges come to zero for a handwritten 7 or 1?
+
+This chapter cannot answer that yet: MNIST has one judge per image, and a
+single judge cannot disagree with itself.  What it can do is check the
+instrument.  Before luck is trusted to read how much judges disagree, it
+has to read a classifier honestly on labels like these.
+
+\section{The design}
+
+Keep only the 1s and the 7s.  The training file holds $13{,}007$ of
+them.  Split it at random, five parts to one: $10{,}840$ images to fit
+on, $2{,}167$ to choose with.  These two sets share writers.  The test
+file holds $2{,}163$ 1s and 7s by other writers; it is read once, at the
+end, and never used to choose anything.
+
+The model is logistic regression on the $784$ pixels: one weight per
+pixel and one knob, the strength $\lambda$ of a penalty on large weights.
+Eight values of $\lambda$ were tried, from $10^{-6}$ (almost no penalty:
+the \emph{hard fit}) to $10^{2}$, each on three random splits.  The one
+with the best log loss on the choosing set, $\lambda = 1.39 \times
+10^{-5}$, is the \emph{chosen} model.  The model outputs a probability
+that the digit is a 7, and luck reads that probability against the
+labels.
+
+Luck reads it three ways, and the three are never combined:
+\begin{description}
+\item[Errors.] The model expects a certain number of mistakes: the sum,
+  over images, of the probability it gives the wrong answer.  The actual
+  count against that expectation is a sum of independent coin-flips of
+  different weights, and its luck is computed exactly.
+\item[Calibration.] Sort images into ten bins by stated probability.  In
+  each bin the count of 7s has the same exact distribution; read each
+  bin's luck, and combine the bins as in ``Combining Luck Exactly.''
+\item[Fit.] The total log-probability the model gives the labels, against
+  the distribution of that total when the model is right.
+\end{description}
+Three readings cost $\log_2 3 \approx 1.6$ coin-flips when the most
+striking one is quoted.
+
+\section{One knob, its own count}
+
+Start with the smallest model there is: ignore the pixels, and say every
+image is a 7 with the probability that a training image is a 7.  Of the
+$10{,}840$ training images, $5{,}214$ are 7s, so the model says $p =
+5214/10840$ for every image.
+
+Read it on the images it was fitted to.  Under the model, the count of 7s
+is binomial with mean $5{,}214$ and standard deviation $52$.  The
+observed count is exactly the mean, by construction.  The probability of
+landing exactly on the mean is about $1/(52\sqrt{2\pi}) \approx 1/130$,
+and since no count is more probable, luck counts half of it:
+\[
+  L \approx \frac{1}{260}\,, \qquad C \approx \log_2 \frac{1}{259}
+  \approx -8.0\,.
+\]
+Eight coin-flips too typical, from one knob.  On the $2{,}167$ images it
+was not fitted to, the same model reads $C = -1.3$: nothing.
+
+This is the Drive chapter's lesson at its smallest.  Fitting spends the
+data's randomness.  A model read on the data that set its knobs is not
+being tested; its own count comes back to it.
+
+\section{Too typical where fitted, lucky on new writers}
+
+Now the pixels.  The fit reading, and the errors against the number
+claimed:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & fitted on & same writers & new writers \\
+\midrule
+hard fit, errors     & $0$ of $3.7$  & $6$ of $5.0$ & $13$ of $6.3$ \\
+hard fit, $C$ (fit)  & $-6.4$        & $+1.3$       & $+35.2$ \\
+chosen, errors       & $1$ of $21.6$ & $4$ of $6.6$ & $12$ of $7.7$ \\
+chosen, $C$ (fit)    & $-32.9$       & $-4.1$       & $+8.3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Both models read too typical on the images they were fitted to, and
+lucky on the writers they never saw.  That is the signature the Drive
+chapter measured on a Kalman filter, here on handwriting.
+
+The hard fit makes no mistakes in training, and claims almost none, so
+being right is what it said would happen: only $-6.4$.  The chosen model
+is the more too typical of the two, at $-32.9$.  The penalty that makes it
+the better predictor also makes it hedge: it claims about $22$ mistakes on
+images it gets all but one right.  The labels are more predictable than it
+admits, on the very images that set its weights.
+
+On new writers the order reverses.  The hard fit reads $+35.2$, the
+chosen model $+8.3$; calibration says the same, $+20.1$ and $+8.0$.
+Accuracy says something else: $99.40\%$ and $99.45\%$.  Log loss says
+$0.029$ and $0.019$.  By the usual numbers, both models are excellent.
+
+\section{Past thirty}
+
+A reading of $+35$ is past the point where the machinery itself becomes
+the likelier explanation.  Before believing it, look at the cases.
+
+Thirteen images by new writers fooled the hard fit.  Ten of them it
+called 1, and they are labelled 7: among the images it called 1, it
+expected $1.8$ mistakes and made $10$, $C = +26.0$.  Among images it was
+more than $99\%$ sure of, it expected $0.12$ mistakes and made $5$,
+$C = +23.6$.  The chosen model's mistakes have the same shape, smaller:
+$10$ of its $12$ are 7s called 1, and $3$ were stated at better than
+$99\%$.
+
+So the lucky reading has a place.  It is not that the model is uncertain
+in general; it is sure, and wrong, about one kind of 7: the kind written
+like a 1.  Whether those are writer slips, label errors, or simply the
+blur between the two digits, MNIST cannot say.  They are exactly the
+images worth handing to several judges.
+
+\section{Same writers hide it}
+
+The chosen model was chosen on images by the writers it was fitted to.
+There, on three random splits, it read $-4.1$, $+0.1$ and $+2.9$:
+ordinary.  On new writers it read $+8.3$.  The hard fit's readings on the
+same writers spread from $+1.3$ to $+18.8$ across the three splits, a
+reminder that luck built from a handful of mistakes moves a lot with
+which handful.
+
+A writer's other digits carry that writer's habits.  A model that learns
+them is, on the same writers, partly reading the answer.  Only the test
+file, written by other people, could show this, and the test file cannot
+be searched on.  Reading it once is what makes $+8.3$ mean something.
+
+\section{Where zero is}
+
+A reading means something only against what a right model would read.
+Draw the labels at random from the model's own probabilities, $300$
+times, and read each draw the same way.  For every model and reading
+above, on the training and choosing sets, the median of those worlds lies
+between $-1.0$ and $+0.4$.  Here a right model reads about zero.
+
+That is not automatic.  It holds here because each reading covers
+thousands of images, and no reading set was chosen by its outcome.  The
+next chapter meets a case where neither is true, and a right model reads
+anywhere from $-10$ to $+6$.
+
+\section{Lucky is not a direction}
+
+The strongest penalty tried, $\lambda = 100$, gives a model that barely
+looks at the pixels.  On its training images it reads $-1372$ by fit and
+$+53$ by calibration.  Both are about a model that is too unsure: the
+labels are far more predictable than it allows.  The hard fit on new
+writers reads lucky because it is too sure.  Luck says only that the data
+are improbable under the model.  Too sure and too unsure are two causes;
+which one it is, the cases say, not the sign.
+
+\section{What this chapter cannot show}
+
+With one label per image there is no disagreement to measure, so there
+is no floor: no reading of how far from zero the judges' disagreement
+stays once the ink is known.  What a second reading would need is
+several judges per image.  The images that fooled the models are the
+natural place to start; better still, new forms, written by a few people
+on different days, some fast, each digit later read blind by others and
+by its own writer.
+\todo{Phase 2: forms, volunteers, consent.  Until then this chapter
+  reports the instrument, not the floor.}
+
+\section{Reading the numbers}
+
+Every reading here is reported as $C$, beside what a right model reads
+and the number of images and readings behind it.  None is judged against
+a threshold.  For a sense of size: $4.3$ coin-flips is the familiar
+$p = 0.05$; $10$ is one in a thousand; $20$ is one in a million; $30$ is
+one in a billion, where a single undetected memory error becomes as
+likely an explanation as chance.
+
+\section{Common mistakes}
+
+\paragraph{Reading the score.}  An accuracy of $99.45\%$ and a log loss of
+$0.019$ hide a model that is sure and wrong about one kind of 7.  Luck
+read both tails and found it.
+
+\paragraph{Validating on the same writers.}  The choosing set shared
+writers with the training set and read the chosen model as ordinary.  New
+writers read it at $+8.3$.
+
+\paragraph{Reading a fitted model where it was fitted.}  One knob, fitted,
+reads its own count eight coin-flips too typical.  More knobs, more so.
+
+\paragraph{Reading the sign as the cause.}  Too sure and too unsure can
+both read lucky.  Look at which cases carry the reading.
+
+\paragraph{Combining the readings.}  Errors, calibration and fit are three
+readings of one set of labels.  They can disagree in sign: the hard fit
+in training reads $+4.5$ by errors (fewer than claimed) and $-6.4$ by fit.
+Report each, and pay $\log_2$ of their number.
+
+\paragraph{Calling the label the truth.}  The label is the printed prompt,
+a judge nearly everyone agrees with.  Nearly is the subject of this
+chapter.

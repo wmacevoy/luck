@@ -51,8 +51,10 @@ Held by: Warren MacEvoy
 
 - **PIPE-1** *(since v1)* *(judged)* Main-text luck only: the book's combiner, unmodified; both tails
   are evidence; judge readings separately and pay log₂ of their count (`HANDOFF.md` §5).
-- **PIPE-2** *(since v1)* *(judged)* Every number a chapter uses is printed by a `python/` script from
-  raw, numpy/scipy only where possible, beside `python/drive_kalman.py` and `python/lethean.py`.
+- **PIPE-2** *(since v2)* *(judged)* Every number a chapter uses is printed from raw by the arm's
+  scorer under `ml/` (`ml/digits/run.py`, `ml/plays/run.py`, `ml/plays/llm.py`), each run a ledger
+  line, numpy/scipy only where possible. Warren, 2026-12-08: "accept ml", in place of v1's `python/`
+  script beside `python/drive_kalman.py`.
 - **PIPE-3** *(since v1)* *(judged)* No judge is privileged. The most 0-ness is the printed
   prompt's, itself a near-unanimous judge; the label is scored as one verdict among others.
 - **Says no to:** large models and deep tuning (the claim is about labels, not accuracy); a single

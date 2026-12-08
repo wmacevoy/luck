@@ -59,7 +59,7 @@ against 300 worlds whose labels are drawn from the model's own p. q: share of wo
 - **The prior's −8.0 in-sample** is its one fitted parameter matching the training count it was fitted
   to: right-model worlds fix p, they do not refit it, so any in-sample reading of a fitted model
   carries this. On validation the prior is ordinary.
-- **The chosen model in-sample reads both ways:** more argmax errors than it claims (C_err +29) and a
+- **The chosen model in-sample reads both ways:** far fewer argmax errors than it claims (1 against 21.6 expected, C_err +29; corrected 2026-12-08, first written as "more") and a
   label vector more probable than it allows (C_fit −33). Two readings of one vector, never combined
   (above); not interpreted further here.
 - **Lucky is not a direction of confidence** (plays, PLAN_v2 departure 2). The holdout's "overconfident"
