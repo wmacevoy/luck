@@ -1,4 +1,4 @@
-# normalluck.R -- port of scilab/normalluck.sci
+# normalluck.R -- port of scilab/normalluck.sci (removed 2026-12-08; python/luck.py has normalluck)
 # Framework normal-luck approximation (normal.tex eq. L_N = (1/2)(1 + erf(z_L))).
 # Returns L (lower-tail "luck") and U (upper-tail "unluck").
 #

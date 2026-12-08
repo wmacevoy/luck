@@ -22,6 +22,9 @@ platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
 tectonic = ">=0.15"
 python = ">=3.9"
 make = ">=4"
+numpy = ">=2.5.5,<3"
+scipy = ">=1.18.1,<2"
+matplotlib-base = ">=3.11.2,<4"
 
 # The Makefile's recipes are POSIX shell; GNU make on Windows runs them with
 # sh.exe from m2-bash.
@@ -41,8 +44,7 @@ cmd = "make"
 [tasks.clean]
 cmd = "make clean"
 
-# The reference implementations' tests. Scilab and Maxima are not here: their
-# test_*.sci scripts are run by hand in a Scilab session.
+# The reference implementations' tests: python/test_luck.py, the examples, and R's testthat.
 [feature.test.dependencies]
 numpy = "*"
 scipy = "*"

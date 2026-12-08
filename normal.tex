@@ -32,12 +32,12 @@ L(x) &=|\Omega(x)|\\
      &=\int_{\Omega(x)} P_{\text{normal}}(y;\mu,\Sigma) \,dy\,.
 \end{align}
 
-\marginnote{$\Sigma$ is symmetric and positive definite, and so is its inverse.  The square-root can be computed as a Cholesky decomposition.  In Scilab, \lstinline[language=Scilab]{z=chol(Sigma)'\\(x-mu)}}
+\marginnote{$\Sigma$ is symmetric and positive definite, and so is its inverse.  The square-root can be computed as a Cholesky decomposition.  In Python, \lstinline[language=Python]{z=solve_triangular(cholesky(Sigma,lower=True),x-mu,lower=True)}}
 By changing variables to $z=\sqrt{\Sigma^{-1}} (x-\mu)$,
 \begin{equation}
 L(x) = \int_{|z|<R}  P_{\text{normal}}(z;0,I) \, dz \,,
 \end{equation}
-\marginnote{\lstinline[language=Scilab]{R=norm(z)}}
+\marginnote{\lstinline[language=Python]{R=norm(z)}}
 where $R = |\sqrt{\Sigma^{-1}} (x-\mu)|$.  This can be evaluated in spherical coordinates:
 \begin{align}
 \label{eq:normal-luck-as-integral}
@@ -46,7 +46,7 @@ L(x)    &=\frac{1}{\sqrt{(2\pi)^{d_f}}} \int_{0}^{R} \frac{d_f \pi^{d_f/2}}{\Gam
 &=\frac{\gamma(d_f/2,R^2/2)}{\Gamma(d_f/2)} \,.
 \label{eq:luck-normal}
 \end{align}
-\marginnote{\lstinline[language=Scilab]{L=cdfgam("PQ",R^2/2,df/2,1)}}
+\marginnote{\lstinline[language=Python]{L=chi2.cdf(R**2,df)}}
 The last form uses the lower incomplete gamma function and gamma function, defined to be
 \begin{align}
 \index{gamma $\gamma$ ! definition}
@@ -55,18 +55,16 @@ The last form uses the lower incomplete gamma function and gamma function, defin
 \Gamma(s) &= \gamma(s,\infty) \,.
 \end{align}
 For any value of $d_f$, but particularly for large values, the following approximation to be very good\marginnote{This comes from a Taylor expansion of the log of the integrand in (\ref{eq:normal-luck-as-integral}), and numerical experimentation on the $1/2$ factor.  The expansion is specifically invalid for $d_f=1$, hence the difference between the general case and the $d_f=1$ case (\ref{eq:normal-1d-luck}).}:
-\marginnote{\lstinline[language=Scilab]{Lapprox=0.5*(1+erf(R-sqrt(df-1/2)))}}
+\marginnote{\lstinline[language=Python]{Lapprox=0.5*(1+erf(R-sqrt(df-1/2)))}}
 \begin{equation}
 \label{eq:normal-luck-approx}
 \index{luck $L$ ! normal (approximate)}
 L(x) \approx \frac{1}{2}\left[1+\erf\left(\left|\sqrt{\Sigma^{-1}} (x-\mu)\right|-\sqrt{d_f-1/2}\right)\right] \,.
 \end{equation}
 \begin{figure}
-  \caption{Exact (blue) vs approximate (red) luck for normal distribution for $d_f=1$, $10$, and $100$.}
+  \caption{Exact (blue, solid) vs approximate (red, dashed) luck for normal distribution for $d_f=1$, $10$, and $100$, against the radius $R$.}
   \centering
-    \includegraphics[width=0.75\textwidth]{img/luck1}
-    \includegraphics[width=0.75\textwidth]{img/luck10}
-    \includegraphics[width=0.75\textwidth]{img/luck100}
+    \includegraphics[width=\linewidth]{graphics/luck-normal}
 \end{figure}
 
 This result has a number of important consequences.  The first is insight into the nature of statistics with many degrees of freedom.  Our expectation before this calculation was that luck would start with $L=0$ at $R=0$ and quickly increase with $R$ before becoming exponentially close to $1$ as $R$ became large.  This is not at all the case:
@@ -83,29 +81,13 @@ Philosophically, this means nobody should be surprised about not precisely reach
 We can also use (\ref{eq:normal-luck-approx}) to disprove an observation came from a distribution.  Suppose we have distribution parameters $\mu$ and $\Sigma$, and would like to know if they fit actual observations.  A traditional approach requires a large sample to estimate $\mu$ and $\Sigma$, but we really just need to ask if the observations are surprising (lucky or unlucky).  In large dimensions, numerical experiments suggest one sample is in most cases sufficient to establish practical certainty (probability of error less than $10^{-15}$).
 \begin{table}
 \caption{\label{tab:normal}Luck from two randomly generated distributions $\mu^{(x)}$ and $\mu^{(y)}$ uniformly chosen in $[0,1]^{100}$, and $\Sigma^{(x)}, \Sigma^{(y)}$ are transposed squares of random $100 \times 100$ matrices.  In each row, $x$ is  a sample from the $\mu^{(x)},\Sigma^{(x)}$, normal distribution, and $y$ is from the $\mu^{(y)},\Sigma^{(y)}$ distribution.  The actual values of $x$ and $y$ are not given, since they are very large (100 numbers each) and uninteresting.}
-\begin{tabular}{|S[table-format=2.10]|S[table-format=2.10]|S[table-format=2.10]|S[table-format=2.10]|}
-\multicolumn{1}{c}{$L^{(x)}(x)$} &
-\multicolumn{1}{c}{$L^{(y)}(x)$} &
-\multicolumn{1}{c}{$L^{(x)}(y)$} &
-\multicolumn{1}{c}{$L^{(y)}(y)$} \\
-\hline
-0.5014172020 & 1.0000000000 & 1.0000000000 & 0.8381802641 \\
-0.7314212665 & 1.0000000000 & 1.0000000000 & 0.2392581432 \\
-0.9825630339 & 1.0000000000 & 1.0000000000 & 0.2716955127 \\
-0.0334550807 & 1.0000000000 & 1.0000000000 & 0.4213206259 \\
-0.6894299340 & 1.0000000000 & 1.0000000000 & 0.0744616557 \\
-0.7363975937 & 1.0000000000 & 1.0000000000 & 0.2940507284 \\
-0.3045212967 & 1.0000000000 & 1.0000000000 & 0.7078490147 \\
-0.2311115744 & 1.0000000000 & 1.0000000000 & 0.2903130932 \\
-0.5852477199 & 1.0000000000 & 1.0000000000 & 0.6369022028 \\
-0.2145529261 & 1.0000000000 & 1.0000000000 & 0.2689897874
-\end{tabular}
+\input{graphics/normal-table}
 \end{table}
 
 \begin{figure}
   \caption{Histograms of 10,000 luck values in the same distributions as table~\ref{tab:normal}.  Upshot: $y$ values in the $x$ distribution are viewed as extremely lucky and vice-versa, while they are have uniform luck in their own respective distributions.}
   \centering
-    \includegraphics[width=0.75\textwidth]{img/normal}
+    \includegraphics[width=\linewidth]{graphics/normal-hist}
 \end{figure}
 \end{example}
 
@@ -190,13 +172,13 @@ Combining $z$-luck is very useful for understanding the implications of multiple
 \subsection{Combining Luck Exactly}\label{sec:combine-exact}
 \index{luck $L$ ! combining (exact)}
 Nothing in the combination rules needs the experiments themselves to be normal.  When the model of an experiment is known, its luck $L_k$ can be computed by any of the methods in the other chapters and then translated, as in Creating Normal Luck, into the radius of a normal outcome with exactly the same luck by inverting (\ref{eq:luck-normal}):
-\marginnote{\lstinline[language=Scilab]{R=sqrt(cdfchi("X",df,L,1-L))}}
+\marginnote{\lstinline[language=Python]{R=sqrt(chi2.ppf(L,df))}}
 \begin{equation}
 \label{eq:luck-to-radius}
 \frac{\gamma(d_k/2,R_k^2/2)}{\Gamma(d_k/2)} = L_k \,.
 \end{equation}
 So $R_k^2$ is the $L_k$ quantile of $\rchi^2_{d_k}$; for $d_k=1$, $R_k=\sqrt{2}\,\erf^{-1}(L_k)$.  Under the model, $R_k$ is distributed exactly as the radius of a $d_k$-dimensional normal outcome (up to ties, $O(|\omega|^2)$), so independent experiments combine as independent normal coordinates with no further approximation:
-\marginnote{\lstinline[language=Scilab]{[L,U]=cdfchi("PQ",R^2,df)}}
+\marginnote{\lstinline[language=Python]{L,U=chi2.cdf(R**2,df),chi2.sf(R**2,df)}}
 \begin{equation}
 \label{eq:luck-combine-exact}
 \index{luck $L$ ! combining (exact)}
@@ -216,64 +198,57 @@ Each experiment keeps its own direction.  A lucky experiment has a large $R_k$ a
 \item \emph{Calibration alone does not catch these mistakes.}  Under the model each $L_k$ is uniform, so the wrong translation above is still perfectly calibrated: it passes a smoke test on simulated data while reading unlucky experiments backwards.  Test with known unlucky inputs as well as random ones.
 \end{itemize}
 
-\subsection{Scilab Reference Code}
+\subsection{Python Reference Code}
 
-The listings in figures \ref{fig:mnprobln}-\ref{fig:normalluck} give Scilab functions for basic luck calculations for multivariate normal distributions.
+The listings in figures \ref{fig:mnprobln}-\ref{fig:normalluck} give Python functions (numpy and scipy, from \texttt{python/luck.py}) for basic luck calculations for multivariate normal distributions.  Outcomes are rows: $x$ is an $n_{\text{samps}} \times d_f$ array, and each function returns one value per row.
 
 \begin{figure}
-\caption{\label{fig:mnprobln}Scilab listing to compute the natural log of the probability of multivariate normal outcomes.  $x$ is a $d_f \times n_{\text{samps}}$ matrix of outcomes, $\mu$ is a $d_f \times 1$ column vector of the mean, and $\Sigma$ is a $d_f \times d_f$ covariance matrix.  The result {\tt lnp} is a $1 \times n_{\text{samps}}$ row vector.}
-\lstset{language=Scilab}
+\caption{\label{fig:mnprobln}Python listing to compute the natural log of the probability of multivariate normal outcomes.  $x$ is an $n_{\text{samps}} \times d_f$ array of outcomes, $\mu$ is a length-$d_f$ vector of the mean, and $\Sigma$ is a $d_f \times d_f$ covariance matrix.  The result is a length-$n_{\text{samps}}$ array.}
+\lstset{language=Python}
 \begin{lstlisting}
-function lnp=mnprobln(x,mu,Sigma)
-  [df,nsamps]=size(x);
-  sigma=chol(Sigma)';
-  one=ones(1,nsamps);  
-  z=sigma\(x-mu*one);
-  r2=sum(z.^2,'r');
-  lnp=-r2/2-(df/2*log(2*%pi)+...
-       sum(log(diag(sigma))));
-endfunction
+def mnprobln(x, mu, Sigma):
+    x = np.atleast_2d(x)
+    d = x.shape[1]
+    sigma = cholesky(np.atleast_2d(Sigma), lower=True)
+    z = solve_triangular(sigma, (x - mu).T, lower=True)
+    r2 = np.sum(z**2, axis=0)
+    lndet = np.sum(np.log(np.diag(sigma)))
+    return -r2 / 2 - (d / 2 * np.log(2 * np.pi) + lndet)
 \end{lstlisting}
 \end{figure}
 
 \begin{figure}
-\caption{\label{fig:zluck}Scilab listing to compute the $z$-luck.  $x$ is a $d_f \times n_{\text{samps}}$ matrix of outcomes, $\mu$ is a $d_f \times 1$ column vector of the mean, and $\Sigma$ is a $d_f \times d_f$ covariance matrix.  The result {\tt zl} is a $1 \times n_{\text{samps}}$ row vector.}
-\lstset{language=Scilab}
+\caption{\label{fig:zluck}Python listing to compute the $z$-luck.  $x$ is an $n_{\text{samps}} \times d_f$ array of outcomes, $\mu$ is a length-$d_f$ vector of the mean, and $\Sigma$ is a $d_f \times d_f$ covariance matrix.  The result is a length-$n_{\text{samps}}$ array.}
+\lstset{language=Python}
 \begin{lstlisting}
-function zl=zluck(x,mu,Sigma)
-  [df,nsamps]=size(x);
-  sigma=chol(Sigma)';
-  one=ones(1,nsamps);
-  z=sigma\(x-mu*one);
-  r=sqrt(sum(z.^2,'r'));
-  zl=r-sqrt(df-1/2);
-endfunction
+def zluck(x, mu, Sigma):
+    x = np.atleast_2d(x)
+    d = x.shape[1]
+    sigma = cholesky(np.atleast_2d(Sigma), lower=True)
+    z = solve_triangular(sigma, (x - mu).T, lower=True)
+    r = np.sqrt(np.sum(z**2, axis=0))
+    return r - np.sqrt(d - 1 / 2)
 \end{lstlisting}
 \end{figure}
 
 \begin{figure}
-\caption{\label{fig:mnluck}Scilab listing to efficiently compute the luck of multivariate normal outcomes.  $x$ is a $d_f \times n_{\text{samps}}$ of outcomes, $\mu$ is a $d_f \times 1$ column vector of the means, and $\Sigma$ is a $d_f \times d_f$ covariance matrix.  The result $L$ is a $1 \times n_{\text{samps}}$ row vector of the luck associated with each outcome ($U=1-L$).}
-\lstset{language=Scilab}
+\caption{\label{fig:mnluck}Python listing to compute the luck of multivariate normal outcomes exactly.  $x$ is an $n_{\text{samps}} \times d_f$ array of outcomes, $\mu$ is a length-$d_f$ vector of the mean, and $\Sigma$ is a $d_f \times d_f$ covariance matrix.  The result is the luck $L$ and $U=1-L$ of each outcome, each computed in its own tail.}
+\lstset{language=Python}
 \begin{lstlisting}
-function [L,U]=mnluck(x,mu,Sigma)
-  [df,nsamps]=size(x);
-  one=ones(1,nsamps);
-  zl=zluck(x,mu,Sigma);
-  r2=(zl+sqrt(df/2)).^2;
-  [L,U]=cdfgam("PQ",r2/2,(df/2)*one,one);
-endfunction
+def mnluck(x, mu, Sigma):
+    d = np.atleast_2d(x).shape[1]
+    r2 = (zluck(x, mu, Sigma) + np.sqrt(d - 1 / 2))**2
+    return chi2.cdf(r2, d), chi2.sf(r2, d)
 \end{lstlisting}
 \end{figure}
 
 \begin{figure}
 \caption{\label{fig:normalluck}Like {\tt mnluck} in figure~\ref{fig:mnluck}, but approximates luck via (\ref{eq:normal-luck-approx}).}
-\lstset{language=Scilab}
+\lstset{language=Python}
 \begin{lstlisting}
-function [L,U]=normalluck(x,mu,Sigma)
-  zl=zluck(x,mu,Sigma);
-  L=0.5*erfc(-zl);
-  U=0.5*erfc(zl);
-endfunction
+def normalluck(x, mu, Sigma):
+    zl = zluck(x, mu, Sigma)
+    return 0.5 * erfc(-zl), 0.5 * erfc(zl)
 \end{lstlisting}
 \end{figure}
 

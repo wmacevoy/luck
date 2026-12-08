@@ -30,12 +30,13 @@
 \usepackage{amssymb}
 \usepackage{amsthm}
 \usepackage{listings}
+% Code in monospace, sized so luck.py's lines (<= 72 characters, checked by
+% python/test_luck.py) fit the text block without running into the margin.
+\lstset{basicstyle=\footnotesize\ttfamily, columns=fullflexible, keepspaces=true,
+        showstringspaces=false, breaklines=true, breakatwhitespace=true}
 \usepackage{siunitx} % align decimals in tables
 \usepackage{nth}     % 1st, 2nd, ...
 \usepackage{microtype} % Improves character and word spacing
-\usepackage{pgfplots} % figures (graphics/*.tex), drawn by the TeX engine itself
-\pgfplotsset{compat=1.18}
-\usetikzlibrary{arrows.meta}
 \usepackage{lipsum} % Inserts dummy text
 \usepackage{booktabs} % Better horizontal rules in tables
 \usepackage{graphicx} % Needed to insert images into the document

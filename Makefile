@@ -40,17 +40,18 @@ define pdf_rule
 	  '$(TMP_DIR)/$2/$(basename $(notdir $1)).pdf' --copy-to '$(PDF_DIR)/$2.pdf'
 endef
 
-# Figures are TikZ/pgfplots in graphics/*.tex, drawn by the TeX engine. Their
-# numbers (erf, sorted probabilities) come from python/figures.py; the
-# generated files are tracked, and rebuilt here when the script changes.
-FIGURE_DATA := graphics/normal1.dat graphics/arrange.tex
-FIGURES := $(FIGURE_DATA) $(filter-out $(FIGURE_DATA),$(wildcard graphics/*.tex))
+# Figures are vector PDFs in graphics/, drawn by python/figures.py with
+# matplotlib from python/luck.py (and one generated table). They are tracked,
+# byte-stable, and rebuilt here when either script changes.
+FIGURES := $(addprefix graphics/,arrange.pdf normal1.pdf chi2-conj.pdf chi2.pdf \
+           chi2est.pdf luck-normal.pdf normal-hist.pdf normal-table.tex compz.pdf \
+           estluck.pdf stirling.pdf)
 
 MAIN_SRC := main.tex $(filter-out main.tex slides.tex snart.tex summary.tex,$(wildcard *.tex)) \
             bibliography.bib $(FIGURES)
 WILD_SRC := $(wildcard wild/*.tex)
 
-.PHONY: all main wild slides snart figures clean test test-python test-scilab test-r
+.PHONY: all main wild slides snart figures clean test test-python test-r
 
 all: main wild
 
@@ -58,9 +59,9 @@ main: $(PDF_DIR)/main.pdf
 wild: $(PDF_DIR)/wild.pdf
 slides: $(PDF_DIR)/slides.pdf
 snart: $(PDF_DIR)/snart.pdf
-figures: $(FIGURE_DATA)
+figures: $(FIGURES)
 
-$(FIGURE_DATA): python/figures.py
+$(FIGURES): python/figures.py python/luck.py
 	$(PYTHON) python/figures.py $@
 
 $(PDF_DIR)/main.pdf: $(MAIN_SRC)
@@ -69,27 +70,25 @@ $(PDF_DIR)/main.pdf: $(MAIN_SRC)
 $(PDF_DIR)/wild.pdf: $(WILD_SRC)
 	$(call pdf_rule,wild/main.tex,wild)
 
-$(PDF_DIR)/slides.pdf: slides.tex
+$(PDF_DIR)/slides.pdf: slides.tex graphics/normal-hist.pdf
 	$(call pdf_rule,slides.tex,slides)
 
-$(PDF_DIR)/snart.pdf: snart.tex
+$(PDF_DIR)/snart.pdf: snart.tex graphics/stirling.pdf graphics/luck-normal.pdf
 	$(call pdf_rule,snart.tex,snart)
 
 clean:
 	rm -rf '$(TMP_DIR)' '$(PDF_DIR)'
 
 # --- code & tests (pixi run test: the "test" environment has numpy, scipy,
-# sympy, R and testthat) ---
+# sympy, R and testthat; the default environment has numpy, scipy, matplotlib) ---
 
-test: test-python test-scilab test-r
+test: test-python test-r
 
 test-python:
+	cd python && $(PYTHON) test_luck.py
+	cd python && $(PYTHON) examples.py all > /dev/null
 	cd python && $(PYTHON) test_luck_ties.py
 	cd python && $(PYTHON) test_luck_extremes.py
-
-test-scilab:
-	@echo "scilab tests are interactive functions; run them by exec()'ing"
-	@echo "the test_*.sci files in a scilab session."
 
 test-r:
 	cd R/tests/testthat && Rscript -e 'testthat::test_dir(".", stop_on_failure=TRUE, stop_on_warning=TRUE)'

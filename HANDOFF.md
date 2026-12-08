@@ -217,8 +217,8 @@ Warren settled these; flag any code or prose that drifts from them.
 - **χ² luck in Wild is main-text luck:** for goodness of fit L ≈ CDF[χ²_{d−1}](t), p = 1 − L.
 - **Judge readings separately and pay log₂(number of readings)** rather than combining a lucky and a
   too-typical reading (they cancel; see "Landing at the top").
-- **Toolchain:** pixi + tectonic + TikZ/pgfplots. No Asymptote, no latexmk-only steps, no apt TeX
-  Live. Figures in `graphics/*.tex`; numbers TeX can't compute come from `python/figures.py`.
+- **Toolchain:** pixi + tectonic + matplotlib (vector PDFs from `python/figures.py`; Warren, 2026-12-08, replacing TikZ/pgfplots). Python and R are the two backends; Scilab and Maxima were ported and removed the same day. No Asymptote, no latexmk-only steps, no apt TeX
+  Live. Figures in `graphics/`, drawn by `python/figures.py`.
 - **Wild structure:** opens with the tea chapter (`ch:tea`); Part "Reading Luck" starts with trials
   (`ch:trials`, numbers from `python/lethean.py`); Part "Driving Luck" holds `ch:drive`.
 - **Vocabulary:** K0–K4 and IDs like SE1/U10 are from Warren's guides, not ML jargon ("K1" is the

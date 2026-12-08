@@ -28,156 +28,122 @@ y=\text{mulprobln(x,p)}=\log \left[\left(\sum_{i=1}^{n_p} x_i \right)! \prod_{i=
 \end{equation}
 
 \begin{figure}
-\caption{\label{fig:mulprobln}Scilab function to compute the natural log of the probability of multinomial outcomes.  $p$ is a $n_{\text{probs}} \times 1$ column vector of category probabilities, $x$ is a $n_{\text{probs}} \times n_{\text{samps}}$ matrix of outcomes, and the result {\tt lnp} is a $1 \times n_{\text{samps}}$ row vector.}
-\lstset{language=Scilab}
+\caption{\label{fig:mulprobln}Python function to compute the natural log of the probability of multinomial outcomes.  $p$ is a length-$n_{\text{probs}}$ vector of category probabilities, and $x$ is an $n_{\text{samps}} \times n_{\text{probs}}$ array of outcomes, one per row.  The result is a length-$n_{\text{samps}}$ array.}
+\lstset{language=Python}
 \begin{lstlisting}
-function lnp=mulprobln(x,p)
-  [nprobs,nsamps]=size(x);
-  pln=log(p);
-  y=zeros(1,nsamps);
-  for i=1:nsamps
-    xi=x(:,i);
-    ni=sum(xi);
-    lnp(i)=gammaln(ni+1)+...
-      sum(xi.*pln-gammaln(xi+1));
-  end
-endfunction
+def mulprobln(x, p):
+    x = np.atleast_2d(x)
+    n = x.sum(axis=1)
+    terms = x * np.log(p) - gammaln(x + 1)
+    return gammaln(n + 1) + np.sum(terms, axis=1)
 \end{lstlisting}
 \end{figure}
 
-Numerical estimates of luck requires samples from the given probability distribution.  Figure~\ref{fig:mulsamps} uses a built-in function in scilab to generate such a sample set.
+Numerical estimates of luck requires samples from the given probability distribution.  Figure~\ref{fig:mulsamps} uses numpy's random generator to produce such a sample set.
 \begin{figure}
-\caption{\label{fig:mulsamps}Scilab listing to get a sample of outcomes from a multinomial distribution.  $n_{\text{samps}}$ is the number of desired samples, $n_{\text{trials}}$ is the number of trials in each sample, and $p$ is a $n_{\text{probs}} \times 1$ column vector of category probabilities.  The result $x$ is a $n_{\text{probs}} \times n_{\text{samps}}$ matrix of sample outcomes, where $\sum_{j=1}^{n_{\text{probs}}} x(j,i)=n_{\text{trials}}$.}
-\lstset{language=Scilab}
+\caption{\label{fig:mulsamps}Python function to get a sample of outcomes from a multinomial distribution.  $n_{\text{samps}}$ is the number of desired samples, $n_{\text{trials}}$ is the number of trials in each sample, $p$ is a length-$n_{\text{probs}}$ vector of category probabilities, and {\tt rng} is a numpy generator, such as {\tt np.random.default\_rng(1)}.  The result $x$ is an $n_{\text{samps}} \times n_{\text{probs}}$ array of sample outcomes, each row summing to $n_{\text{trials}}$.}
+\lstset{language=Python}
 \begin{lstlisting}
-function x=mulsamp(nsamps,ntrials,p)
-  x=grand(nsamps,"mul",ntrials,p(1:(length(p)-1)));
-endfunction
+def mulsamp(nsamps, ntrials, p, rng):
+    return rng.multinomial(ntrials, p, nsamps)
 \end{lstlisting}
+\vspace{6\baselineskip}% room for the long margin caption, so the next one clears it
 \end{figure}
 
 For smaller spaces, luck for a multinomial distribution can be computed explicitly.  Figure~\ref{fig:mulluck} computes this as an inefficient testing reference.
 \begin{figure}
-\caption{\label{fig:mulluck}Recursively compute luck of multinomial exactly using exhaustive sum.  $x$ is a $n_{\text{probs}} \times n_{\text{samps}}$ matrix of outcomes, and $p$ is a $n_{\text{probs}} \times 1$ column vector of category probabilities.  The result is a $1 \times n_{\text{samps}}$ of luck values.}
-\lstset{language=Scilab}
+\caption{\label{fig:mulluck}Compute luck of multinomial exactly using exhaustive sum over every outcome with the same number of trials.  $x$ is an $n_{\text{samps}} \times n_{\text{probs}}$ array of outcomes, and $p$ is a length-$n_{\text{probs}}$ vector of category probabilities.  The result is a length-$n_{\text{samps}}$ array of luck values.}
+\lstset{language=Python}
 \begin{lstlisting}
-// Used by mulluck below to 
-// recursively compute luck
-function el=mulluckrec(nb,mb,...
-              lpx,k,p,y,eps)
-  [n,m]=size(lpx);
-  el=zeros(n,m);
-  for yk=0:nb-mb
-     y(k)=yk;
-     if k < length(p)-1 then
-       el=el+mulluckrec(nb,mb+yk,...
-         lpx,k+1,p,y,eps);
-     else
-       y(length(p))=nb-mb-yk;
-       lpy=mulprobln(y,p);
-       c=0.5*bool2s(lpy > lpx-eps)+...
-           0.5*bool2s(lpy > lpx+eps);
-       el = el + c .* exp(lpy);
-     end
-  end
-endfunction
+def outcomes(ntrials, k):
+    """Every way to put ntrials into k categories, one per row."""
+    rows = []
+    for cuts in itertools.combinations(range(ntrials + k - 1), k - 1):
+        edges = (-1,) + cuts + (ntrials + k - 1,)
+        rows.append([edges[i + 1] - edges[i] - 1 for i in range(k)])
+    return np.array(rows)
 
-function L=mulluck(x,p,eps)
-  if ~exists("eps","local") then
-    eps=sqrt(%eps);
-  end
-  [nprobs,nsamps]=size(x);
-  ntrials=sum(x,'r');
-  n0=min(ntrials);
-  n1=max(ntrials);
-  assert_checkequal(n0,n1);
-  L=mulluckrec(n0,0,mulprobln(x,p),...
-      1,p,zeros(nprobs,1),eps);
-endfunction
+def mulluck(x, p, eps=np.sqrt(np.finfo(float).eps)):
+    x = np.atleast_2d(x)
+    ntrials = x.sum(axis=1)
+    assert np.all(ntrials == ntrials[0])
+    lpy = mulprobln(outcomes(ntrials[0], len(p)), p)
+    py = np.exp(lpy)
+    L = np.empty(len(x))
+    for i, lpx in enumerate(mulprobln(x, p)):
+        more = lpy > lpx + eps
+        same = np.abs(lpy - lpx) <= eps
+        L[i] = py[more].sum() + 0.5 * py[same].sum()
+    return L
 \end{lstlisting}
 \end{figure}
 
 \begin{figure}
-\caption{\label{fig:numlucksetup}Given the log of the probabilities of a set of sample data, return a table used for quickly estimating luck.  {\tt problns} is a $1 \times n_{\text{nsamps}}$ row vector of logs of probabilities, and {\tt eps} is an optional parameter giving the absolute error (in log space) for considering two probabilities to be equal.  Returns {\tt setup}, a $2 \times N$ matrix giving $-\log p(x)$ and estimates for $L(x)$ for each unique probability in the sample.  This function is useful generally (not just for multinomial distributions).}
-\lstset{language=Scilab}
+\caption{\label{fig:numlucksetup}Given the log of the probabilities of a set of sample data, return a table used for quickly estimating luck.  {\tt problns} is an array of logs of probabilities, and {\tt eps} is an optional parameter giving the absolute error (in log space) for considering two probabilities to be equal.  Returns {\tt setup}, a $2 \times N$ array giving $-\log p(x)$ and estimates for $L(x)$ for each unique probability in the sample.  This function is useful generally (not just for multinomial distributions).}
+\lstset{language=Python}
 \begin{lstlisting}
-function setup=numlucksetup(problns,eps)
-  if ~exists("eps","local") then
-    eps=sqrt(%eps);
-  end
-
-  n=length(problns);
-  problns=gsort(problns);
-
-  for pass=1:2
-    if pass == 2 then
-      setup=zeros(2,count);
-    end
-    i=1;
-    count=0;
-    while i<=n
-      j=i;
-      while j <= n-1 & ...
-          problns(i)-problns(j+1) < eps
-        j=j+1;
-      end
-      count=count+1;
-      if pass == 2 then
-        setup(1,count)= ...
-          -0.5*(problns(i)+problns(j));
-        setup(2,count)= ...
-          (i-1)/n+0.5*(j-i+1)/n;
-      end
-      i=j+1;
-    end
-  end
-endfunction
+def numlucksetup(problns, eps=np.sqrt(np.finfo(float).eps)):
+    problns = np.sort(problns)[::-1]
+    n = len(problns)
+    setup = []
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and problns[i] - problns[j + 1] < eps:
+            j += 1
+        setup.append((-0.5 * (problns[i] + problns[j]),
+                      i / n + 0.5 * (j - i + 1) / n))
+        i = j + 1
+    return np.array(setup).T
 \end{lstlisting}
 \end{figure}
 
 \begin{figure}
-\caption{\label{fig:numluck}Estimate luck given log of probabilities and setup.  {\tt problns} is a row vector of log-probabilities, {\tt setup} is the setup from a (possibly different) sample.}
-\lstset{language=Scilab}
+\caption{\label{fig:numluck}Estimate luck given log of probabilities and setup.  {\tt problns} is an array of log-probabilities, {\tt setup} is the setup from a (possibly different) sample.}
+\lstset{language=Python}
 \begin{lstlisting}
-function L=numluck(problns,setup)
-  L=max(0,min(1,interpln(setup,-problns)));
-endfunction
+def numluck(problns, setup):
+    return np.clip(np.interp(-problns, setup[0], setup[1]), 0, 1)
 \end{lstlisting}
 \end{figure}
 
 \begin{figure}
-\caption{\label{fig:numluckprog}Use the above functions for estimating luck numerically ({\tt nluck}) and estimating the error in luck (numerical standard deviation).  The last lines optionally compute the exact values of luck ({\tt luck}) and standard deviations to compare with.  One run produced {\tt nluck=0.63025} and {\tt luck=0.62875} with error bound estimates {\tt nsd=0.004827}, {\tt sd=0.0048314} and {\tt z=0.3105}.}
-\lstset{language=Scilab}
+\caption{\label{fig:numluckprog}Use the above functions for estimating luck numerically ({\tt nluck}) and estimating the error in luck (numerical standard deviation).  The last lines optionally compute the exact values of luck ({\tt L}) and standard deviations to compare with.  This run produced {\tt nluck=0.62790} and {\tt L=0.62875} with error bound estimates {\tt nsd=0.004834}, {\tt sd=0.004831} and {\tt z=-0.18}.}
+\lstset{language=Python}
 \begin{lstlisting}
-// get sample set
-nsamps=10000;
-ntrials=100;
-p=[0.1;0.2;0.3;0.4];
-x=mulsamp(nsamps,ntrials,p);
-problns=mulprobln(x,p);
+import numpy as np
+from luck import mulsamp, mulprobln, numlucksetup, numluck, mulluck
 
-// setup for luck estimates
-setup=numlucksetup(problns);
+# get sample set
+rng = np.random.default_rng(1)
+nsamps = 10000
+ntrials = 100
+p = np.array([0.1, 0.2, 0.3, 0.4])
+x = mulsamp(nsamps, ntrials, p, rng)
+problns = mulprobln(x, p)
 
-// estimate luck numerically
-x0=[13; 15; 27; 45];
-problns0=mulprobln(x0,p);
-nluck=numluck(problns0,setup);
-nsd=sqrt(nluck .* (1-nluck) ./ nsamps);
+# setup for luck estimates
+setup = numlucksetup(problns)
 
-// optional exact luck
-luck=mulluck(x0,p);
-sd=sqrt(luck .* (1-luck) ./ nsamps);
+# estimate luck numerically
+x0 = np.array([13, 15, 27, 45])
+problns0 = mulprobln(x0, p)
+nluck = numluck(problns0, setup)
+nsd = np.sqrt(nluck * (1 - nluck) / nsamps)
 
-// z is approximately normally disributed
-z=(nluck-luck) ./ sd;
+# optional exact luck
+L = mulluck(x0, p)
+sd = np.sqrt(L * (1 - L) / nsamps)
+
+# z is approximately normally distributed
+z = (nluck - L) / sd
 \end{lstlisting}
 \end{figure}
 
 \begin{figure}
   \caption{Histogram of z error values for 10,000 numerical approximations of luck.  The maximum value of {\tt sd} was {\tt max(sd)=0.005}.}
   \centering
-    \includegraphics[width=1.00\textwidth]{img/compz.png}
+    \includegraphics[width=\linewidth]{graphics/compz}
 \end{figure}
 
 \end{example}
