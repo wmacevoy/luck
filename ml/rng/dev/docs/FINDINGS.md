@@ -2,6 +2,14 @@
 
 Newest first. Each entry ends with what it changed.
 
+## 2026-12-08 — the confirmation run crashed on a seed too large for legacy seeding
+
+`np.random.RandomState(seed)` refuses seeds of 2^32 or more; the confirmation seed has 63 bits, and
+the development seed (0) never showed it. 18 readings had finished. **Changed:** `run.py` maps the
+legacy base seed into range and records which code made each line before any line is written
+(PLAN_v1, *Departures*); `--resume` finishes a run without repeating a reading. A seed at the top
+of its range belongs in the code check, not only in the confirmation run.
+
 ## 2026-12-08 — numpy's floats are the top 53 bits of the same word
 
 On seed 0 at 2^12 tests, every 64-bit numpy generator read the same C natively and as `float53`

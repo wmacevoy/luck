@@ -15,7 +15,7 @@ One column per stream: the word.
 | numpy floats | `Generator.random()` × 2^53 | as its bit generator | uint64 | 53: the top 53 bits of one word (64-bit generators) or of two (MT19937) | generation |
 | Python `random` | `random.Random(seed).getrandbits(32 k)`, little-endian | the seed | uint32 | 32 | generation |
 | SHAKE-256 | `hashlib.shake_256(b"luck/ml/rng" + seed + counter)` | the seed (8 bytes, little-endian) and a block counter | uint64 | 64 | generation |
-| MT19937 legacy | `np.random.RandomState(seed + i).randint(0, 2**32, dtype=uint32)`, i = 0..63, one word from each in turn | legacy seeding, as `np.random.seed(i)` | uint32 | 32 | generation |
+| MT19937 legacy | `np.random.RandomState(seed + i).randint(0, 2**32, dtype=uint32)`, i = 0..63, one word from each in turn | legacy seeding, as `np.random.seed(i)`, which takes 32 bits: the base is the seed mod (2^32 − 64) | uint32 | 32 | generation |
 | PCG64, sequential seeds | `PCG64(seed + i).random_raw`, i = 0..63, interleaved | `SeedSequence(seed + i)`, as `default_rng(i)` | uint64 | 64 | generation |
 
 - **Units, sentinels:** none; every value is an integer in [0, 2^bits).

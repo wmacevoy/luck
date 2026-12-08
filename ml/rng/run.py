@@ -82,8 +82,14 @@ def interleaved(make, seed):
 
 
 def legacy_mt(seed):
-    rs = np.random.RandomState(seed)     # np.random.seed(i); np.random.randint(...)
+    # np.random.seed(i); np.random.randint(...). Legacy seeding takes 32 bits only.
+    rs = np.random.RandomState(seed)
     return lambda n: (rs.randint(0, 2**32, size=n, dtype=np.uint32), 32)
+
+
+def legacy(seed):
+    """The base seed for legacy seeding, which accepts only [0, 2**32): unchanged below that."""
+    return seed % (2**32 - INTERLEAVE)
 
 
 def pcg_raw(seed):
@@ -123,8 +129,8 @@ def readings():
     out["Python random | reversed"] = ("null", python_random)
     out["SHAKE-256 | native"] = ("null", shake)
     out["SHAKE-256 | reversed"] = ("null", shake)
-    out["MT19937 legacy, seeds interleaved | native"] = ("null", lambda s: interleaved(legacy_mt, s))
-    out["MT19937 legacy, seeds interleaved | reversed"] = ("null", lambda s: interleaved(legacy_mt, s))
+    out["MT19937 legacy, seeds interleaved | native"] = ("null", lambda s: interleaved(legacy_mt, legacy(s)))
+    out["MT19937 legacy, seeds interleaved | reversed"] = ("null", lambda s: interleaved(legacy_mt, legacy(s)))
     out["PCG64, seeds interleaved | native"] = ("null", lambda s: interleaved(pcg_raw, s))
     out["PCG64, seeds interleaved | reversed"] = ("null", lambda s: interleaved(pcg_raw, s))
     for q in FLAW_Q:
@@ -187,8 +193,10 @@ def run(name, seed, budget):
 # --- records -----------------------------------------------------------------
 
 def commit():
+    """HEAD, marked +dirty if the code that makes the numbers differs from it (not the docs or ledger)."""
     r = subprocess.run(["git", "-C", str(BOOK), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
-    dirty = subprocess.run(["git", "-C", str(BOOK), "status", "--porcelain", "ml/rng", "ml/lucklib.py"],
+    dirty = subprocess.run(["git", "-C", str(BOOK), "status", "--porcelain", "ml/rng/maxluck.py",
+                            "ml/rng/run.py", "ml/lucklib.py", "python/lethean.py"],
                            capture_output=True, text=True).stdout.strip()
     return r.stdout.strip() + ("+dirty" if dirty else "")
 
@@ -197,14 +205,14 @@ def lock():
     return hashlib.sha256((BOOK / "pixi.lock").read_bytes()).hexdigest()[:16]
 
 
-def ledger(row, budget, n_readings):
+def ledger(row, budget, n_readings, code):
     row.update({"when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "who": "Claude Opus 5.5 (ml/rng/run.py)", "question": "Q1/BAR-1, Q1/BAR-2",
                 "would_count_against": "a null reading crosses; a planted reversed reading crosses more "
                 "than one doubling from its predicted checkpoint, or not at all (Q1/BAR-2)",
                 "S": S, "budget": budget, "readings_in_run": n_readings,
                 "env": f"pixi; python {sys.version.split()[0]}, numpy {np.__version__}, scipy {scipy.__version__}",
-                "lock": lock(), "commit": commit()})
+                "lock": lock(), "commit": code})
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     with LEDGER.open("a") as f:
         f.write(json.dumps(row) + "\n")
@@ -243,6 +251,8 @@ def main():
     ap.add_argument("--small", action="store_true")
     ap.add_argument("--predict", action="store_true")
     ap.add_argument("--tex", type=int)
+    ap.add_argument("--resume", action="store_true",
+                    help="skip readings already in the ledger for this seed and budget")
     a = ap.parse_args()
     names = [n for n in readings() if a.only in n]
     if a.predict:
@@ -254,12 +264,18 @@ def main():
     if a.tex is not None:
         return tex(a.tex)
     seed, budget = (0, 12) if a.small else (a.seed, a.budget)
+    if a.resume:
+        done = {json.loads(l)["reading"] for l in LEDGER.read_text().splitlines()
+                if json.loads(l)["seed"] == seed and json.loads(l)["budget"] == budget}
+        names = [n for n in names if n not in done]
+        print(f"resuming: {len(done)} readings in the ledger, {len(names)} to run", flush=True)
+    code = commit()                      # taken once, before any run writes the ledger
     with Pool(os.cpu_count()) as pool:
         for r in pool.imap_unordered(lambda_run, [(n, seed, budget) for n in names]):
             print(f"{r['reading']:52s} n=2^{np.log2(r['tests']):<4.0f} C={r['C']:+8.1f}  {r['stop']}"
                   f"  predicted {r['predicted']}", flush=True)
             if not a.small:
-                ledger(r, budget, len(names))
+                ledger(r, budget, len(readings()), code)
 
 
 def lambda_run(args):

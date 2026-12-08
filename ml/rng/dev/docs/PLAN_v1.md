@@ -66,4 +66,12 @@ None: each reading is reported on its own.
 
 ## Departures
 
-None yet.
+- 2026-12-08 — **the confirmation run crashed after 18 of 33 readings**, at the first legacy MT19937
+  reading: `np.random.RandomState` takes seeds below 2^32 only, and the confirmation seed has 63
+  bits. The 18 finished readings stand as run (ledger lines 34–51, from `c1ec7f3`'s code; their
+  `+dirty` mark is a bug: the check ran after the ledger itself was written, and the code was
+  unchanged). The fix: the legacy readings' base seed is the seed mod (2^32 − 64), 3352130409 here,
+  unchanged for seeds below that, so seed 0's development results stand. The remaining 15 readings
+  run once, on the same seed, with `--resume`, from the commit that fixes it. This completes the one
+  confirmation run rather than repeating it: no reading is looked at twice, and no prediction was
+  changed.

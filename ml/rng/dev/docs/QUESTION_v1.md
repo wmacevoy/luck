@@ -114,4 +114,6 @@ not a verdict: past it, look for a fault in the machinery before a finding.
 ## Not yet answered
 
 - Whether the chapter keeps its second section (the luck of dieharder's own p-values, table
-  `tab:dieluck`), which did not go through the 2016 reader, without its Max64 column — Warren.
+  `tab:dieluck`), which did not go through the 2016 reader. The 2026-12-08 draft drops it with the
+  rest of the 2016 results (it is in git history before that date): it cannot be regenerated here
+  without dieharder, and its Max64 column came through the reader — Warren.

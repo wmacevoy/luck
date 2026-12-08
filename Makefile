@@ -48,7 +48,7 @@ FIGURES := $(addprefix graphics/,arrange.pdf normal1.pdf chi2-conj.pdf chi2.pdf 
            estluck.pdf stirling.pdf)
 
 MAIN_SRC := main.tex $(filter-out main.tex slides.tex snart.tex summary.tex,$(wildcard *.tex)) \
-            bibliography.bib $(FIGURES)
+            bibliography.bib $(FIGURES) graphics/rng-table.tex
 WILD_SRC := $(wildcard wild/*.tex)
 
 .PHONY: all main wild slides snart figures clean test test-python test-r
