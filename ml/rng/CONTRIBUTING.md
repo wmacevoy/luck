@@ -8,7 +8,7 @@ conclusion on today's common generators. Run everything from the repository root
 
 - **Prerequisites:** pixi; `pixi install --locked -e test` gives the locked python, numpy, scipy.
 - **Predictions:** `pixi run -e test python ml/rng/run.py --predict` — PLAN_v1's table.
-- **Code check:** `pixi run -e test python ml/rng/run.py --small` — every reading to 2^12 tests, a
+- **Code check:** `pixi run -e test python ml/rng/run.py --small` — every reading to 2^12 tests on seed 2^63 − 1, a
   few seconds, no ledger.
 - **Development:** `pixi run -e test python ml/rng/run.py --seed 0 --budget 20` — about a minute.
 - **Raw to report:** `pixi run -e test python ml/rng/run.py --seed 8885294927195619753` — once, from
