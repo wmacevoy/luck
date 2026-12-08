@@ -8,7 +8,7 @@ function ok=test_mnluck()
   x=[-4:4];
 
   L1=mnluck(x,mu,Sigma);
-  L2=erf(abs((x-mu)/(2*Sigma)));
+  L2=erf(abs(x-mu)/sqrt(2*Sigma));
 
   assert_checkalmostequal(L1,L2);
 
