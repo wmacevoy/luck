@@ -11,6 +11,10 @@ that the model's promise still holds. Two points on that scale:
 | [`digits/`](digits/) | 7 or 1, MNIST then self-collected forms | small: a thin floor |
 | [`plays/`](plays/)   | comedy or tragedy, the First Folio plays | middle: a floor on the contested plays |
 
+A third directory, [`rng/`](rng/), is a separate question: the main text's randomness test (the
+maximum test, read as luck and run to a conclusion) on today's common generators, replacing the 2016
+Max64 runs, whose stream reader was wrong.
+
 Each directory is one question in DM1's sense, with its own `CONTRIBUTING.md` and `dev/docs/`; check
 one with `./dm --doctor --repo ml/digits` from the repository root. Start sessions at the root.
 

@@ -26,7 +26,6 @@ main.pdf
 
 # pixi + tectonic build
 .pixi/
-pixi.lock
 tmp/
 pdfs/
 

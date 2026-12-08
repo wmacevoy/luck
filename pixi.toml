@@ -11,7 +11,8 @@
 # LaTeX packages, so LuaLaTeX is not an option here; makeindex isn't packaged
 # either, so tools/makeindex.py stands in for it.)
 #
-# pixi.lock is intentionally untracked: the environment is solved per machine.
+# pixi.lock is tracked (Warren, 2026-12-08), so every machine, and a cloud run,
+# installs the same builds; `pixi install --locked` refuses drift.
 
 [workspace]
 name = "luck"

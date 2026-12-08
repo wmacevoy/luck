@@ -89,6 +89,7 @@ test-python:
 	cd python && $(PYTHON) examples.py all > /dev/null
 	cd python && $(PYTHON) test_luck_ties.py
 	cd python && $(PYTHON) test_luck_extremes.py
+	$(PYTHON) ml/rng/test_maxluck.py
 
 test-r:
 	cd R/tests/testthat && Rscript -e 'testthat::test_dir(".", stop_on_failure=TRUE, stop_on_warning=TRUE)'
