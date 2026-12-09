@@ -37,3 +37,6 @@ R/data/
 
 # ML experiment data (raw downloads, derived); the holdout lives outside the repo
 ml/*/data/
+
+# personal launcher, not part of the book
+/make-me
