@@ -32,12 +32,11 @@ L(x) &=|\Omega(x)|\\
      &=\int_{\Omega(x)} P_{\text{normal}}(y;\mu,\Sigma) \,dy\,.
 \end{align}
 
-\marginnote{$\Sigma$ is symmetric and positive definite, and so is its inverse.  The square-root can be computed as a Cholesky decomposition.  In Python, \lstinline[language=Python]{z=solve_triangular(cholesky(Sigma,lower=True),x-mu,lower=True)}}
+\marginnote{$\Sigma$ is symmetric and positive definite, and so is its inverse.  The square-root can be computed as a Cholesky decomposition, as in the Python \texttt{zluck} (figure~\ref{fig:zluck}, page~\pageref{fig:zluck}).}
 By changing variables to $z=\sqrt{\Sigma^{-1}} (x-\mu)$,
 \begin{equation}
 L(x) = \int_{|z|<R}  P_{\text{normal}}(z;0,I) \, dz \,,
 \end{equation}
-\marginnote{\lstinline[language=Python]{R=norm(z)}}
 where $R = |\sqrt{\Sigma^{-1}} (x-\mu)|$.  This can be evaluated in spherical coordinates:
 \begin{align}
 \label{eq:normal-luck-as-integral}
@@ -46,7 +45,7 @@ L(x)    &=\frac{1}{\sqrt{(2\pi)^{d_f}}} \int_{0}^{R} \frac{d_f \pi^{d_f/2}}{\Gam
 &=\frac{\gamma(d_f/2,R^2/2)}{\Gamma(d_f/2)} \,.
 \label{eq:luck-normal}
 \end{align}
-\marginnote{\lstinline[language=Python]{L=chi2.cdf(R**2,df)}}
+\marginnote{In Python, \texttt{mnluck} (figure~\ref{fig:mnluck}, page~\pageref{fig:mnluck}).}
 The last form uses the lower incomplete gamma function and gamma function, defined to be
 \begin{align}
 \index{gamma $\gamma$ ! definition}
@@ -55,7 +54,7 @@ The last form uses the lower incomplete gamma function and gamma function, defin
 \Gamma(s) &= \gamma(s,\infty) \,.
 \end{align}
 For any value of $d_f$, but particularly for large values, the following approximation to be very good\marginnote{This comes from a Taylor expansion of the log of the integrand in (\ref{eq:normal-luck-as-integral}), and numerical experimentation on the $1/2$ factor.  The expansion is specifically invalid for $d_f=1$, hence the difference between the general case and the $d_f=1$ case (\ref{eq:normal-1d-luck}).}:
-\marginnote{\lstinline[language=Python]{Lapprox=0.5*(1+erf(R-sqrt(df-1/2)))}}
+\marginnote{In Python, \texttt{normalluck} (figure~\ref{fig:normalluck}, page~\pageref{fig:normalluck}).}
 \begin{equation}
 \label{eq:normal-luck-approx}
 \index{luck $L$ ! normal (approximate)}
@@ -109,15 +108,11 @@ L(x,y) &\approx \frac{1}{2}\left[1+\erf(\sqrt{R_x(x)^2+R_y(y)^2}-\sqrt{d_{fx}+d_
 R_x(x) &= \left|\sqrt{\left(\Sigma^{(x)}\right)^{-1}} \left(x-\mu^{(x)}\right)\right| \approx \erf^{-1}(2L_x -1)+\sqrt{n_x-\frac{1}{2}} \,, \\
 R_y(y) &= \left|\sqrt{\left(\Sigma^{(y)}\right)^{-1}} \left(y-\mu^{(y)}\right)\right| \approx \erf^{-1}(2L_y -1)+\sqrt{n_y-\frac{1}{2}} \,.
 \end{align}
-The approximate inversion on the right is fine near typical luck, but not in the tails; section~\ref{sec:combine-exact} gives the exact rule.
+The approximate inversion on the right is fine near typical luck, but not in the tails; ``\nameref{sec:combine-exact}'' (page~\pageref{sec:combine-exact}) gives the exact rule.
 
 The approximations above, which in the limit are exact, lead to the following natural definition:
 \begin{definition}{$z$-luck $z_L$.}  For any distribution (not just a normal distribution) with finite mean $\mu=E(x)$ and finite positive definite covariance $\Sigma=E((x-\mu)(x-\mu)^T)$, where $x$ and $\mu$ are $d_f$-dimensional column vectors, it is natural to associate an observation $x$ with the {\em $z$-luck $z_L$}:
-\begin{marginlisting}
-  df=length(mu);
-  z=chol(Sigma)'\(x-mu);
-  zl=norm(z)-sqrt(df-1/2);
-\end{marginlisting}
+\marginnote{In Python, \texttt{zluck} (figure~\ref{fig:zluck}, page~\pageref{fig:zluck}).}
 \begin{equation}
 \index{$z$-luck $z_L$ ! definition}
 z_L = \left|\sqrt{\Sigma^{-1}} (x-\mu)\right|-\sqrt{d_f-\frac{1}{2}} \,.
@@ -172,13 +167,13 @@ Combining $z$-luck is very useful for understanding the implications of multiple
 \subsection{Combining Luck Exactly}\label{sec:combine-exact}
 \index{luck $L$ ! combining (exact)}
 Nothing in the combination rules needs the experiments themselves to be normal.  When the model of an experiment is known, its luck $L_k$ can be computed by any of the methods in the other chapters and then translated, as in Creating Normal Luck, into the radius of a normal outcome with exactly the same luck by inverting (\ref{eq:luck-normal}):
-\marginnote{\lstinline[language=Python]{R=sqrt(chi2.ppf(L,df))}}
+\marginnote{In scipy the inverse is \texttt{chi2.ppf}; for a very lucky experiment, \texttt{chi2.isf} of $U_k=1-L_k$.}
 \begin{equation}
 \label{eq:luck-to-radius}
 \frac{\gamma(d_k/2,R_k^2/2)}{\Gamma(d_k/2)} = L_k \,.
 \end{equation}
 So $R_k^2$ is the $L_k$ quantile of $\rchi^2_{d_k}$; for $d_k=1$, $R_k=\sqrt{2}\,\erf^{-1}(L_k)$.  Under the model, $R_k$ is distributed exactly as the radius of a $d_k$-dimensional normal outcome (up to ties, $O(|\omega|^2)$), so independent experiments combine as independent normal coordinates with no further approximation:
-\marginnote{\lstinline[language=Python]{L,U=chi2.cdf(R**2,df),chi2.sf(R**2,df)}}
+\marginnote{As in \texttt{mnluck} (figure~\ref{fig:mnluck}, page~\pageref{fig:mnluck}), with $L$ and $U=1-L$ each computed in its own tail.}
 \begin{equation}
 \label{eq:luck-combine-exact}
 \index{luck $L$ ! combining (exact)}
