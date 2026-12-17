@@ -148,6 +148,28 @@ E(L \in [\frac{1}{4},\frac{3}{4}]) &= \sum_{x=0}^8 p(x) \cdot
 \end{split}
 \end{equation}
 \end{example}
+
+\subsection{Coin-Luck.}\label{sec:coin-luck}
+\index{coin-luck $C$}
+Luck is uniform: under the model, every value of $L$ is equally likely.\marginnote{Exactly uniform when $\max|\omega|=0$, and nearly so when it is small.}  An outcome with $L=0.999$ is no rarer, as a luck, than one with $L=\frac{1}{2}$, and an outcome with $L=0.001$ is no rarer than either.  So the mathematics does not say which lucks are surprising.  That is a matter of interpretation, and the interpretation is an opinion, just as it is for $p$-values: nothing in probability makes $p<0.05$ special.
+
+The opinion this book takes is that both ends are surprising.  At the lucky end, $L$ near $1$, the outcome is less probable than nearly every other: either something rare happened, or the model gives the outcome too little probability.  At the unlucky end, $L$ near $0$, the outcome is more probable than nearly every other: it is too typical, the way made-up data, a fit tuned to its own data, or a game being played is too typical.  Anywhere in the middle is ordinary.
+
+The ends are hard to read as $L$.  $L=0.999$ and $L=0.999999999$ look much alike, but one is a million times more surprising than the other.  Coin-luck reads both ends in a natural unit:
+\begin{definition}{Coin-luck $C$.}
+\index{coin-luck $C$ ! definition}
+\begin{equation}
+\label{eq:coin-luck}
+C(x)=\log_2 \frac{L(x)}{1-L(x)} \,.
+\end{equation}
+\end{definition}
+\marginnote{A scale for $C$: $|C|=1$ is ordinary; $C=4.2$ is $L=0.95$, a one-sided $p$ of $0.05$; $|C|=10$ is about one in a thousand, $|C|=20$ about one in a million, and $|C|=30$ about one in a billion.}
+When $L$ is uniform, the chance of $C \geq n$ is $1/(1+2^n) \approx 2^{-n}$: the chance of $n$ heads in a row.  The chance of $C \leq -n$ is the same: $n$ tails in a row.  So $C=+n$ is as surprising as $n$ heads in a row, and $C=-n$ is as surprising as $n$ tails in a row: too typical by $n$ coins.  Lucky outcomes have positive $C$, unlucky ones negative $C$; $L=\frac{1}{2}$ is $C=0$, and $C(1-L)=-C(L)$.
+
+For the eight coins, $C$ is $-2.7$ for $4$ heads, $0.0$ for $3$ or $5$, $+2.2$ for $2$ or $6$, $+4.6$ for $1$ or $7$, and $+8.0$ for $0$ or $8$.  All eight coins landing the same way reads as eight coins.  The most typical outcome, $4$ heads, reads as mildly unlucky and nothing more.  Eight coins cannot be very unlucky: the most probable outcome has $p=0.27$, so no outcome has $L$ below $0.14$.  Deep unluck needs a space in which even the most probable outcome is improbable, as in many dimensions (``\nameref{chap:normal}'', page~\pageref{chap:normal}).
+
+Where surprise becomes evidence is again a decision, not a theorem.  A large $|C|$ leaves two explanations: something with odds of about $2^{|C|}$ to one happened, or the model is wrong.  ``\nameref{chap:randomness}'' (page~\pageref{chap:randomness}) reads $|C|=30$, about one in a billion, as the point to stop believing the first.
+
 \begin{example}{Normal ($d_f=1$).}
 \index{examples ! normal ($d_f=1$)}
 This is a special case of the multivariate normal we cover in the next section, but working out the details for the one-dimensional case can be illuminating.  We define the one-dimensional normal distribution with mean $\mu$ and variance $\Sigma$ as
@@ -242,6 +264,7 @@ In the chapter on $\rchi^2$, we show a good approximation for large $k$ is
     \end{equation*}
   \item Luck ranges from $0$ (no luck) to $1$ (perfect luck).
   \item The expected value of luck is always exactly $1/2$.
+  \item Coin-luck $C=\log_2\frac{L}{1-L}$ reads the lucky and unlucky ends in coins: $C=+n$ is as surprising as $n$ heads in a row, $C=-n$ as $n$ tails in a row.
   \item Luck is very nearly uniform, and there is no better map to a uniform distribution for a general probability distribution. 
   \item For the $d_f=1$ normal distribution with mean $\mu$ and standard deviation $\sigma$:
     \begin{equation*}

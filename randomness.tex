@@ -1,4 +1,4 @@
-\chapter{Application - Testing Randomness}
+\chapter{Application - Testing Randomness}\label{chap:randomness}
 A popular randomness testing suite is the Dieharder suite, which can be used to validate various random number generators, including custom generators, against a set of established tests of randomness.  Under standard usage, the outcome of each test is a $p$-value, which if is outside a cutoff $|p-1/2|>1/2-\varepsilon/2$, is considered weak ($\varepsilon=0.005$) or fails ($\varepsilon=0.000001$).
 
 The issue is that, assuming the test and source of randomness are correct, the $p$-value is a uniformly distributed value.  This means that $\varepsilon$ of the tests will be labeled weak or failed.  With many tests and random number generators, there should be failures.  This possibility of false negatives makes the results difficult to interpret.  On the other hand, a consistently weak random number generator may produce a poor result consistently, just not weak enough to cross the predetermined weak/fail test, so false positives are also a problem.
@@ -17,11 +17,7 @@ L(m) &= 1-U(m) \,.
 \end{align}
 $L$ near $1$ is a maximum too far below the top to be typical; $L$ near $0$, a maximum too close to the top, too often.  In logs, both tails survive to any depth: $\log F(m) = S \log\left(1-\frac{N-1-m}{N}\right)$ is computed with $\log(1+x)$ and $e^x-1$ functions, and needs no moments and no approximation.\marginnote{The first version of this test (Max64) approximated the mean and variance of the gap $(N-M)/N$ to combine its results.  Exact luck makes that unnecessary, and removes the risk the first version named: incorrect moments make the test, not the source, fail.}
 
-Each test's luck becomes the equivalent one-dimensional normal radius $r$, with $\Prob(|Z|<r)=L$, and $n$ tests combine by the exact rule: $R^2=\sum r_i^2$ is read against $\chi^2_n$.  Only $R^2$ and $n$ are needed, so a billion tests cost two numbers of memory.  We report the result in coin-flips,
-\begin{equation}
-C = \log_2 \frac{L}{1-L} \,,
-\end{equation}
-positive when lucky, negative when too typical; $|C|=30$ is about one in a billion.
+Each test's luck becomes the equivalent one-dimensional normal radius $r$, with $\Prob(|Z|<r)=L$, and $n$ tests combine by the exact rule: $R^2=\sum r_i^2$ is read against $\chi^2_n$.  Only $R^2$ and $n$ are needed, so a billion tests cost two numbers of memory.  We report the result as coin-luck $C=\log_2\frac{L}{1-L}$ (``\nameref{sec:coin-luck}'', page~\pageref{sec:coin-luck}): positive when lucky, negative when too typical; $|C|=30$ is about one in a billion.
 
 \section{Readings}
 A test does not read a generator; it reads numbers made from the generator's words.  The \emph{reading} --- which bits, how many, in what order --- is part of the model the luck is computed against, and a wrong reading fails exactly like a wrong generator.  Every result here is about a reading, and each stream's random bits per word are written down before it is read.\marginnote{numpy's MT19937 hands its 32-bit words back in 64-bit integers: the top half is always zero.  Read as 64-bit numbers, it fails at the first look.}
