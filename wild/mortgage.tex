@@ -1,0 +1,418 @@
+\chapter{Mortgages: monitoring independence}\label{ch:mortgage}
+
+\textit{Ingredients from Luck:} the definition $L(x) = |\Omega(x)| +
+\tfrac{1}{2}|\omega(x)|$; the coin-luck $C = \log_2(L/(1-L))$ and its two
+lines, $|C|>30$ and $|C|>100$ (\textit{Luck}, ``Coin-Luck''); ``Choosing
+What to Read''; ``Combining Luck Exactly,'' including ``What to publish''
+and ``Landing at the top''; breaking ties at random (\textit{Luck},
+``Infinite and continuous spaces''); planting a flaw of known size and
+running to a conclusion (\textit{Luck}, ``Planted flaws'' and ``Running to
+a conclusion''); and, from this book, the Drive lever of
+``\nameref{ch:drive}.''  Every number in this chapter comes from
+\texttt{python/mortgage.py}.  All of its data are simulated.
+
+\section{The story}
+
+In the years before 2008, home loans from many regions were gathered into
+pools, and the pools were sold in slices.  The price of the safest slices
+leaned on diversification: a bad year for house prices in one region would
+be offset by ordinary years in the others.  The models behind those prices
+were calibrated on years in which house prices had not fallen across the
+whole country at once.  Then they did.  Defaults rose everywhere together,
+and slices priced as nearly safe took losses.
+
+The claim that was priced is a claim of independence: what happens to
+loans in one region says nothing about loans in another.  That is easy to
+see afterwards.  This chapter asks what could have been watched before:
+a design that monitors the independence itself, month by month, and says
+in coin-flips when to stop believing it.
+
+Each loan's stated probability of default is taken as given here.  Whether
+those probabilities were honest is a different failure, and a duller one:
+a default model for a credit check is ordinary statistics, and ignoring it
+belongs under greed.
+
+\section{The model as priced}
+
+Write the model down before reading anything.  There are $K = 20$ regions.
+In month $t$, region $k$ has a default factor $M_{kt}$: a bad month for
+that region's housing and employment is a low $M_{kt}$.  A loan in the
+region defaults that month with probability
+\[
+  p_{kt} = \Phi\!\left(\frac{\Phi^{-1}(p) - \sqrt{w}\,M_{kt}}{\sqrt{1-w}}\right),
+\]
+where $p = 0.002$ is the stated monthly default probability, $w = 0.02$
+is how strongly loans in one region move together, and $\Phi$ is the
+standard normal distribution function.  Given the factor, loans default
+independently, so a region's count of defaults is binomial.
+
+The priced model says the factors are standard normal and
+\emph{independent across regions and months}.  The truth planted in the
+simulations is
+\[
+  M_{kt} = \sqrt{a}\,N_t + \sqrt{1-a}\;e_{kt}\,,
+\]
+with $N_t$ a national factor shared by every region and $e_{kt}$ each
+region's own.  The national share is $a$; $a = 0$ is the priced model.
+Each region alone looks exactly as priced whatever $a$ is: its factor is
+still standard normal.  Only the regions taken together can show $a$.
+
+\section{Deciding what to read}
+
+The same defaults can be read as many different outcomes, and luck is only
+as discerning as the reading (\textit{Luck}, ``Choosing What to Read'').
+Before settling the design, try the candidates on the simplest version of
+the question.  Take one pool of $100{,}000$ loans, in $1{,}000$ groups of
+$100$ (a street, an employer, one originator) and $20$ regions of
+$5{,}000$.  The model under test is the barest independence: every loan
+defaults at rate $p$ a month, independently of every other, a defaulted
+loan being replaced.  The pool then defaults $200$ times a month.  Two
+kinds of dependence are planted, each of a size that leaves the default
+rate unchanged:
+\begin{itemize}
+\item a \emph{national factor}: every loan's rate moves together from month
+  to month, with loan-to-loan correlation $0.002$;
+\item \emph{local contagion}: each default causes, on average, $0.05$
+  further defaults in its own group within seven days.
+\end{itemize}
+What would count against each reading is fixed beforehand: it fails if it
+does not read ordinary under the model itself, and it is useless if the
+planted dependence leaves it ordinary too.
+
+Each reading gives a luck per cell per month.  The lucks are turned into
+radii and combined exactly over cells and months, and a run crosses when
+$|C|$ passes $30$ plus $\log_2$ of the months looked at.  Medians of $200$
+runs of $36$ months:
+
+\begin{table*}
+\footnotesize
+\begin{center}
+\begin{tabular}{lrrrrlrl}
+\toprule
+ & & & the model & \multicolumn{2}{c}{national factor} & \multicolumn{2}{c}{local contagion} \\
+reading & $\max|\omega|$ & $d_f$/month & $C$ & $C$ & crossed & $C$ & crossed \\
+\midrule
+loan, luck as defined               & $0.998$ & $100{,}000$ & $<-1000$ & $<-1000$ &                      & $<-1000$ & \\
+loan, ties broken at random         & $0$     & $100{,}000$ & $-0.3$   & $-0.1$   & never                & $-0.0$   & never \\
+group of $100$, as defined          & $0.82$  & $1{,}000$   & $-573$   & $-545$   &                      & $-491$   & \\
+group of $100$, ties at random      & $0$     & $1{,}000$   & $-0.2$   & $+0.8$   & $5$             & $+4.8$   & never \\
+region of $5{,}000$                 & $0.25$  & $20$        & $-0.4$   & $+11.8$  & $6$             & $+3.7$   & never \\
+pooled count                        & $0.056$ & $1$         & $+0.3$   & $+67.7$  & $187$, month $17$ & $+1.5$ & never \\
+coincidences, group-weeks           & $0.18$  & $1$         & $+0.4$   & $+3.4$   & never                & $+71.3$  & $198$, month $16$ \\
+coincidences, group-days            & $0.49$  & $1$         & $-1.0$   & $-0.4$   & never                & $+15.2$  & $4$ \\
+gaps between defaults               & $0$     & $200$       & $+0.3$   & $-0.5$   & $6$             & $-0.0$   & never \\
+histogram of gap lucks              & ---     & $9$         & $+0.1$   & $+18.9$  & $20$            & $+0.7$   & never \\
+regional scores, common             & ---     & $1$         & $+0.3$   & $+67.2$  & $188$, month $17$ & $+1.4$ & never \\
+regional scores, contrast           & ---     & $19$        & $-0.0$   & $+0.2$   & never                & $+3.7$   & never \\
+\bottomrule
+\end{tabular}
+\end{center}
+\caption{\label{tab:mortgage-readings}Twelve readings of the same simulated
+defaults.  $C$ is the median combined coin-luck after $36$ months; crossed
+is how many of $200$ runs passed the pragmatic line, with the median month
+at which they did when most runs cross.  From \texttt{python/mortgage.py readings}.}
+\end{table*}
+
+Table~\ref{tab:mortgage-readings} has three lessons.
+
+\paragraph{Coarse readings do not combine.}  A single loan has two
+outcomes that matter, and $99.8\%$ of loans are tied at ``did not
+default.''  Every one of those has the same luck, just under a half, and
+the exact rule is exact only up to ties.  Combined, the \emph{true} model
+reads more than a thousand coins too typical.  Groups of a hundred, read
+the same way, come out $573$ coins too typical under the true model.
+Neither is evidence of anything but the reading.  Breaking the ties at
+random makes the readings ordinary again, and blind: the randomness added
+is not the data's.
+
+\paragraph{The diversity must lie along the failure.}  The gaps between
+successive defaults are the most diverse reading there is: continuous,
+$\max|\omega| = 0$, a luck of $1 - e^{-200g}$ for a gap of $g$ months, two
+hundred of them a month.  They read ordinary under the model, and they
+barely see either planted dependence.  A month when the rate is high
+makes its gaps too short, which is too typical; a month when it is low
+makes them too long, which is lucky; and in the combined radius the two
+cancel.\marginnote{With the national factor five times stronger, the gaps
+cross in $133$ of $200$ runs, $58$ of them on the too-typical side, and
+their median $C$ at $36$ months is $+3.1$.  The reading lurches; it does
+not accumulate.}  Unluck needs all of them together (\textit{Luck},
+``Landing at the top'').  Asking instead whether a month's gap lucks are
+uniform, in ten equal bins, does see the national factor, at about a
+quarter of the strength of simply counting.  A small $\max|\omega|$ is
+necessary and not sufficient.
+
+\paragraph{Each dependence has its own reading.}  A shared factor moves
+every loan the same way.  It does not make any one loan's outcome
+improbable; the surprise is only in how many default together.  Adding
+counts keeps that direction, and combining radii discards it, so the
+reading that sees a national factor is the largest count: the pooled
+count crosses in a median of $17$ months, the same pool read as twenty
+regional radii in almost none.  This is the reverse of
+``\nameref{ch:climate},'' where warming makes each site's own record
+improbable and the sites' radii add.
+
+Contagion is the other way round.  It leaves the monthly count nearly
+alone and puts defaults next to each other.  The reading for that is the
+coincidence: the number of group-weeks in the month with two or more
+defaults.  Under the model a given group has two defaults in a given week
+with probability $0.0012$, so the pool expects $4.8$ such group-weeks a
+month, and an excess is visible at once.  It crosses in $16$ months where
+the pooled count never does.  The window matters as the base rate does:
+by the day, the pool expects $0.7$ coincidences a month, too few to
+discern much; in groups of a thousand, $36$, and the reading turns back
+into a count ($C = +31.3$ for the national factor, $+1.5$ for contagion).
+A coincidence is informative only where it is rare.
+
+The coincidences must also be pooled before they are read.  Read group by
+group and then combined, they are the single-loan reading again: almost
+every group is tied at ``no coincidence this month,'' and the true model
+reads more than a thousand coins too typical.
+
+For a national factor, then, the reading is a count over the widest pool,
+and the last two rows are that count taken region by region.  Each
+region's count is turned into a \emph{score}, a signed standard deviate
+(next section).  The \emph{common} reading is what the regions do
+together, and it matches the pooled count.  The \emph{contrast} reading is
+what they do apart, and in this bare model, where regions have no factors
+of their own, it has nothing to see.  Under the model as priced it has a
+great deal.
+
+\section{The design: common and contrast}
+
+Return to the model as priced: twenty regions, each with its own factor.
+A month gives one count for each region.  The count's distribution under
+the priced model is known, a binomial mixed over the factor, so each count
+has a mid-rank: the probability of a smaller count plus half the
+probability of the same one.  The score $z_{kt}$ is the standard normal
+deviate with that rank, centred and scaled so that under the priced model
+its mean is exactly $0$ and its variance exactly $1$.  A region that kept
+its sign is what the single-loan readings lacked.  The month then has two
+readings:
+\begin{align*}
+  \text{common:}\quad & K\,\bar z_t^{\,2}\,, && 1 \text{ degree of freedom;}\\
+  \text{contrast:}\quad & \textstyle\sum_k (z_{kt}-\bar z_t)^2\,, && K-1 \text{ degrees of freedom.}
+\end{align*}
+Each is summed over months and read against $\chi^2$ with its degrees of
+freedom summed.  That is the exact combination, with every month's radius
+already in hand.
+
+If the scores have a national share $a$, the common reading's expected
+value is $1 + a(K-1)$ in a month when the national factor moves, and the
+contrast reading's is $(K-1)(1-a)$ in every month.  The common reading
+goes up by $a(K-1)$ and the contrast reading comes down by the same
+amount.  So the whole month's radius, their sum, has the expected value
+$K$ whatever $a$ is.  Reading the twenty scores as one outcome, which is
+the default way to take their luck, is blind to dependence: a lucky
+reading and a too-typical one, added into one ordinary one.  With $a =
+0.3$ and the factors observed directly, its median $C$ after five years is
+$-0.1$; in a steady boom, with the national factor good every month, it
+is $+0.1$.  It is not quite still: when the national factor moves, the
+whole radius swings more widely than it should from run to run, about its
+ordinary median, and in a quiet market it follows the contrast reading
+down.  Neither is a reading to rely on.
+
+The two readings are therefore judged separately, as in
+``\nameref{ch:drive},'' and the run stops when either passes $30$, plus
+$\log_2$ of the months looked at, plus one coin for looking at two.
+
+The contrast reading does not need the national factor to move.  In a
+quiet market, with no national shock at all, regions that share a factor
+still agree with each other more than independent regions could.  The
+calm itself is evidence, and it is evidence on the too-typical side: a
+reading a one-tailed test would not take.
+
+\section{Planted dependence, predicted first}
+
+A monitor that has never crossed has not been shown to work.  So
+dependence of known size is planted, and the month at which each reading
+should cross is computed \emph{before} the run, from the expected values
+above.  What would count against the design: the priced model failing to
+read ordinary; or a reading crossing far from its predicted month.
+
+One thing has to be allowed for first.  A count is a noisy view of its
+factor, so a share $a$ among the factors is a smaller share among the
+scores.  It acts as $s\,a$, where $s$ is the squared correlation between
+a region's score and its factor under the priced model, computed from
+that model alone: $s = 0.65$ for regions of $5{,}000$ loans, which expect
+$10$ defaults a month, and $s = 0.95$ for regions of $50{,}000$.
+
+Under the priced model ($a = 0$), over ten years and $1{,}000$ runs, both
+readings stay ordinary at both sizes: median $C$ within $0.3$ of zero
+throughout, $|C| < 4.3$ in $88$ to $92\%$ of runs at the end (uniform luck
+gives $90\%$), and no run crossing.  With dependence planted:
+\begin{center}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{2}{c}{median $C$} & \multicolumn{2}{c}{month crossed} \\
+regions of & reading & $12$ mo & $60$ mo & predicted & median \\
+\midrule
+\multicolumn{6}{l}{$a = 0.1$} \\
+$50{,}000$ & common   & $+9.4$  & $+37.4$  & $59$   & $57$ \\
+           & contrast & $-2.4$  & $-6.6$   & $549$  & never \\
+$5{,}000$  & common   & $+6.0$  & $+21.6$  & $108$  & $87^{*}$ \\
+           & contrast & $-1.6$  & $-4.1$   & $1239$ & never \\
+\midrule
+\multicolumn{6}{l}{$a = 0.3$} \\
+$50{,}000$ & common   & $+33.4$ & $+159.2$ & $12$   & $12$ \\
+           & contrast & $-11.3$ & $-45.5$  & $48$   & $47$ \\
+$5{,}000$  & common   & $+21.2$ & $+96.5$  & $20$   & $20$ \\
+           & contrast & $-6.3$  & $-21.6$  & $114$  & $94^{*}$ \\
+\midrule
+\multicolumn{6}{l}{$a = 0.5$} \\
+$50{,}000$ & common   & $+59.5$ & $+292.9$ & $6$    & $7$ \\
+           & contrast & $-31.7$ & $-143.6$ & $14$   & $14$ \\
+$5{,}000$  & common   & $+38.1$ & $+186.6$ & $10$   & $11$ \\
+           & contrast & $-14.8$ & $-60.5$  & $35$   & $34$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The national factor moves in these runs, and all $1{,}000$ runs cross
+within ten years except where marked: ${}^{*}$ about six in ten cross
+within the ten years, and the median is of those; ``never'' is none of
+$1{,}000$.  At $a = 0.1$ with regions of $50{,}000$, $979$ runs cross.
+Where every run crosses, the prediction is met within two months.  The
+starred medians run early because only the faster runs are counted.
+
+Read the table for what the design can do.  A national share of $0.3$ is
+found by the common reading within a year, if the national factor moves.
+A share of $0.1$ takes five years.  The contrast reading is several
+times slower, but it is the only one that works in a quiet market: there,
+with $a = 0.3$, the common reading stays ordinary ($C = -4.4$ at five
+years with regions of $50{,}000$) while the contrast reading crosses in a
+median of $48$ months, as predicted, in every run.  With regions of
+$5{,}000$ it takes about eight years, and little more than half the runs
+get there in ten.
+
+The binomial layer changes less than might be feared.  With the factors
+observed directly, $a = 0.3$ is crossed at months $12$ (common) and $41$
+(contrast).  Seen through counts in regions of $50{,}000$ the months are
+$12$ and $47$; in regions of $5{,}000$, $20$ and $94$.  The counts cost
+exactly the factor $s$, and nothing else: every prediction made with
+$s\,a$ in place of $a$ held.  Larger regions, or longer windows than a
+month, buy $s$ back.
+
+\section{The Drive: estimating the national share}
+
+Once independence has failed, the next question is how much dependence
+there is.  That is a Drive: tune the model until luck reads ordinary.
+For a candidate share $a'$, divide the common sum by $1 + a'(K-1)$ and
+the contrast sum by $1 - a'$, and read both again.  The \emph{band} is
+every $a'$ that leaves both readings with $|C| < 4.3$.  Because a count
+dilutes the share by $s$, the tuned value is divided by $s$ to give the
+share among the factors.
+
+With the truth at $a = 0.3$ and the national factor moving, the median
+estimate is between $0.29$ and $0.31$ at every length and region size
+tried, and the band narrows with time.  Medians of $1{,}000$ runs, with
+the factors seen directly and through counts in regions of $50{,}000$ and
+$5{,}000$ loans:
+\begin{center}
+\small
+\begin{tabular}{rcccrr}
+\toprule
+ & \multicolumn{3}{c}{median band for $a$} & \multicolumn{2}{c}{next $60$ months} \\
+months & factors & $50{,}000$ & $5{,}000$ & ordinary & past $30$ \\
+\midrule
+$6$  & $0.16$--$0.42$ & $0.17$--$0.43$ & $0.12$--$0.51$ & $34\%$ & $7\%$ \\
+$12$ & $0.21$--$0.39$ & $0.20$--$0.39$ & $0.17$--$0.43$ & $43\%$ & $2\%$ \\
+$36$ & $0.25$--$0.35$ & $0.24$--$0.35$ & $0.22$--$0.39$ & $62\%$ & $0\%$ \\
+$60$ & $0.26$--$0.34$ & $0.25$--$0.34$ & $0.25$--$0.36$ & $69\%$ & $0\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+A band exists in $96$ to $98\%$ of runs and holds the truth in $79$ to
+$86\%$ of those; two readings each inside its central $90\%$ would give
+$81\%$ if they were independent.
+
+The last two columns are the Drive chapter's rule applied: read luck on
+data the setting has not seen.  The single best $a'$ is carried forward
+and read on the following sixty months (factors seen).  ``Ordinary'' is
+both readings with $|C| < 4.3$, which an exactly right setting would
+manage $81\%$ of the time; ``past $30$'' is either reading crossing the
+pragmatic line.  A share fitted on six months is then proved wrong by the
+next five years about one time in fourteen.  The band says so in advance:
+it is wide, and the point in the middle of it is not the truth.  Carry the
+band, keep accumulating, and correct on accumulated evidence.
+
+\section{When no setting works}
+
+Now the quiet market: the truth is still $a = 0.3$, and the national
+factor has not moved.  The contrast reading, alone, asks for a share of
+$0.30$.  The common reading, alone, asks for none: the regions' average
+has been, if anything, quieter than independence allows.  No $a'$ satisfies
+both.  With the factors seen, a band exists in $38\%$ of runs after six
+months, $4\%$ after a year, and none after three years.  The best
+compromise is $a' \approx 0.09$, and carried forward into sixty more
+quiet months it reads about $C = -30$ on both readings.
+
+A Drive that fails is a finding (``\nameref{ch:drive},'' ``When no setting
+works'').  Here it says something specific.  The regions agree with each
+other as much as a share of $0.3$ would make them, and the thing they
+would share has not yet shown itself.  That is risk the calm has not yet
+expressed.  The one-knob model, a national factor with ordinary variance,
+is wrong in structure for this stretch of data: its factor is real and has
+been sitting still.
+
+With regions of $5{,}000$ loans the same failure takes longer to show: a
+band still exists in $46\%$ of runs after a year, and $2\%$ after three.
+
+\section{What this chapter cannot show}
+
+\paragraph{The data are simulated.}  Every number here is the design
+finding dependence that was planted in it, by the model it assumes.
+Nothing here has read a real loan.  The chapter shows that the monitor
+works when the world is a one-factor world; it does not show that the
+world was.
+
+\paragraph{One factor.}  The truth planted is a single national factor
+with a constant share.  A share that is small in ordinary months and
+large in bad ones would read differently, and the quiet-market result
+depends on the regions sharing something even while it is still.
+
+\paragraph{A too-typical contrast rejects a bundle.}  The contrast
+reading comes out too typical if the regions are dependent, and also if
+the priced model overstates how much each region varies on its own.  It
+comes out lucky if regions vary more than priced, or if defaults are
+contagious within them: with a contagion of $0.2$ further defaults for
+each default, the contrast reading in the pool of the comparison table
+reaches $C = +44.7$ in three years.  A large $|C|$ says the priced model
+is wrong.  Which part is wrong is found by checking each part.
+
+\paragraph{The stated probabilities.}  They were taken as given.  If they
+are too low, every count runs high, and the common reading will cross for
+that reason too.
+
+\section{Common mistakes}
+
+\paragraph{Reading the regions as one outcome.}  The whole radius has the
+same expected value under any national share.  Dependence moves the
+common reading up and the contrast reading down by the same amount.
+Split them, and judge each alone.
+
+\paragraph{Combining lucks that are nearly all tied.}  Loan-by-loan
+lucks, or group-by-group coincidences, read a true model as hundreds of
+coins too typical.  Check every reading on data simulated from the model
+before trusting it on anything else.
+
+\paragraph{Taking a small $\max|\omega|$ for discernment.}  The gaps
+between defaults have no ties at all and see almost nothing.  Plant the
+failure and see which readings find it.
+
+\paragraph{Looking for coincidences where they are common.}  Two defaults
+in the same week mean something in a group of a hundred and nothing in a
+pool of a hundred thousand.  A coincidence reading needs a base rate well
+under one.
+
+\paragraph{Taking a quiet stretch as reassurance.}  Regions that agree too
+well in calm months are showing what they share.  The too-typical side of
+the contrast reading is the only warning there is before the national
+factor moves.
+
+\paragraph{Forcing a setting when none fits.}  If no share leaves both
+readings ordinary, the compromise is not an estimate.  Report the failed
+Drive.
+
+\paragraph{Calling the cause from $C$.}  $|C| > 30$ on the contrast
+reading rejects independence together with the priced regional variance.
+It does not say which.
