@@ -51,7 +51,7 @@ new data arrives.
 The same reading points to the cure:
 \begin{enumerate}
 \item \emph{Read luck only on data the model was not tuned on.}  Then it is
-  an honest prediction, not a fit.
+  a prediction, not a fit.
 \item \emph{Correct only on accumulated evidence.}  Individual readings are
   supposed to spread: if the model is right, $C > 3$ happens one time in
   nine.  A tuner that answers every reading is answering noise.  Let the
@@ -88,7 +88,7 @@ normal with exactly those variances, so each step has an exact luck,
   L_k = \mathrm{CDF}[\chi^2_1]\!\left(\nu_k^2 / S_k\right),
 \]
 uniform and independent from step to step.  The Drive lever has an exact
-target.  And each innovation is already an honest prediction --- it uses
+target.  And each innovation is already a prediction --- it uses
 only the data before it --- so overfitting can enter only through the
 knobs, when they are tuned on the data being read.
 
@@ -154,7 +154,9 @@ $c$.  Evidence accumulates from one move to the next.
 
 \section{A steady truth}
 
-Over the second half of the data, the median of five runs.  Every row is
+Over the second half of the data, the median of five runs.  Each reading
+is combined over the $20$ windows by \textit{Luck}'s exact rule, one luck
+per window, so $d_f = 20$.  Every row is
 read on data its setting was not tuned on, except ``ungated, fitted,''
 which is the overfitter read on its own window, on purpose:
 \begin{center}
@@ -175,8 +177,8 @@ ideal             & $+4.2$ & $+2.6$ & $1$ scale and $3$ shape moves \\
 \bottomrule
 \end{tabular}
 \end{center}
-The true knobs read ordinary, which is the check that the readings
-themselves are honest.  The ungated fit shows the lead of this chapter at
+The true knobs read ordinary, which is the check on the readings
+themselves.  The ungated fit shows the lead of this chapter at
 a hundred measurements per knob: too typical where it was fitted, lucky
 on the next window.  The gated filter with $r$ right settles after four
 corrections.  With $r$ wrong, no value of $q$ can fix it, and it never
@@ -229,7 +231,7 @@ same thing: stop tuning, and change the model.
 \section{What the Drive lever is}
 
 The Drive lever is not ``make every reading ordinary.''  It is: read
-luck honestly, on data the model has not seen; let the evidence
+luck on data the model has not seen; let the evidence
 accumulate; correct when the accumulated evidence is large, and only
 then; and pay, in coin-flips, for every look.  Luck's two-sidedness is
 what makes this work.  An overfit model is too typical before it is
@@ -237,7 +239,7 @@ lucky, so luck catches it on the data in hand.  And a model whose
 corrections never stop, or whose swarm dies out, is telling you about its
 structure, not its knobs.
 
-\paragraph{Honest comparison.}  For a linear Gaussian filter none of this
+\paragraph{Comparison with established methods.}  For a linear Gaussian filter none of this
 beats the established estimators.  Maximizing the innovations' likelihood
 is the efficient way to set $q$ and $r$; expectation--maximization
 (Shumway and Stoffer, 1982) and autocovariance least squares (Odelson,

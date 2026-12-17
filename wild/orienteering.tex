@@ -1,13 +1,21 @@
-\chapter{Orienteering}
+\chapter{Orienteering}\label{ch:orienteering}
 
 \begin{quote}
     There are lies, damned lies, and statistics.  \\
     \hfill --- Mark Twain (attributed)
 \end{quote}
 
+\textit{Ingredients from Luck:} the definition of luck and the coin-luck
+$C$ with its two proof lines (\textit{Luck}, ``Coin-Luck''); ``Choosing
+What to Read''; ``Combining Luck Exactly'' and ``What to publish''; the
+shell of a normal outcome (``Normal Distribution'').  This chapter adds no
+results.  It says how to use the book.
+
+\section{The definition}
+
 In a world of uncertainty and noise often designed to inhibit clarity, you must first ask what you seek. The goal of luck is to seek insight and to explain that insight with clarity. We do this by limiting our tools and concepts, and to tune those concepts to the human mind.
 
-Clarity requires precision, and prefers simplicity. Here is our simple and precise definitiom of luck:
+Clarity requires precision, and prefers simplicity. Here is our simple and precise definition of luck:
 \begin{quote}
 Given a model M and an observed event X, the luck of X is the probability of something happening that is more probable than X plus half the probability of something happening that is equally probable to X (including X itself).
 \end{quote}
@@ -18,7 +26,7 @@ Luck has a nice combination of human and mathematical properties:
 \item \textit{Mathematical:}  With only knowledge of the model probabilities, luck is the {\em most uniform way} to do this.
 \end{itemize}
 
-Craps example: What is the luck $L(x)$ of getting $x=3$ as the sum of two dice? The fair dice model probabilites are $p(7)=6/36$, $p(6)=p(8)=5/36$, $p(5)=p(9)=4/36$, $p(4)=p(10)=3/36$, $p(3)=p(11)=2/36$, $p(2)=p(12)=1/36$. 
+Craps example: What is the luck $L(x)$ of getting $x=3$ as the sum of two dice? The fair dice model probabilities are $p(7)=6/36$, $p(6)=p(8)=5/36$, $p(5)=p(9)=4/36$, $p(4)=p(10)=3/36$, $p(3)=p(11)=2/36$, $p(2)=p(12)=1/36$. 
 So $\{Y>3|\text{fair dice}\}=\{7,6,8,5,9,4,10\}$ is the set of outcomes which are more likely than 3, and $\{Y = 3|\text{fair dice}\}=\{3,11\}$ are equally likely to 3, and $\{2,12\}$ are less likely than 3. So
 \[
 \begin{aligned}
@@ -30,22 +38,68 @@ So $\{Y>3|\text{fair dice}\}=\{7,6,8,5,9,4,10\}$ is the set of outcomes which ar
 \]
 A luck of 89\% means you would have gotten a more likely outcome slightly less than 89\% of the time ($\frac{30}{36}\approx 83\%$), and you would have gotten a less likely outcome slightly less than $100\%-L\approx 11\%$ of the time ($\frac{2}{36}\approx 6\%$), where ``slightly'' is precisely the second term of the luck formula, $\frac{2}{36}\approx 6\%$, which is precisely the gap between unluckier and luckier outcomes.
 
-Lots of 9's or 0's in luck becomes a human sense of lucky or unlucky, but a formula to convert Luck to a coin flip concept is:
+\section{Coin-luck and the two proof lines}
+
+Lots of 9's or 0's in luck becomes a human sense of lucky or unlucky.  Coin-luck (\textit{Luck}, ``Coin-Luck'') turns them into coin flips:
 \[
-\Coin = \log_2\left(\frac{\Luck}{1-\Luck}\right),
+C = \log_2\left(\frac{L}{1-L}\right).
 \]
-It is natural to think of tails as unlucky and heads as lucky, so $C$ is positive when $L > 0.5$ and negative when $L < 0.5$.  The magnitude of $C$ is the number of flips of evidence against the model --- e.g.\ $C = +4$ means the observed event is as unlikely as getting four heads in a row. For our two-die-sum example, $C(3)=\log_2(\frac{32/36}{4/36})=\log_2 8=3$ exactly, which feels a little lucky --- three heads in a row. Nothing to write home about.
+It is natural to think of tails as unlucky and heads as lucky, so $C$ is positive when $L > 0.5$ and negative when $L < 0.5$.  The magnitude of $C$ is the number of flips of evidence against the model, in either direction: $C = +4$ is as surprising as four heads in a row, and $C = -4$ as four tails in a row, an outcome too typical by four coins. For our two-die-sum example, $C(3)=\log_2(\frac{32/36}{4/36})=\log_2 8=3$ exactly, which feels a little lucky --- three heads in a row. Nothing to write home about.
 
-For a $C-\Coin$ event, it will take about $2^{|C|}$ trials to see a single event as lucky or unlucky the one just observed. A nice fact is $2^{10}$ is about $1000$, so every increase of 10 in $|C|$ is about 1000 times less likely to happen. For $|C|=30$, either (a) a one-in-a-billion event just happened (like a single undetectable bit error in server-grade error-correcting memory), or (b) the model is wrong. At $|C|=100$, option (a) asks for three one-in-a-billion events to happen together, and \textit{then} 10 heads, so only (b) remains: the model must be wrong. This is what is called a \textit{statistical proof}. More is just statistical theater.
+For an event with coin-luck $C$, it takes about $2^{|C|}$ trials to see one as lucky, or as unlucky, as the one just observed. A nice fact is $2^{10}$ is about $1000$, so every increase of 10 in $|C|$ is about 1000 times less likely to happen. For $|C|=30$, either (a) a one-in-a-billion event just happened (like a single undetectable bit error in server-grade error-correcting memory), or (b) the model is wrong. At $|C|=100$, option (a) asks for three one-in-a-billion events to happen together, and \textit{then} 10 heads, so only (b) remains: the model must be wrong.
 
-For the craps example, there is nothing outrageous about $C=3$. But what if the dice were loaded? Seeing a single event does not usually reveal that much. But luck has two more superpowers, and they need more than one event.
+\textit{Luck} draws its two lines there.  $|C| > 30$ is a \textit{pragmatic proof}: enough to say ``that is a binary star'' and act on it.  $|C| > 100$ is a \textit{statistical proof}: enough to say ``this number is prime'' and use it for cryptography.  More is just statistical theater.  Looking more than once has a price: a reading taken at the best of $n$ looks owes about $\log_2 n$ coins.
 
-\paragraph{Luck accumulates.}  A model that is only slightly off is invisible in any one reading: its lucks look ordinary, and lucks are supposed to spread.  But every reading carries a little of the same error, and lucks combine exactly.  Each luck becomes the radius of a normal outcome with the same luck, the radii add in quadrature, and the total is read against $\chi^2$ with one degree of freedom per reading (\textit{Luck}, ``Combining Luck Exactly'').  Noise does not add up; a shared error does.  Given enough readings, a slightly wrong model produces a combined luck that is impossible, $|C|$ far past $30$: a statistical proof that the model is wrong.
+For the craps example, there is nothing outrageous about $C=3$. But what if the dice were loaded? Seeing a single event does not usually reveal that much. But luck has two more superpowers, and they need more than one event.  First, the two ways the book uses luck, and the choice every use begins with.
+
+\section{Read and Drive}
+
+The book has two levers.
+
+\textit{Read}: given a model and an observation, compute its luck.  The recipe is in ``\nameref{ch:tea}'' (page~\pageref{ch:tea}): name the model, compute $L$, convert to $C$, decide.  The chapters under ``Reading Luck'' read.
+
+\textit{Drive}: when the model has knobs, tune it until its luck reads ordinary on data it has not seen, and correct it only on a large accumulated $|C|$, not on one reading.  The chapters under ``Driving Luck'' drive.
+
+\section{Choosing what to read}
+
+The same data can be read as different outcomes, and luck is only as discerning as the reading (\textit{Luck}, ``Choosing What to Read'').  Read the two dice as an ordered pair and there are $36$ outcomes, all equally probable: every one has $L = \frac{1}{2}$, and that reading can see nothing.  Read them as a sum and the probabilities differ, from $1/36$ to $6/36$, and $3$ reads as $C = 3$.
+
+So prefer the reading whose outcomes have the most diverse probabilities.  Two cautions go with it.  The diversity must belong to the data, not to a tie-breaking rule added afterwards.  And it must lie along the failure in question: a reading sees a wrong model only if the wrong model moves outcomes toward less probable ones, or toward more probable ones.  Each chapter says what it reads, and why.
+
+\section{Luck accumulates}
+
+A model that is only slightly off is invisible in any one reading: its lucks look ordinary, and lucks are supposed to spread.  But every reading carries a little of the same error, and lucks combine exactly.  Each luck becomes the radius of a normal outcome with the same luck, the radii add in quadrature, the degrees of freedom add, and the total is read against $\chi^2$ on the summed degrees of freedom (\textit{Luck}, ``Combining Luck Exactly'').  Noise does not add up; a shared error does.  Given enough readings, a slightly wrong model produces a combined luck past $|C| = 30$, and with more readings past $100$: a proof that the model is wrong.
 
 \textit{Luck}'s chapter on testing randomness plants a generator whose bit is set $50.03\%$ of the time instead of $50\%$.  No single test can see it, and the combined reading crosses $|C|=30$ after $2^{27}$ tests.  In ``\nameref{ch:trials}'' (page~\pageref{ch:trials}), a drug that lowers incidence by two points is invisible to any one study, with a median coin-luck of $+0.5$; twenty-one studies read together reach $C=+8$.  In ``\nameref{ch:climate}'' (page~\pageref{ch:climate}), no single weather station shows that the climate is changing; sixty-two stations together read $C \approx +159$ against a stationary climate.
 
 An impossible luck says that the model is wrong, not how.  For that, read the same data under an alternative model.  Combined luck works the same way on any model, so the comparison is fair: a model whose luck stays ordinary however much data arrives is a better description than one whose luck drifts, and a drift that keeps growing points to what the model leaves out.  In the randomness chapter, what had to change was the reading: with the bits read as they were, the planted flaws stayed ordinary ($C=-0.8$); with the bits reversed, the flaw was on top and the drift began.
 
-\paragraph{The shell game.}  In many dimensions, luck reveals a surprise about the world: outcomes are not average.  For a normal model in $d$ dimensions, the single most probable point is the mean, yet almost every outcome lies on a thin shell around it, about $\sqrt{d-1/2}$ standard units out and about $1/\sqrt{2}$ thick (\textit{Luck}, ``Normal Distribution'').  In $100$ dimensions the shell is $10$ units out, and an outcome within one unit of the mean has $C \approx -265$: as surprising as $265$ tails in a row.  Being average in every respect is not typical.  It is extraordinarily unlucky.\marginnote{In 1950, Gilbert Daniels took ten body measurements of 4,063 US Air Force pilots and called a pilot average in a measurement if he fell in the middle $30\%$ of its range.  Not one pilot was average in all ten.}
+\section{The shell game}
+
+In many dimensions, luck reveals a surprise about the world: outcomes are not average.  For a normal model in $d$ dimensions, the single most probable point is the mean, yet almost every outcome lies on a thin shell around it, about $\sqrt{d-1/2}$ standard units out and about $1/\sqrt{2}$ thick (\textit{Luck}, ``Normal Distribution'').  In $100$ dimensions the shell is $10$ units out, and an outcome within one unit of the mean has $C \approx -265$: as surprising as $265$ tails in a row.  Being average in every respect is not typical.  It is extraordinarily unlucky.\marginnote{In 1950, Gilbert Daniels took ten body measurements of 4,063 US Air Force pilots and called a pilot average in a measurement if he fell in the middle $30\%$ of its range.  Not one pilot was average in all ten.}
 
 Model tuning falls for this.  Turn a model's knobs until it matches its data closely, and the data end up near the model's average: the fitted readings are too typical, inside the shell, with negative $C$.  A model that matches its data better than chance allows has fitted the noise, and on new data, whose noise is new, it reads as lucky.  Luck sees both signatures, and the cure follows from them: read luck only on data the model was not tuned on, and tune toward uniform luck --- outcomes on the shell --- not toward the average.  ``\nameref{ch:drive}'' (page~\pageref{ch:drive}) measures this on a Kalman filter, and ``\nameref{ch:digits}'' (page~\pageref{ch:digits}) on handwritten digits.
+
+\section{What to report}
+
+Report two numbers: the coin-luck $C$ and the degrees of freedom $d_f$ (\textit{Luck}, ``What to publish'').  $C$ is for every reader: zero is ordinary, and its size is the surprise, in coins, in either direction.  $C$ with $d_f$ is for the next study: together they give back the radius that the combining rule adds.  If the model may be revised, keep the data as well, or for a normal model the vector $z_N$.  Always say which model the luck was read against.
+
+\section{Where to go next}
+
+After ``\nameref{ch:tea}'' and this chapter, the chapters stand alone; open the one nearest your problem.
+\begin{itemize}
+\item Several studies of one question: ``\nameref{ch:trials}'' (page~\pageref{ch:trials}).
+\item Counts in categories: ``\nameref{ch:dice}'' (page~\pageref{ch:dice}), then ``\nameref{ch:chi2}'' (page~\pageref{ch:chi2}) for what the usual chi-square reading misses.
+\item A model with knobs to tune: ``\nameref{ch:drive}'' (page~\pageref{ch:drive}) and ``\nameref{ch:digits}'' (page~\pageref{ch:digits}).
+\item Many weak signals that share one cause: ``\nameref{ch:climate}'' (page~\pageref{ch:climate}).
+\end{itemize}
+
+\section{Common mistakes}
+
+\paragraph{Reading luck without naming the model.}  Every luck is the luck of an outcome under a model.  A large $|C|$ says that model is wrong, not which other one is right.
+
+\paragraph{Reading only the lucky side.}  $C = -30$ is as much a proof as $C = +30$.  A model that fits too well is wrong too.
+
+\paragraph{Choosing the reading after seeing the data.}  Some reading of any data looks surprising.  Choose what to read first, or pay $\log_2$ of the number of readings tried.
+
+\paragraph{Acting on one ordinary-looking surprise.}  $C = 4$ is four heads in a row.  Wait for the evidence to accumulate.

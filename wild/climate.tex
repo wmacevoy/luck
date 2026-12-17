@@ -1,198 +1,232 @@
-\chapter{Wild vignette: climate change}\label{ch:climate}
+\chapter{Climate change: counting record years}\label{ch:climate}
 
-\textit{Ingredients from Luck:} the Drive lever (under \(H_0\) the
-running-record indicator at year \(y\) is exactly Bernoulli\((1/y)\)); binom-luck
-estimated by Monte Carlo over a discrete H\(_0\) distribution; the exact
-combination of luck across independent experiments (\textit{Luck},
-``Combining Luck Exactly''); pre-registration as a substitute for
-distributional assumptions.
+\textit{Ingredients from Luck:} the definition of luck, the coin-luck $C$
+and its two proof lines (\textit{Luck}, ``Coin-Luck''); the choice of what
+to read (``Choosing What to Read''); luck estimated from samples of the
+model (``Computation''); the exact combining rule and its tail arithmetic
+(``Combining Luck Exactly'', ``Working in the tails''); and what to
+publish, $C$ and $d_f$.  The sixty-two-station numbers in this chapter come
+from \texttt{R/climate.R}, whose output is kept in \texttt{R/climate.out}
+and \texttt{R/climate-smoke.out}; the single station's come from
+\texttt{R/Verkhoyansk.R}, in \texttt{R/Verkhoyansk.out}.
 
-\section{The motivating joke}
+\section{The question}
 
-A going joke is that the leading cause of statistics is smoking.  So let's
-start with something obvious --- global warming.
+A going joke is that the leading cause of statistics is smoking.  This
+chapter takes another question whose answer is not in doubt: is the
+climate changing?  The point is not the answer.  It is how little has to
+be assumed to reach it.
 
-If a game is the same each time it is played, then the maximum should appear
-less and less often as the record lengthens.  If the game changes (better
-running shoes, technique, climate) then the maximum should appear more
-often.  Concretely, if the annual mean temperature at a site is stationary,
-the chance that year \(y\) sets a new running maximum is exactly \(1/y\),
-and these events are independent across \(y\).
+If a game is the same each time it is played, a new record score should
+appear less and less often as the list of scores grows.  If the game
+changes --- better running shoes, better technique, a warming climate ---
+records keep coming.
 
-That last sentence is the lever.  It is an \emph{exact} statement that holds
-under exchangeability of years --- weaker even than identically distributed
---- and it makes no parametric assumption about the temperature distribution.
-The records test that follows needs nothing more.
+\section{The model: a stationary climate}
 
-\section{Records-luck at a single site}
+The model is that nothing is changing: at one weather station, the annual
+mean temperatures could have arrived in any order with equal probability.
+That is exchangeability of years, which is weaker than independent draws
+from one distribution, and it says nothing about what the distribution of
+temperature is.
 
-Take Verkhoyansk, Siberia (GHCN-Daily \texttt{RSM00024266}, $77$ complete
-years \(1927\)--\(2018\)).  Form the indicator vector
-\(m = (m_1, m_2, \ldots, m_N)\) with \(m_y = 1\) iff \(T_y > \max(T_1, \ldots,
-T_{y-1})\).  Under \(H_0\), the joint probability of an observed pattern is
+Under that model, year $y$ of the series is the warmest so far with
+probability exactly $1/y$, because each of the first $y$ years is equally
+likely to hold the maximum.  And these events are independent from year to
+year.  So write $m_y = 1$ if year $y$ sets a new running maximum and
+$m_y = 0$ if not.  The probability of a whole pattern of records
+\(m = (m_1, \ldots, m_N)\) is
 \begin{equation}\label{eq:records-h0}
-  P(m \mid H_0) \;=\; \prod_{y=1}^{N} \left(\frac{1}{y}\right)^{m_y}
-                                       \left(1-\frac{1}{y}\right)^{1-m_y}.
+  P(m) \;=\; \prod_{y=1}^{N} \left(\frac{1}{y}\right)^{m_y}
+                             \left(1-\frac{1}{y}\right)^{1-m_y}.
 \end{equation}
-The luck of the observed pattern is the luck of ``\nameref{ch:tea}'', taken over
-all \(2^N\) record patterns:
+The first year is always a record.  The expected number of records in $N$
+years is $1 + \tfrac12 + \cdots + \tfrac1N$, which grows very slowly: about
+five in a century.
+
+\section{What is read}
+
+The temperatures themselves cannot be read, because the model gives them
+no distribution.  The order of the years can, but read as an order every
+one of the $N!$ arrangements is equally probable, and a reading whose
+outcomes are all equally probable sees nothing (\textit{Luck}, ``Choosing
+What to Read'').
+
+The record pattern $m$ is a reading with diverse probabilities, and the
+diversity lies along the failure in question.  A record in year $60$ has
+probability $1/60$; a record in year $2$ has probability $1/2$.  A warming
+climate puts records late, where they are improbable, so its patterns are
+less probable than the model expects: lucky.  A series with fewer and
+earlier records than chance gives would be more probable than expected:
+unlucky.  Both would be evidence against a stationary climate.
+
+The luck of an observed pattern is the definition, as in
+``\nameref{ch:tea}'', taken over all \(2^{N-1}\) record patterns:
 \begin{equation}\label{eq:records-luck}
-  \begin{split}
-  L \;=\;& \Pr\nolimits_{H_0}\!\left( P(M \mid H_0) > P(m_{\text{obs}} \mid H_0)\right) \\
-        &+ \tfrac{1}{2}\,\Pr\nolimits_{H_0}\!\left( P(M \mid H_0) = P(m_{\text{obs}} \mid H_0)\right),
-  \end{split}
+  L \;=\; \Prob\!\left( P(M) > P(m_{\text{obs}})\right)
+        + \tfrac{1}{2}\,\Prob\!\left( P(M) = P(m_{\text{obs}})\right).
 \end{equation}
-estimated by drawing \(M_y \sim \text{Bernoulli}(1/y)\) independently and
-counting how often the simulated likelihood exceeds the observed one.  The
-exact factorisation makes this trivial to sample; \(10^6\) draws give a
-sub-\(10^{-6}\) resolution on \(L\).
+There are too many patterns to list, so $L$ is estimated numerically
+(\textit{Luck}, ``Computation''): draw each $M_y$ as an independent coin
+with probability $1/y$, a million times, and count how often the simulated
+pattern is more probable than the observed one.  A million draws estimate
+$L$ to within $\sqrt{L(1-L)/10^6}$, at most $0.0005$, and cannot resolve a
+luck closer to $0$ or $1$ than about $10^{-6}$.
 
-Verkhoyansk's records observed in TMAX (mean of monthly mean of daily
-maxima, with month-completeness QC) are at years \(1927\), \(1935\),
-\(1937\), \(1975\), \(1988\), and \(2018\).  Under \(H_0\) the expected
-record count is
-\(H_N = 1 + \tfrac12 + \cdots + \tfrac{1}{77} \approx 4.93\); we observe six.
-The luck is \(L \approx 0.89\) --- intriguing, but a long way from a proof.
+\section{One station}
 
-\section{Why one site won't carry the load}
+Take Verkhoyansk, Siberia (GHCN-Daily station \texttt{RSM00024266}).  The
+temperature read is the annual mean of the daily maximum: the mean of
+twelve monthly means, each from at least twenty daily values.  Years with
+a month missing are dropped, which leaves $77$ complete years between
+$1927$ and $2018$; $y$ counts those years in order.
 
-This is where the chapter's pedagogical story begins.  The records test at
-a single century-long site is honest but \emph{not powerful}: a typical
-warming trend of \(\sim 0.02\,^\circ\text{C}/\text{year}\) is dwarfed by
-interannual variability of \(\sim 1.5\,^\circ\text{C}\), so even strong
-underlying drift produces only a few extra records over a hundred years.
-A naïve fair-coin test on consecutive years (``did year \(y+1\) beat year
-\(y\)?'') produces near-50/50 at every site.  Any continuous regression
-(OLS slope, Mann--Kendall) crushes the discrete records test in power
-\emph{at one site}.  But the records test has two virtues continuous methods
-do not: its null is exact under exchangeability, and its luck is uniform on
-\([0,1]\) under \(H_0\) --- so we can combine sites cleanly.
+The records are $1927$, $1935$, $1937$, $1975$, $1988$ and $2018$: six,
+where the model expects \(1 + \tfrac12 + \cdots + \tfrac{1}{77} \approx
+4.93\).  The luck of that pattern is $L \approx 0.89$, $C = +3.0$, with
+$d_f = 1$: three heads in a row.  Nothing to act on.
 
-\section{Combining sites: pre-registration as the only honest move}
+\section{Why one station is not enough}
 
-\paragraph{The danger.}  With $\sim 70{,}000$ GHCN-Daily stations to choose
-from, any combined-luck statistic is trivially fakeable by hand-picking
-sites with the result you want.  This is the methodological hazard the
-chapter must acknowledge openly.  The fix is not statistical but procedural:
-pre-register the selection rule before computing any luck.
+The records reading is weak at a single station.  Warming of a few
+hundredths of a degree per year is small beside the year-to-year spread
+(at Verkhoyansk the annual means have a standard deviation of
+$1.3\,^\circ\text{C}$), so even a real drift adds only a record or two in a
+century.  A fitted trend line would see more at one station, but it needs
+a model of the temperatures.  The records reading needs none, and its luck
+is uniform under the model at every station, whatever that station's
+weather is like.  So stations can be combined exactly.
 
-\paragraph{The selection rule.}  We use the World Meteorological
-Organization's Global Surface Network (GSN) flag, applied to GHCN-Daily.
-GSN designates $\sim$1000 stations chosen by the WMO for global
-representativeness and rural / non-urban siting.  The flag is set in the
-station list \emph{decades before this analysis existed}, so we cannot
-have leaked the temperature outcomes into the choice of stations.  Within
-the GSN list (sorted alphabetically by station ID), we take every tenth
-station.  This is a deterministic systematic sample of $\sim 99$ candidates.
-Any station whose \texttt{.dly} file fails to download or whose annual TMAX
-record fails the QC (12 months present, $\geq 20$ valid daily TMAX per
-month, $\geq 30$ complete years) is dropped.  Of the \(100\) candidates,
-\(62\) sites survive.
+\section{Choose the stations before looking}
 
-\paragraph{The combiner.}  The model at each site is known exactly, so each
-site's luck \(L\) translates exactly into the radius of a one-dimensional
-normal outcome with the same luck, \(r = \sqrt{2}\,\mathrm{erf}^{-1}(L)\), and
-the sites combine as independent normal coordinates:
-\(R^2 = \sum r^2\) on \(N\) degrees of freedom, with
-\(L_{\text{tot}} = F_{\chi^2_N}(R^2)\) read out exactly (\textit{Luck},
-``Combining Luck Exactly'').  Nothing about the tool changes for this
-chapter.  A lucky site, whose record pattern is less probable than typical
-(say, records late in the series), pushes the total outward; an unlucky site,
-whose pattern is more probable than typical (few records, early), has \(r\)
-near \(0\) and pulls it back toward typical.  If many sites did that, the total would come out unlucky
---- too normal to be chance --- and that would be a finding too.
+GHCN-Daily lists about $130{,}000$ stations.  With that many to choose
+from, any combined result can be produced by picking stations.  No
+statistic repairs that.  The repair is procedure: fix the selection rule
+before computing any luck, and report every station the rule selects.
 
-\section{The smoke test}
+The rule here uses the World Meteorological Organization's Global Surface
+Network (GSN) flag in the GHCN-Daily station list.  It marks $991$
+stations chosen for global coverage and for sites away from cities, and it
+was assigned without reference to this analysis.  From the GSN stations,
+in the order of the station list, take every tenth: $100$ candidates.
+Drop any station with fewer than $30$ complete years.  That removes $38$
+and leaves $62$ stations, with between $31$ and $123$ complete years each.
 
-Before reading the verdict on real data, the script supports a smoke-test
-mode in which each station's annual series is replaced by uniform random
-noise of the same length, with everything else (selection rule, QC, MC,
-combiner) left untouched.  Under this null the per-site $L$'s should be
-uniform on $[0,1]$, the per-site radii $r$ should look like $|N(0,1)|$,
-and the combined $C = \log_2(L_{\text{tot}}/U_{\text{tot}})$ should sit
-within a few bits of zero.  In practice we see $C \approx -1.1$ on the
-62-station smoke run, with \(29\) lucky and \(33\) unlucky sites ---
-consistent with \(H_0\), and a check that the pipeline isn't invented.
+One rule, one temperature variable, one reading: nothing was chosen after
+seeing a luck, so there is no charge for looking.
 
-A smoke test checks calibration, and calibration is not enough: a combiner
-that read unlucky sites as lucky would pass it too (\textit{Luck},
-``Working in the tails'').  So the combiner is also checked on known unlucky
-input: sixty sites at \(L = 0.01\) must, and do, combine to an unlucky
-total, \(C \approx -340\).
+\section{Combining the stations}
 
-\section{The verdict}
+Each station's luck $L_k$ is one experiment with $d_k = 1$.
+\textit{Luck}'s exact rule (``Combining Luck Exactly'') translates it into
+the radius of a one-dimensional normal outcome with the same luck,
+\(R_k^2 = \mathrm{CDF}^{-1}[\chi^2_1](L_k)\), adds the squared radii and
+the degrees of freedom, and reads the total back:
+\[
+  R^2 = \sum_k R_k^2\,, \qquad d_f = 62\,, \qquad
+  L = \mathrm{CDF}[\chi^2_{62}](R^2)\,.
+\]
+A lucky station, with late records, has a large radius and pushes the
+total outward.  An unlucky station, with few and early records, has a
+radius near $0$ and pulls the total back toward typical.  That is the rule
+working, not an error.  If most stations were unlucky the total would come
+out unlucky, and that would be a finding too.
 
-On real data, the same pipeline gives $C_{\text{tot}} \approx +159$ bits:
-\(R^2 = 387.5\) on \(62\) degrees of freedom, so
-\(U_{\text{tot}} \approx 10^{-48}\), about \(14.6\sigma\).  Of the \(62\)
-sites, \(55\) are lucky and \(7\) unlucky; the unlucky ones pull the total
-back toward typical, as they should, and are far outweighed.  The sites set
-\(446\) records between them, against \(292\) expected under \(H_0\): the
-observed records pattern is more concentrated in recent decades than
-independent Bernoulli\((1/y)\) sampling can plausibly produce.  Two corrections to apply honestly before quoting a number to the
-chapter's reader:
+The lucky stations are translated from $1-L_k$, and the total is kept as
+$\log L$ and $\log(1-L)$, so the arithmetic survives in the tail
+(\textit{Luck}, ``Working in the tails'').
 
+\section{Checking the pipeline}
+
+Before the real data are read, the same script is run with each station's
+temperatures replaced by uniform random numbers, the same number of years
+at each station and everything else unchanged.  That is the model made
+true.  The $62$ stations then split $29$ lucky and $33$ unlucky, and
+combine to $C = -1.1$ on $d_f = 62$: ordinary.
+
+That check is not enough.  Under the model every $L_k$ is uniform, so a
+combiner that read unlucky stations as lucky would pass it too
+(\textit{Luck}, ``Working in the tails'').  So the rule is also checked on
+input known to be unlucky: sixty stations each at $L = 0.01$ combine to
+$C \approx -340$, far too typical, as they should.
+
+% Open (2026-12-17): dependence between stations is not measured.  An earlier draft deflated a
+% sigma by hand to an ``effective'' 30--40 stations; that was not a luck and was removed.  Needs a
+% computed bound before this chapter claims more than the pragmatic line.
+\section{The reading}
+
+On the real temperatures, $55$ of the $62$ stations are lucky and $7$ are
+unlucky.  Between them they set $446$ records where the model expects
+$292$.  The squared radii add to $R^2 = 387.5$, and the combination is
+\[
+  C = +159\,, \qquad d_f = 62\,.
+\]
+The seven unlucky stations pull the total back, as they should, and are
+far outweighed.
+
+Three things qualify that number.
 \begin{itemize}
-  \item \emph{Spatial correlation deflates.}  GSN stations are globally
-    spread but neighbours within \(\sim\!1000\,\text{km}\) share synoptic
-    weather.  The effective independent $N$ is probably \(30\)--\(40\),
-    not \(62\); the apparent \(\sigma\) deflates by \(\sqrt{62/35}\approx 1.3\).
-  \item \emph{Saturation truncates the strongest sites.}  One site
-    (Mackay) reaches $L = 1$ at MC resolution and is capped at the floor;
-    its true radius is larger, so the total is conservative.
+\item \emph{The stations are not independent.}  The exact rule is for
+  independent experiments.  Stations within a thousand kilometres share
+  weather, and a warm year over much of the globe is warm at many stations
+  at once.  So sixty-two stations are fewer than sixty-two experiments,
+  and $+159$ overstates the evidence.  By how much is not computed
+  here.
+\item \emph{One station is off the scale.}  Mackay, Queensland, set $14$
+  records in $66$ years where $4.8$ are expected, and its pattern was less
+  probable than every one of the million simulated ones.  Its luck is
+  entered at the resolution limit, $1 - 5\times 10^{-7}$, which understates
+  it.
+\item \emph{Some series stop early.}  Several stations stopped reporting
+  years ago, so they miss the most recent warming.  That probably understates the total too.
 \end{itemize}
+The second makes $+159$ too small, and the third probably does; the first
+makes it too large, and it is the one that matters.  Read as sixty-two independent
+experiments, $+159$ is past both of \textit{Luck}'s lines.  Because the
+stations are not independent, this chapter claims only the pragmatic
+proof, $|C| > 30$: these stations' temperatures are not stationary.
 
-Net of both: \(\sim\!11\sigma\) of evidence against H\(_0\), or
-\(p \approx 10^{-27}\), from a discrete records test that uses no parametric
-model of climate, no smoothing, no spatial weighting --- only the
-combinatorial fact that under stationarity, the chance year \(y\) sets a
-new max is \(1/y\).
+\section{What this shows and what it does not}
 
-\section{What this proves and what it doesn't}
+The reading rejects one thing: that annual mean daily-maximum temperatures
+at these stations are exchangeable from year to year.  It does not say
+why.  Greenhouse warming, a town growing around a station, a change of
+instrument, a station moved down a hill, and an artefact of the quality
+rule all break exchangeability, and this reading cannot tell them apart.
+Attribution is a separate and harder problem, and it needs a model of the
+climate.  This chapter needed none: only the fact that in a stationary
+series, year $y$ sets a record with probability $1/y$.
 
-The records test rejects \emph{exchangeability of annual TMAX values across
-years at GSN sites}.  It does \emph{not} identify the cause.  CO\(_2\)
-forcing, urbanisation leak (some GSN sites have grown towns nearby despite
-the rural designation), instrumentation drift, station relocations, and
-QC artefacts all violate exchangeability and would all produce the same
-signal in the test as written.  The chapter's claim is the narrow one:
-the null of stationary climate is rejected at a level that no honest
-statistical convention can sustain.  Attribution is a separate and harder
-problem.
+Two further checks would cost little and were not run for this chapter.
+Daily minimum temperatures are reported to warm faster than maxima, so the
+same reading on minima should be at least as strong.  And another stride
+through the GSN list, every seventh or every thirteenth station, should
+give a comparable $C$; if it did not, the selection would be suspect.
+Each is another look, and is paid for as one.
 
-\section{Code organisation}
+\section{Common mistakes}
 
-The driver is \texttt{R/climate.R}; it sources two files of library code:
-\texttt{R/climate\_data.R} (GHCN-Daily station selection, download,
-parsing, annual TMAX) and \texttt{R/climate\_luck.R} (Foster-Stuart records
-vector, $\log P(m \mid H_0)$, MC binom-luck, the exact luck-to-radius
-translation, and the book's combination with an exact $\chi^2$ read-out).
-The driver itself is just the per-site loop and the cross-site combiner.
-\texttt{Rscript climate.R} writes \texttt{climate.out} and the per-site
-table \texttt{climate\_sites.csv}; \texttt{Rscript climate.R --smoke} runs
-the smoke test.
+\paragraph{Choosing the stations after seeing them.}  With $130{,}000$
+stations, any $C$ can be had by selection.  Fix the rule first, and report
+every station it selects, the unlucky ones included.
 
-\section{Caveats and further work}
+\paragraph{Reading the order of the years.}  Every order is equally
+probable under the model, so the order as such has $L = \tfrac12$ always.
+The record pattern has diverse probabilities, and warming moves it toward
+the improbable ones.
 
-\paragraph{Spatial correlation.}  The honest fix is a block bootstrap
-over geographic clusters or a mixed-effects treatment of the cross-site
-radii.  Both leave the framework but tighten the number.
+\paragraph{Expecting one station to settle it.}  Verkhoyansk reads
+$C = +3.0$.  The evidence is in the accumulation.
 
-\paragraph{Stations that end before 2025.}  GHCN-Daily ingests with a lag,
-and several Australian / European stations stopped reporting daily data
-years ago.  Truncating the modern warming tail at those sites is
-conservative.
+\paragraph{Treating an unlucky station as a fault.}  Seven of sixty-two
+stations read unlucky and pull the total back.  That is what an ordinary
+station does under the exact rule.  A combiner that turns them into
+evidence for warming is wrong, and a test on random data will not catch
+it.
 
-\paragraph{TMAX vs TMIN vs TAVG.}  We chose TMAX for universal availability;
-TMIN warms even faster than TMAX globally, so a TMIN re-run is a stronger
-test, not a weaker one.
+\paragraph{Counting dependent stations as independent.}  Shared weather
+makes neighbouring stations partly one experiment.  The combined $C$ is an
+upper bound until the dependence is measured.
 
-\paragraph{Other selection rules.}  The chapter's claim is reproducible
-under any GSN stride; switching to \texttt{GSN\_STRIDE = 7} or \texttt{= 13}
-should produce a comparable $C$.  If it doesn't, something is leaking.
-
-% Earlier draft notes, moved from the opening of trial.tex (not typeset).
-% The one idea not yet used above:
-%   "[the chance the maximum] temperature in $n$ year[s] should appear last
-%   is $p=1/n$. Using $n=2$ seems like a nice way to get a fair coin
-%   problem."
+\paragraph{Reading the cause from the luck.}  A large $C$ says the model
+is wrong: the series are not stationary.  It does not say what changed.

@@ -2,13 +2,10 @@
 
 \textit{Ingredients from Luck:} the multinomial luck and its normal
 approximation, $L \approx \mathrm{CDF}[\chi^2_{d-1}](t)$, where $t$ is the
-Pearson statistic of the observed counts; the asymptotic equivalence
-$-2\log p_{\mathrm{mn}} \to \chi^2_{d-1}$ for fixed $\boldsymbol\pi$ and
-growing $n$; the $\chi^2_k$ luck $L[\chi^2_k](x)$, with its conjugate point
+Pearson statistic of the observed counts; the $\chi^2_k$ luck $L[\chi^2_k](x)$, with its conjugate point
 $x^*$, for an observation that is itself $\chi^2$-distributed; luck
-computed exactly or numerically, and the exact combining rule; the
-noncentrality parameter $\lambda$ under model misspecification; no tie
-correction is needed in the continuous limit.
+computed exactly or numerically (the sixteen peas), the exact combining
+rule, and what to publish: $C$ and $d_f$.
 
 \section{The usual reading}
 
@@ -67,7 +64,7 @@ which uses the conjugate point $x^*$ and is a different function of $x$.
 The goodness-of-fit statistic $t$ summarises the counts; it is read with
 the first.
 
-\section{Compute the luck, then unwind it}
+\section{Compute the luck, report $C$ and $d_f$}
 
 \emph{Exactly}: list every outcome the model allows, with its
 probability, and add up the outcomes more probable than the one observed,
@@ -77,48 +74,32 @@ Either one is minutes of work and seconds of computer time.
 
 Here is why it matters.  Sixteen peas from a $9{:}3{:}3{:}1$ cross, so the
 last cell expects one pea --- a small experiment, but not a strange one.
-There are $969$ possible outcomes; their exact lucks, against the
-chi-square reading of the same counts:
-\begin{center}
-\begin{tabular}{crrrr}
-\toprule
-counts & exact $C$ & $t$ & chi-square $C$ & $t_{\text{eff}}$ \\
-\midrule
-$(9,3,3,1)$  & $-6.3$ & $0.00$  & $-\infty$ & $0.13$ \\
-$(10,3,3,0)$ & $-4.0$ & $1.11$  & $-1.8$    & $0.39$ \\
-$(12,2,2,0)$ & $-1.2$ & $2.67$  & $+0.3$    & $1.46$ \\
-$(13,1,1,1)$ & $+1.6$ & $4.44$  & $+1.9$    & $4.10$ \\
-$(7,3,3,3)$  & $+2.0$ & $4.44$  & $+1.9$    & $4.68$ \\
-$(5,5,5,1)$  & $+2.5$ & $4.44$  & $+1.9$    & $5.30$ \\
-$(16,0,0,0)$ & $+7.6$ & $12.44$ & $+7.4$    & $12.85$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-The chi-square reading calls the expected counts, $(9,3,3,1)$, infinitely
-too good; they are six coins too typical.  It reads $(12,2,2,0)$ as
-lucky when it is unlucky.  It cannot tell apart three outcomes that share
-$t = 4.44$ and have different lucks.  The lucky end, $(16,0,0,0)$, it gets
-about right.  The approximation is worst at the unlucky end, which is
-the end the usual reading never looks at.
+\textit{Luck} lists the exact lucks beside the chi-square reading of the
+same counts (``Multinomial Distribution'', the sixteen peas).  The
+chi-square reading calls the expected counts, $(9,3,3,1)$, infinitely too
+good; they are six coins too typical, $C=-6.3$.  It reads $(12,2,2,0)$ as
+lucky, $C=+0.3$, when it is unlucky, $C=-1.2$.  It gives $(13,1,1,1)$,
+$(7,3,3,3)$ and $(5,5,5,1)$ the same $t = 4.44$ and the same $C=+1.8$,
+when their lucks differ: $+1.6$, $+2.0$, $+2.5$.  The lucky end,
+$(16,0,0,0)$, it gets about right.  The approximation is worst at the
+unlucky end, which is the end the usual reading never looks at.
 
-A luck computed this way is still combinable.  Unwind it to an
-\emph{effective statistic}: the chi-square value with the same luck,
-\[
-  t_{\text{eff}} = \mathrm{CDF}^{-1}[\chi^2_{d-1}](L)\,,
-\]
-computed from $1-L$ when $L$ is near $1$.  It is the statistic the counts
-would have had if the chi-square reading were exact.  For a large
-multinomial sample, $t_{\text{eff}} \approx t$; otherwise, $t_{\text{eff}}$
-is the one to add up.  It is the squared radius of \textit{Luck}'s exact
-combining rule, so adding effective statistics and their degrees of
-freedom across studies combines their lucks exactly.
+Then report two numbers: the coin-luck $C$ and the degrees of freedom
+$d_f$ (\textit{Luck}, ``What to publish'').  $C$ is the reading, and
+anyone can make it: it is zero when the fit is ordinary, and its size is
+the surprise, in coins, in either direction.  $C$ and $d_f$ together are
+what the next study needs.  They give back the luck, and the luck and
+$d_f$ give back the radius that \textit{Luck}'s exact combining rule adds
+up, so a result reported this way can be combined exactly, whatever
+model its luck was computed under.
 
-So report $t_{\text{eff}}$ \emph{and} its degrees of freedom.  Without
-both, no one can combine the result: a $p$-value or a $C$ alone has
-thrown the degrees of freedom away, and a study that cannot be combined
-is a study the next one cannot build on.  The pair is the same
-information \textit{Luck} asks to be published as $z_L$ and $d_f$, since
-$z_L = \sqrt{t_{\text{eff}}} - \sqrt{d_f - 1/2}$.
+Do not ask the reader to read $t$.  An ordinary $t$ is not near zero; it
+is near $d_f$, out on the shell where the outcomes of a many-dimensional
+model live (\textit{Luck}, ``Normal Distribution'').  So $t=90$ is too good
+on $150$ degrees of freedom, ordinary on $90$, and far too bad on $40$,
+and only someone who knows the shell can see which.  $t$ is the
+statistician's working number.  $C$ says the same thing to everyone, and
+with $d_f$ it loses nothing.
 
 \section{Failure one: clarity}
 
@@ -187,17 +168,17 @@ near $0$: it counts as no evidence at all.
 Take twenty independent studies, each a goodness-of-fit test on $4$
 degrees of freedom with $p = 0.95$, each four coins too typical.  Fisher's
 method adds up to $2.05$ on $40$ degrees of freedom: combined $p = 1.00$,
-nothing to see.  Luck combines them exactly: each study's luck unwinds
-to its effective statistic (here, where the chi-square reading is exact,
-the statistic itself), and the combination adds the effective statistics
-and their degrees of freedom: $t = 14.2$ on $80$ degrees of freedom, $L \approx 10^{-17}$, $C \approx -56$.  Twenty fits that are each
+nothing to see.  Luck combines them exactly: each study's $C$ and $d_f$
+give back its squared radius (here, where the chi-square reading is
+exact, the statistic itself), and the combination adds the squared radii
+and the degrees of freedom: $14.2$ on $80$, which is $L \approx 10^{-17}$, $C \approx -56$.  Twenty fits that are each
 a little too good are not twenty fine fits.  Together they are one
 impossible fit.
 
 Adding chi-squares is what Fisher did with Mendel's experiments.
-Adding effective statistics is the same rule for lucks computed under
-any model, exactly or numerically, read in both tails (\textit{Luck},
-``Combining Luck Exactly'').
+\textit{Luck}'s rule is the same sum for lucks computed under any model,
+exactly or numerically, read in both tails (``Combining Luck
+Exactly'').
 
 \section{The repair}
 
@@ -207,15 +188,18 @@ any model, exactly or numerically, read in both tails (\textit{Luck},
 \item Read $C = \log_2 \frac{L}{1-L}$, in both tails.  Large positive $C$
   is a fit too bad for chance; large negative $C$, a fit too good for
   chance.
-\item Unwind $L$ to $t_{\text{eff}}$.
-\item Report $t_{\text{eff}}$ and its degrees of freedom, with $C$ for the
-  reader.  Without both numbers the result cannot be combined.
-\item Combine studies by adding their effective statistics and degrees
-  of freedom, never their $p$-values.
+\item Report $C$ and the degrees of freedom $d_f$.  Without both numbers
+  the result cannot be combined.
+\item Combine studies with \textit{Luck}'s exact rule, from each one's
+  $C$ and $d_f$, never from their $p$-values.
+\item If the model may be revised, keep the data, or for a normal model
+  the vector $z_N$, so it can be read again.
 \end{enumerate}
 The chi-square cdf is a shortcut to step 2 for large multinomial samples.
 Use it to check the computation, not to replace it.
 
+% Parked 2026-12-17: two sections that are still only notes.  Not built.
+\iffalse
 \section{Power, noncentrality, and the Drive lever}
 
 \todo{When the null is wrong, $\chi^2$ is noncentral with parameter
@@ -233,6 +217,7 @@ compare to a hypothesised density.  Produce $\ell$ in three ways:
 (iii)~empirical bootstrap.  Show that all three agree to within their
 noise bars when $n$ is large enough; show where the chi-square form
 breaks first.}
+\fi
 
 \section{Common mistakes}
 
@@ -259,8 +244,8 @@ good fit; it is a fit too good for chance, and it needs an explanation as
 much as a $p$-value near $0$ does.
 
 \paragraph{Combining $p$-values.}  Vote counting and Fisher's method both
-discard the too-typical half of the evidence.  Add the effective
-statistics and the degrees of freedom.
+discard the too-typical half of the evidence.  Combine from each
+study's $C$ and $d_f$.
 
 \paragraph{Reading a rejection as a verdict on the shares.}  A chi-square
 rejection may say only that the counts are not multinomial: clustered
@@ -268,5 +253,9 @@ observations reject correct shares.  Check the sampling model before
 blaming $\pi$.
 
 \paragraph{Reporting $p$ or $C$ alone.}  Neither carries the degrees of
-freedom, so neither can be combined with the next study.  Report
-$t_{\text{eff}}$ and its degrees of freedom.
+freedom, so neither can be combined with the next study.  Report $C$ and
+$d_f$.
+
+\paragraph{Reporting $t$ and expecting it to be read.}  With its degrees
+of freedom $t$ can be combined, but few readers can say whether $t=90$
+on $150$ is good or bad.  $C$ can be read by anyone.

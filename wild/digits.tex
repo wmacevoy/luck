@@ -41,7 +41,7 @@ the disagreement between judges come to zero for a handwritten 7 or 1?
 This chapter cannot answer that yet: MNIST has one judge per image, and a
 single judge cannot disagree with itself.  What it can do is check the
 instrument.  Before luck is trusted to read how much judges disagree, it
-has to read a classifier honestly on labels like these.
+has to be checked on a classifier and labels like these.
 
 \section{The design}
 
@@ -172,9 +172,8 @@ above, on the training and choosing sets, the median of those worlds lies
 between $-1.0$ and $+0.4$.  Here a right model reads about zero.
 
 That is not automatic.  It holds here because each reading covers
-thousands of images, and no reading set was chosen by its outcome.  The
-next chapter meets a case where neither is true, and a right model reads
-anywhere from $-10$ to $+6$.
+thousands of images, and no reading set was chosen by its outcome.  Where
+neither is true, a right model can read well away from zero.
 
 \section{Lucky is not a direction}
 
@@ -195,17 +194,23 @@ several judges per image.  The images that fooled the models are the
 natural place to start; better still, new forms, written by a few people
 on different days, some fast, each digit later read blind by others and
 by its own writer.
-\todo{Phase 2: forms, volunteers, consent.  Until then this chapter
-  reports the instrument, not the floor.}
+Until that is done, this chapter reports the instrument, not the floor.
+% Open: phase 2 needs forms, volunteers and consent.
 
 \section{Reading the numbers}
 
 Every reading here is reported as $C$, beside what a right model reads
 and the number of images and readings behind it.  None is judged against
-a threshold.  For a sense of size: $4.3$ coin-flips is the familiar
-$p = 0.05$; $10$ is one in a thousand; $20$ is one in a million; $30$ is
-one in a billion, where a single undetected memory error becomes as
+a threshold.  For a sense of size (\textit{Luck}, ``Coin-Luck''): $4.2$
+coin-flips is the familiar $p = 0.05$; $10$ is one in a thousand; $20$ is
+one in a million; $30$ is one in a billion, \textit{Luck}'s line for a
+pragmatic proof, and where a single undetected memory error becomes as
 likely an explanation as chance.
+
+To combine one of these readings with another study's, its $d_f$ is
+needed as well.  The errors and fit readings are each a single luck,
+$d_f = 1$.  Calibration has one degree of freedom for each bin that holds
+images: $9$ for the hard fit on new writers, $10$ for the chosen model.
 
 \section{Common mistakes}
 

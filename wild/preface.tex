@@ -4,8 +4,8 @@
 luck and computed it.  This one uses it.
 
 The bet is that one definition --- $L(x) = |\Omega(x)| + \tfrac{1}{2}|\omega(x)|$,
-the probability of an outcome at least as common as $x$, with ties
-half-counted --- is enough machinery to do most of the everyday statistical
+the probability of an outcome more probable than $x$, plus half the
+probability of one equally probable --- is enough machinery to do most of the everyday statistical
 work that real domains demand: rejecting a forecast as miscalibrated,
 deciding when a filter has lost track of its system, choosing between
 competing models, recognizing when ``rare'' has crossed into ``too rare to
@@ -17,7 +17,7 @@ interpretation, anomaly detection, hypothesis testing, and any decision
 where someone has to act on a single event.
 
 \paragraph{The Drive lever} ``Given many observations, find a model where
-$\ell$ is uniform.''  The answer drives parameter fitting, state
+$\ell$ is uniform on data it has not seen.''  The answer drives parameter fitting, state
 estimation, drift tracking, and model selection.  Same statistic, opposite
 direction.
 
@@ -30,7 +30,7 @@ hammer for every nail.
 \paragraph{What this book is not.}  It is not a survey of optimal methods.
 The Kalman filter has decades of optimization literature; classical
 hypothesis testing has Neyman--Pearson; model selection has AIC/BIC.  Each
-chapter compares luck-based methods to those alternatives, honestly.  Luck
+chapter compares luck-based methods to those alternatives.  Luck
 wins on \textit{transferability} --- one statistic, one diagnostic,
 graded against one noise floor --- not on raw efficiency.  When you know
 the alternative, the Neyman--Pearson likelihood-ratio test will reject
@@ -41,11 +41,23 @@ real cases.
 is willing to consult it.  Each chapter opens with an
 \textit{Ingredients} box pointing to the specific theorems, definitions,
 and recipes drawn from the first book.  The chapters do not re-derive.
-That keeps this book a catalog, not a textbook --- read any chapter
-independently, in any order, after the first, ``\nameref{ch:tea}.''
+That keeps this book a guidebook, not a textbook --- read any chapter
+independently, in any order, after the first two, ``\nameref{ch:tea}''
+and ``\nameref{ch:orienteering}.''
+
+\paragraph{How each chapter is laid out.}  The question and the model, in
+plain words.  What is read, and why that reading: the same data can be
+read as different outcomes, and luck is only as discerning as the reading
+(\textit{Luck}, ``Choosing What to Read'').  The luck, computed exactly or
+numerically.  What to report: the coin-luck $C$ and the degrees of freedom
+$d_f$, which together let the next study combine the result exactly.  And
+the common mistakes.  Every number comes from a script named in the
+chapter.
 
 \paragraph{Notation.}  $L$ is the analytic luck $|\Omega| + \tfrac{1}{2}
 |\omega|$.  $\ell$ is the count-based estimator from a sample.  $C =
-\log_2(\ell/(1-\ell))$ is the \emph{coin-luck}: how many coin-flips ahead
-of (positive) or behind (negative) typical, an outcome lies.  These are
-the running characters of every chapter.
+\log_2(L/(1-L))$ is the \emph{coin-luck} (\textit{Luck}, ``Coin-Luck''):
+$C=+n$ is as surprising as $n$ heads in a row, and $C=-n$ as $n$ tails in
+a row, too typical by $n$ coins.  Both ends are evidence against the
+model.  $|C|>30$ is a pragmatic proof, enough to act on; $|C|>100$ is a
+statistical proof.  These are the running characters of every chapter.

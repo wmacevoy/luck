@@ -1,70 +1,264 @@
 \chapter{Multinomial luck: dice and categorical data}\label{ch:dice}
 
-\textit{Ingredients from Luck:} the multinomial luck $\Luck_{\mathrm{mn}}$
-defined via the level sets of the multinomial pmf; the log-probability
-$\log p(k_1,\dots,k_d \mid n,\boldsymbol\pi)$; the chi-square approximation
-$-2\log p \approx \chi^2_{d-1}$ in the large-$n$ limit; the tie-correction
-$\tfrac{1}{2}|\omega|$ on the equiprobable level set.
+\textit{Ingredients from Luck:} the definition $L(x) = |\Omega(x)| +
+\tfrac{1}{2}|\omega(x)|$ and the coin-luck $C$ (\textit{Luck},
+``Coin-Luck''); ``Choosing What to Read''; the multinomial probability of
+a vector of counts and its normal approximation, $L \approx
+\mathrm{CDF}[\chi^2_{d-1}](t)$, with the sixteen peas (``Multinomial
+Distribution''); luck computed exactly by listing outcomes, and
+numerically from a simulated sample (``Computation''); ``Combining Luck
+Exactly'' and ``What to publish.''  Every number in this chapter is
+printed by \texttt{python/dice.py}.
 
 \section{From two faces to many}
 
-``\nameref{ch:tea}'' read luck off a table: five possible outcomes, ranked
-by probability, so that luck rises from the most probable outcome to the
-least probable ones at \emph{both} ends --- not a one-sided tail.  The natural extension is a $d$-faced die rolled $n$
-times, producing counts $(k_1,\dots,k_d)$ with $\sum k_i = n$, under a
-model $\boldsymbol\pi = (\pi_1,\dots,\pi_d)$.
+``\nameref{ch:tea}'' read luck off a table of five outcomes.  A die has
+more.  Roll a $d$-faced die $n$ times and count how often each face comes
+up: counts $(n_1,\dots,n_d)$ that sum to $n$.  The question is whether the
+die is the one the model describes, and the model is a list of shares
+$\boldsymbol\pi = (\pi_1,\dots,\pi_d)$, one per face, with the rolls
+independent.  For a fair six-sided die every share is $1/6$.
 
-Three things change, all of them mild:
-\begin{itemize}
-\item Outcomes are no longer linearly ordered, so ``tail'' has to be
-  defined by the level sets of $p$, not by the sign of a deviation.
-\item Ties on the equiprobable surface are common for small $n$ and
-  symmetric $\boldsymbol\pi$; the $\tfrac{1}{2}|\omega|$ correction is no
-  longer cosmetic.
-\item Direct enumeration of $\Omega(x)$ is exponential in $d$; the chapter
-  on computation gives the recursive and Monte~Carlo estimators that make
-  it tractable.
-\end{itemize}
+Anything sorted into categories is a die of this kind: peas by colour and
+shape, answers to a survey, words in a text.
 
-\section{The fair-die test}
+Two things change from the tea test.  The outcomes are no longer in a row,
+so there is no ``upper tail'' to point at: an outcome is extreme when it is
+improbable, and typical when it is probable, and luck ranks by probability
+without being told a direction.  And there are far more outcomes, so the
+luck is computed by a program, not by hand.
 
-\todo{$d=6$, $n=60$ rolls, observed counts $(8, 12, 9, 11, 13, 7)$.
-Compute $\ell$ under the fair-die model two ways: (i) recursive
-enumeration over the simplex of count vectors, (ii) Monte~Carlo from
-$\mathrm{Multinomial}(60, \mathbf{1}/6)$.  Convert to coin-luck.  Show the
-$\sqrt{\ell(1-\ell)/n}$ noise bar on the Monte~Carlo estimate.}
+\section{What is read}
 
-\section{Loaded-die detection}
+The same rolls can be read three ways (\textit{Luck}, ``Choosing What to
+Read'').
 
-\todo{Same data, alternative model $\pi_5 = 1/4$, others $3/20$.  Show
-that the observation has $C \approx \dots$ under fair, $C \approx \dots$
-under loaded.  The two coin-lucks are read side by side, each against its
-own model; their difference is \emph{not} the log-likelihood ratio, since
-$C$ is the log-odds of a rank, not of a probability.  When both models are
-fully specified, Neyman--Pearson's likelihood ratio is the sharper test;
-say so, and use the side-by-side reading to anchor the Read lever's
-decision step.}
+Read as a sequence, forty-five rolls of a fair die have $6^{45}$ outcomes,
+all equally probable.  Every one of them has $L = \tfrac{1}{2}$.  That
+reading can see nothing.
 
-\section{When $d$ grows: sparse multinomials}
+Read as counts, the probabilities differ: there are $2{,}118{,}760$
+possible count vectors for forty-five rolls, and under the fair model the
+largest class of equally probable ones carries $0.036$ of the probability.
+That is the resolution of the reading, $\max|\omega|$, and it is small
+enough.  The diversity also lies along the failure in question: a loaded
+die moves the counts toward vectors the fair model finds improbable.
 
-\todo{Vocabulary-style problem: $d = 10\,000$, $n = 200$, most cells zero.
-Naive luck breaks because the equiprobable level set dominates.  Sketch
-the smoothed/regularised estimator.  Forward-reference to the chi-square
-chapter, which handles this regime via $-2\log p$ directly.}
+Read as Pearson's statistic alone,
+\[
+  t = \sum_{i=1}^{d} \frac{(n_i - n\pi_i)^2}{n\pi_i}\,,
+\]
+count vectors with the same $t$ are treated as one outcome even when their
+probabilities differ.  That is the usual reading, and
+``\nameref{ch:chi2}'' takes it up.  This chapter reads the counts.
+
+\section{A fair die, forty-five rolls}
+
+A die is rolled $45$ times and the faces come up $(7,5,7,8,6,12)$ times.
+Six looks heavy.  The model is a fair die.
+
+\emph{Exactly.}  List all $2{,}118{,}760$ count vectors with their
+multinomial probabilities, add up those more probable than the one
+observed, and add half of those exactly as
+probable.\marginnote{In Python, \texttt{mulluck}, with \texttt{numlucksetup}
+and \texttt{numluck} for the simulated estimate; all three are listed in
+\textit{Luck}, ``Computation.''}  The answer is $L = 0.3907$, $C = -0.6$.
+Twelve sixes in forty-five rolls of a fair die is ordinary.
+
+\emph{By simulation.}  When the outcomes are too many to list, roll the
+model's die instead: simulate $100{,}000$ sets of forty-five rolls, and
+count the same way among them.  That gives the estimate $\ell = 0.3899$,
+with a noise bar of $\sqrt{\ell(1-\ell)/100{,}000} = 0.0015$.  It agrees
+with the exact value.
+
+\emph{The shortcut.}  Here $t = 3.93$ on $d_f = d - 1 = 5$ degrees of
+freedom, and $\mathrm{CDF}[\chi^2_5](3.93) = 0.441$, $C = -0.3$.  The
+chi-square cdf is the large-sample approximation to the luck of the
+counts.  With $7.5$ expected in every cell it is close, and it is not the
+luck.
+
+\section{Too even}
+
+Now suppose the forty-five rolls come up $(8,8,8,7,7,7)$: as even as
+forty-five rolls can be.
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+counts & exact $C$ & simulated $C$ & $t$ & chi-square $C$ \\
+\midrule
+$(7,5,7,8,6,12)$ & $-0.64$ & $-0.65$ & $3.93$ & $-0.34$ \\
+$(8,8,8,7,7,7)$  & $-9.51$ & $-9.46$ & $0.20$ & $-10.14$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The exact luck is $L = 0.0014$, $C = -9.5$: as surprising as nine or ten
+tails in a row.  The usual reading computes $p = 0.9991$ and calls it an
+excellent fit.  It is a fit too good for chance.  A fair die does not
+spread its rolls this evenly more than one time in $365$.
+Counts like these come from a die that was not rolled: numbers written
+down to look fair, or rolls that were tidied afterwards.  A die that is
+too even is as suspect as one that is loaded.
+
+This luck is all tie.  The twenty arrangements of $(8,8,8,7,7,7)$ are the
+most probable outcomes there are, so nothing is more probable than they
+are, and $|\Omega| = 0$.  Together they carry $|\omega| = 0.0027$, and the
+luck is half of that.  Leave the half out and the luck is $0$ or $0.0027$,
+which is $C = -\infty$ or $C = -8.5$.
+
+The chi-square cdf reads these counts as $C = -10.1$, about half a coin
+too far.  With sixteen peas in four cells, one of them expecting a single
+pea, the same approximation calls the expected counts infinitely too
+typical when they are six coins too typical, and reads an unlucky outcome
+as lucky (\textit{Luck}, ``Multinomial Distribution'', the sixteen peas).
+The approximation is worst at the unlucky end and in small samples.
+There, compute.
+
+\section{A loaded model}
+
+Luck is read against a model, so the same counts can be read against
+another one.  Suppose the suspicion is specific: six comes up a quarter of
+the time, and the other faces $3/20$ each.  The loaded model expects
+$(6.75,6.75,6.75,6.75,6.75,11.25)$.  Both readings are exact:
+\begin{center}
+\begin{tabular}{crr}
+\toprule
+counts & $C$, fair & $C$, loaded \\
+\midrule
+$(7,5,7,8,6,12)$ & $-0.6$ & $-5.4$ \\
+$(8,8,8,7,7,7)$  & $-9.5$ & $-1.5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Neither model finds the first counts lucky.  The fair model finds them
+ordinary.  The loaded model finds them five coins too typical, $L =
+0.023$: they sit closer to its expected counts than its own rolls usually
+do.  The even counts are ordinary for the
+loaded model and far too typical for the fair one.
+
+Forty-five rolls do not decide between these two models.  The two
+coin-lucks are read side by side, each against its own model, and a model
+is in trouble only when its $|C|$ is large.  One $|C|$ of five is not
+large (\textit{Luck}, ``Coin-Luck'').
+
+\section{More rolls}
+
+So roll more.  Take a die that really is loaded as above, roll it in
+sessions of forty-five, and read every session against the fair model.
+One session says little: over a hundred sessions the median coin-luck is
+$+1.4$, and fifteen of them pass $C = 4.2$.  There are two ways to read
+the sessions together, as there were for the studies in
+``\nameref{ch:trials}.''
+
+\emph{Pool the rolls} into one table of counts.  Pooled, the outcomes are
+too many to list ($4500$ rolls have about $1.5 \times 10^{16}$ count
+vectors), so the luck is simulated, or read from the chi-square cdf.
+\emph{Combine the sessions}: compute each session's luck exactly, turn
+each into a squared radius on $5$ degrees of freedom, and add
+(\textit{Luck}, ``Combining Luck Exactly'').
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+       & \multicolumn{2}{c}{pooled $C$, $d_f=5$} & \multicolumn{2}{c}{combined} \\
+rolls  & simulated & chi-square & $C$ & $d_f$ \\
+\midrule
+$45$   & $+4.4$   & $+5.1$   & $+4.4$  & $5$   \\
+$450$  & $+12.1$  & $+13.8$  & $+3.8$  & $50$  \\
+$1350$ & $>17.6$  & $+44$    & $+3.7$  & $150$ \\
+$4500$ & $>17.6$  & $+156$   & $+20.0$ & $500$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three things show in the table.
+
+The pooled reading accumulates fastest.  Every session carries the same
+small excess of sixes, pooling puts all of it in one place, and by $4500$
+rolls the counts are $(669,702,630,683,690,1126)$: the fair model is not
+believable.  Read against the loaded model, the same $4500$ rolls have
+$C = +0.2$.  That model leaves them ordinary.
+
+A simulation cannot read past its own size.  With $100{,}000$ simulated
+outcomes, the largest luck it can report is $C = 17.6$, and at $1350$
+rolls not one simulated outcome was as improbable as the one observed.
+The simulation says ``more than $17.6$'' and no more.  To read further,
+simulate more, or use the shortcut.
+
+The shortcut is good here, and not exact.  This is its home ground: a
+large sample, every cell well filled, the lucky tail.  At $450$ rolls,
+where the simulation can still check it, it reads nearly two coins high.
+Read $+44$ and $+156$ as about that many coins.  They are past thirty and
+past a hundred, the two lines \textit{Luck} draws for a pragmatic and a
+statistical proof.
+
+The combined reading is exact at any size, and slower.  It asks whether a
+hundred tables are, together, less typical than chance, in any direction,
+so sessions that came out ordinary or too typical pull it back.  Pool when
+the sessions share a die and a design.  Combine when they do not, or when
+only each session's $C$ and $d_f$ were kept.
+
+\section{Many faces, few rolls}
+
+Words in a text are rolls of a die with thousands of faces, most of which
+never come up.  Take $1000$ faces and $200$ rolls, and ask how the
+chi-square cdf reads counts that really do come from the model.  If it
+were the luck, it would be uniform: above $0.95$ one time in twenty, above
+$0.999$ one time in a thousand, and the same below $0.05$ and $0.001$.
+Out of $100{,}000$ simulated sets of rolls:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+shares & $L>0.999$ & $L>0.95$ & $L<0.05$ & $L<0.001$ \\
+\midrule
+uniform luck                    & $0.1\%$  & $5\%$   & $5\%$   & $0.1\%$  \\
+equal & $0.2\%$  & $5.1\%$ & $3.8\%$ & $0.01\%$ \\
+$\propto 1/\text{rank}$ & $12.6\%$ & $26\%$  & $29\%$  & $14.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+With equal shares, $0.2$ rolls expected per face, the shortcut is off,
+but usable.  With shares proportional to $1/\text{rank}$, as words roughly have, the rarest faces expect $0.027$ rolls each, and the
+shortcut calls a true model a thousand-to-one surprise more than a quarter
+of the time, in one tail or the other.  It is not a reading of anything.
+
+The simulated luck has no such trouble.  It ranks the observed counts
+among simulated ones by their multinomial probability, whatever the
+shares, and is uniform by construction.  Its limit is the one above: it
+reads no further than the number of simulations.
+
+\section{What to report}
+
+Report the coin-luck $C$ of the counts and the degrees of freedom, $d_f =
+d - 1$ (\textit{Luck}, ``What to publish'').  For the first die: $C =
+-0.6$, $d_f = 5$.  Say how the luck was computed: exactly, by a simulation
+of a stated size, or from the chi-square cdf.  Keep the counts.  They are
+small, and with them the next reader can read another model.
 
 \section{Common mistakes}
 
-\paragraph{Comparing $\ell$ across different $d$.}  A coin-luck of $+5$
-under $d=2$ is not the same evidence as $+5$ under $d=100$; the noise
-floor depends on the size of the sample space.  Always read coin-luck
-\emph{relative to} a calibrated reference distribution from the same
-model class.
+\paragraph{Reading only the lucky side.}  $(8,8,8,7,7,7)$ is not a good
+fit to a fair die.  It is $C = -9.5$, and it needs an explanation as much
+as a loaded die does.
 
-\paragraph{Forgetting the tie correction.}  For small $n$ on a symmetric
-$\boldsymbol\pi$, $|\omega|$ can be a sizeable fraction of the simplex.
-Dropping the $\tfrac{1}{2}$ shifts $\ell$ by a non-negligible amount and
-biases the coin-luck systematically.
+\paragraph{Using the chi-square cdf where it fails.}  It is a large-sample
+approximation.  With few rolls, with cells that expect less than a few
+counts, or at the unlucky end, compute the luck exactly or by simulation.
 
-\paragraph{Conditioning on $n$.}  The multinomial conditions on the total;
-if your data-generating process has random $n$ (Poisson sampling), the
-right luck is computed under the joint model, not the multinomial alone.
+\paragraph{Merging cells to rescue the approximation.}  Merged cells are a
+different, coarser reading of the same rolls.  Simulate instead.
+
+\paragraph{Forgetting the half.}  The outcomes as probable as the one
+observed count half.  For the even counts that half is the whole luck.
+
+\paragraph{Reading a simulation past its size.}  A simulation of $N$
+outcomes cannot report $|C|$ much beyond $\log_2 N$.  ``No simulated
+outcome was this improbable'' is a bound, not a luck.
+
+\paragraph{Reading the sequence, or the statistic, when the counts are
+the outcome.}  The sequence of a fair die's rolls has $L = \tfrac{1}{2}$
+whatever happened.  The statistic $t$ lumps together count vectors with
+different probabilities.
+
+\paragraph{Leaving the total out of the model.}  The multinomial takes the
+number of rolls as fixed in advance.  If rolling stopped when the counts
+looked interesting, or the total is itself random, the model must say so,
+and the luck is computed under that model.
