@@ -88,7 +88,7 @@ Given samples $x_1,\ldots,x_n$, the empirical pmf places mass $1/n$ on each obse
 The following table consolidates the moments, density, and luck-evaluation method for each distribution.  ``Closed'' means $L(x)$ has a closed-form expression in elementary functions or standard special functions (incomplete gamma, incomplete beta).  ``cdf'' means $L(x)$ is computed by evaluating the cdf at $x$ and combining with tie correction.  ``MC/PIT'' means Monte~Carlo for $L$, then $z = \erf^{-1}(2 L - 1)$ for the $z$-luck.
 
 \begin{table*}
-\caption{Quick reference for luck on standard distributions.  ``Read $L$'' indicates whether the analyst should evaluate the cdf directly (continuous, monotone-density cases), use the closed-form tail expression (chi-square, normal), or fall back on simulation plus PIT (mixtures, multimodal).}
+\caption[Quick reference for luck on standard distributions.][1.4\baselineskip]{Quick reference for luck on standard distributions.  ``Read $L$'' indicates whether the analyst should evaluate the cdf directly (continuous, monotone-density cases), use the closed-form tail expression (chi-square, normal), or fall back on simulation plus PIT (mixtures, multimodal).}
 \label{tab:reference}
 \small
 \begin{tabular}{lllllll}
