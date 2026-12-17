@@ -23,9 +23,9 @@ Wild chapters. Each needs Warren's decisions at the points marked **Decide**.
     for the scenarios, `... dose` for the dose-response table.
   - `HANDOFF.md` (this file).
   If those are not on `master` in your clone, stop and ask Warren; they exist only on the laptop.
-- **Warren's own uncommitted work stays out of every commit:** `cpp/*` (btluck, btwalk, the
-  `*_luck_test` sources and binaries), `scilab/mnluck.sci`, `R/1`, `R/climate-2.R`, `summary.tex`,
-  `snart.pdf`, `.viki/`, `.vikiignore`, `claude-resume`. They may not be in your clone at all.
+- **Warren's own uncommitted work stays out of every commit:** `R/1`, `R/climate-2.R`,
+  `summary.tex`, `snart.pdf`, `claude-resume`. They may not be in your clone at all. (`cpp/` was
+  retired and removed; the `scilab/mnluck.sci` offset fix is committed.)
 - Build: `./build.sh` (pixi + tectonic) → `pdfs/main.pdf`, `pdfs/wild.pdf` (Wild was 46 pages,
   clean). Tests: `pixi run -e test test`. See `CLAUDE.md`.
 
