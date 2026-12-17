@@ -40,6 +40,12 @@ plt.rcParams.update({
     "legend.frameon": False, "pdf.fonttype": 42,
 })
 WIDTH = 4.4  # inches; the figures are included at \linewidth
+# The book prints in black and white: every line is black, told apart by its style
+# (solid, dashed, dotted); histograms are grey with black edges. Where an
+# approximation lies on top of the exact curve, the exact one is a thick light-grey
+# line and the approximation a thin black dashed line over it, so both show.
+EXACT = dict(color="0.7", lw=2.6, ls="-", solid_capstyle="butt")
+APPROX = dict(color="k", lw=0.9, ls="--")
 
 
 def save(fig, path):
@@ -84,8 +90,8 @@ def normal1(path):
     """Exact vs approximate 1-d normal luck (introduction.tex)."""
     x = np.linspace(0, 3, 301)
     fig, ax = plt.subplots(figsize=(WIDTH, 2.4))
-    ax.plot(x, erf(x / np.sqrt(2)), "k-", label="exact")
-    ax.plot(x, (1 + erf(x - np.sqrt(0.5))) / 2, "k--", label="approximate")
+    ax.plot(x, erf(x / np.sqrt(2)), **EXACT, label="exact")
+    ax.plot(x, (1 + erf(x - np.sqrt(0.5))) / 2, **APPROX, label="approximate")
     ax.set_xlabel(r"$|x-\mu|/\sqrt{\Sigma}$")
     ax.set_ylabel("$L$")
     ax.set_xlim(0, 3)
@@ -131,8 +137,8 @@ def chi2est(path):
     for ax, k in zip(axes, (10, 100, 1000)):
         x = np.linspace(max(0, np.sqrt(k - 2) - 3)**2, (np.sqrt(k - 2) + 3)**2, 600)
         L, _ = luck.chi2luck(x, k)
-        ax.plot(x, L, "k-", label="$L$")
-        ax.plot(x, erf(np.abs(np.sqrt(x) - np.sqrt(k - 2))), "k--", label="estimate")
+        ax.plot(x, L, **EXACT, label="$L$")
+        ax.plot(x, erf(np.abs(np.sqrt(x) - np.sqrt(k - 2))), **APPROX, label="estimate")
         ax.set_ylabel(f"$k={k}$")
         ax.set_xlim(x[0], x[-1])
         ax.set_ylim(0, 1)
@@ -147,8 +153,8 @@ def luck_normal(path):
     for ax, df in zip(axes, (1, 10, 100)):
         c = np.sqrt(df - 0.5)
         R = np.linspace(max(0, c - 4), c + 4, 400)
-        ax.plot(R, chi2.cdf(R**2, df), color="tab:blue", label="exact")
-        ax.plot(R, (1 + erf(R - c)) / 2, color="tab:red", ls="--", label="approximate")
+        ax.plot(R, chi2.cdf(R**2, df), **EXACT, label="exact")
+        ax.plot(R, (1 + erf(R - c)) / 2, **APPROX, label="approximate")
         ax.set_ylabel(f"$d_f={df}$")
         ax.set_xlim(R[0], R[-1])
         ax.set_ylim(0, 1)
