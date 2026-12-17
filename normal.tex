@@ -53,7 +53,7 @@ The last form uses the lower incomplete gamma function and gamma function, defin
 \index{Gamma $\Gamma$ ! definition}
 \Gamma(s) &= \gamma(s,\infty) \,.
 \end{align}
-For any value of $d_f$, but particularly for large values, the following approximation to be very good\marginnote{This comes from a Taylor expansion of the log of the integrand in (\ref{eq:normal-luck-as-integral}), and numerical experimentation on the $1/2$ factor.  The expansion is specifically invalid for $d_f=1$, hence the difference between the general case and the $d_f=1$ case (\ref{eq:normal-1d-luck}).}:
+For any value of $d_f$, but particularly for large values, the following approximation to be very good\marginnote{This comes from a Taylor expansion of the log of the integrand in (\ref{eq:normal-luck-as-integral}), centered on the mean radius, which is $\sqrt{d_f-1/2}$ to $O(d_f^{-3/2})$ (chapter \ref{chap:proofs}).  The expansion is specifically invalid for $d_f=1$, hence the difference between the general case and the $d_f=1$ case (\ref{eq:normal-1d-luck}).}:
 \marginnote{In Python, \texttt{normalluck} (figure~\ref{fig:normalluck}, page~\pageref{fig:normalluck}).}
 \begin{equation}
 \label{eq:normal-luck-approx}
@@ -162,7 +162,7 @@ L=\frac{\gamma(\frac{d_f}{2},\frac{1}{2}(z_L+\sqrt{d_f-\frac{1}{2}})^2)}{\Gamma(
 \end{equation}
 There is less than a $0.01$ difference between $L_N$ and $L$ for $d_f \geq 22$.
 
-Combining $z$-luck is very useful for understanding the implications of multiple experiments.  If the model is good, the combined $z$-luck value will to stay small (within $\pm 6$) as you combine the outcomes of more experiments.  If it tends to get large or small, there is something wrong in the model.  If $z_L$ tends to negative infinity, this seems to be an indication of a non-stochastic process (it is being gamed), and if $z_L$ tends to positive infinity, the estimates for $\mu$ and/or $\Sigma$ are wrong.  The publication of $z_L$ and $d_f$ for experimental results would be very useful for meta analysis, and $L_N$ or $L$ would be a value much easier to interpret for a lay reader.
+Combining $z$-luck is very useful for understanding the implications of multiple experiments.  If the model is good, the combined $z$-luck value will to stay small (within $\pm 6$) as you combine the outcomes of more experiments.  If it tends to get large or small, there is something wrong in the model.  If $z_L$ tends to negative infinity, this seems to be an indication of a non-stochastic process (it is being gamed), and if $z_L$ tends to positive infinity, the estimates for $\mu$ and/or $\Sigma$ are wrong.  The publication of a result's luck and its $d_f$ would be very useful for meta analysis; ``\nameref{sec:combine-exact}'' (page~\pageref{sec:combine-exact}) says in what form.
 
 \subsection{Combining Luck Exactly}\label{sec:combine-exact}
 \index{luck $L$ ! combining (exact)}
@@ -179,7 +179,9 @@ So $R_k^2$ is the $L_k$ quantile of $\rchi^2_{d_k}$; for $d_k=1$, $R_k=\sqrt{2}\
 \index{luck $L$ ! combining (exact)}
 R^2=\sum_k R_k^2 \,,\qquad d_f=\sum_k d_k \,,\qquad L=\frac{\gamma(d_f/2,R^2/2)}{\Gamma(d_f/2)} \,.
 \end{equation}
-This is the same computation as (\ref{eq:zl-combine-n}), since $z_L^{(k)}+\sqrt{d_k-\frac{1}{2}}$ is just $R_k$, and the combined $z_L=R-\sqrt{d_f-\frac{1}{2}}$ is still the summary to publish.  The only approximation is reading $L$ back from $z_L$ with $L_N$.
+This is the same computation as (\ref{eq:zl-combine-n}), since $z_L^{(k)}+\sqrt{d_k-\frac{1}{2}}$ is just $R_k$, and $z_L=R-\sqrt{d_f-\frac{1}{2}}$ is still its summary.  The only approximation is reading $L$ back from $z_L$ with $L_N$.
+
+\paragraph{What to publish.}  Publish the coin-luck $C$ (``\nameref{sec:coin-luck}'', page~\pageref{sec:coin-luck}) and $d_f$.  $C$ is for every reader: it is centered on ordinary, so its size is the surprise, in either tail.  $C$ and $d_f$ together are for the next study: they give back $L$, and so the radius $R$ of (\ref{eq:luck-to-radius}), which is all the combination needs.\marginnote{Recover $R$ from whichever of $L$ and $1-L$ is small, as in ``Working in the tails'' below.}  $R^2$ itself, the $\rchi^2$ statistic, is hard to read: an ordinary value is not near zero but near $d_f$, out on the shell, so it means nothing without $d_f$ and a feel for the shell.  $C$ alone cannot be combined, because it has dropped $d_f$.  When the model itself may be revised, keep the vector $z_N=\Sigma^{-1/2}(x-\mu)$ as well: it keeps each direction, so $\mu$ and $\Sigma$ can be recalibrated from it; a luck cannot be.
 
 Each experiment keeps its own direction.  A lucky experiment has a large $R_k$ and pushes the combination outward.  An unlucky one has $R_k$ near $0$ and pulls the combination back toward typical, so an occasional experiment that ``hurts'' is an expected outcome, not an error.  Many unlucky experiments make the combination unlucky --- too typical to be chance --- just as many lucky ones make it lucky.
 
@@ -275,7 +277,7 @@ and
 \begin{equation*}
 d_f^{A^n}=\sum_{k=1}^{n} d_f^{A_k} \,.
 \end{equation*}
-\item Seeing $|z_L|>Z$ should happen in less than $\frac{1}{Z\sqrt{\pi}} e^{-Z^2}$ fraction of cases.  This can be be a statistical proof (likelihood $O(10^{-45})$) at $Z=10$ with as little as one observation.
+\item $z_L$ cannot be below $-\sqrt{d_f-\frac{1}{2}}$, and its upper tail is heavier than the normal curve $L_N$ suggests, so read a tail from the exact luck, as coin-luck $C$ (``\nameref{sec:coin-luck}'', page~\pageref{sec:coin-luck}).  We propose $|C|>30$ as a pragmatic proof and $|C|>100$ as a statistical proof.  One observation can reach the second: under a normal model, $z_L>10.9$ in one dimension, $z_L>9.0$ in a hundred, or $z_L>8.3$ in ten thousand.
 \end{itemize}
 
 \section{Exercises}

@@ -12,7 +12,7 @@ P_{\text{multinomial}}(x;p)={N!}\prod_{i=1}^{n} \frac{p_i^{x_i}}{x_i!} \,.
 The counts $x_i$ are not independent (they must sum to $N$), but if the probabilities are small, then the multinomial distribution can be treated as a product of independent Poisson distributions:
 \begin{equation}
 \index{poisson ! probability}
-P_{\text{poisson}}(x;p) = \prod_{i=1}^{n} \frac{e^{-p_i} p_i^{x_i}}{x_i!} \,.
+P_{\text{poisson}}(x;p) = \prod_{i=1}^{n} \frac{e^{-N p_i} (N p_i)^{x_i}}{x_i!} \,.
 \end{equation}
 
 \subsection{Approximating the Multinomial as a Normal Distribution}
@@ -29,7 +29,7 @@ The multinomial distribution can be approximated by a normal distribution,
 But the covariance matrix $\Sigma$ is singular.  Because of this, instead of the general normal distribution, the multinomial distribution is approximated by the continuous distribution,
 \marginnote{http://www.cnd.mcgill.ca/~ivan/Chelosky-multinomial-decomp-2345957.pdf}
 \begin{equation}
-P(x)=\frac{\exp\left(-\frac{1}{2} \sum_{i=1}^{n} \frac{(x_i-Np_i)^2}{Np_i} \right)}{\sqrt{(2\pi)^{(n-1)} n \prod_{i=1}^{n} p_i}}   \,.
+P(x)=\frac{\exp\left(-\frac{1}{2} \sum_{i=1}^{n} \frac{(x_i-Np_i)^2}{Np_i} \right)}{\sqrt{(2\pi N)^{(n-1)} n \prod_{i=1}^{n} p_i}}   \,.
 \end{equation}
 subject to the constraint,
 \begin{equation}
@@ -57,17 +57,43 @@ z_L &= \sqrt{\sum_{i=1}^{n}{\frac{(x_i-Np_i)^2}{Np_i}}}-\sqrt{n-\frac{3}{2}} \,,
 d_f &= n-1 \,.
 \end{align}
 
+\begin{example}{Sixteen peas.}
+\index{examples ! sixteen peas}
+The approximation (\ref{eq:multinomial-approx-luck}) is the $\rchi^2$ reading of counts: with $t=|z|^2$, it is $\CDF[\rchi^2_{n-1}](t)$.  It needs enough samples in every bin.  Take $N=16$ peas from a $9{:}3{:}3{:}1$ cross, so the last bin expects one pea: a small experiment, but not a strange one.  There are $969$ possible outcomes, few enough to sum the luck exactly.\marginnote{In Python, \texttt{mulluck} (figure~\ref{fig:mulluck}, page~\pageref{fig:mulluck}) against \texttt{mulapproxluck}; \texttt{python examples.py peas}.}  Table~\ref{tab:peas} gives both readings as coin-luck $C$ (``\nameref{sec:coin-luck}'', page~\pageref{sec:coin-luck}).
+\begin{table}
+\caption{\label{tab:peas}Sixteen peas from a $9{:}3{:}3{:}1$ cross: the exact coin-luck of the counts, their statistic $t$, and the coin-luck the approximation (\ref{eq:multinomial-approx-luck}) gives.}
+\begin{tabular}{crrr}
+\multicolumn{1}{c}{counts} &
+\multicolumn{1}{c}{exact $C$} &
+\multicolumn{1}{c}{$t$} &
+\multicolumn{1}{c}{approximate $C$} \\
+\hline
+$(9,3,3,1)$  & $-6.3$ & $0.00$  & $-\infty$ \\
+$(10,3,3,0)$ & $-4.0$ & $1.11$  & $-1.8$ \\
+$(12,2,2,0)$ & $-1.2$ & $2.67$  & $+0.3$ \\
+$(13,1,1,1)$ & $+1.6$ & $4.44$  & $+1.8$ \\
+$(7,3,3,3)$  & $+2.0$ & $4.44$  & $+1.8$ \\
+$(5,5,5,1)$  & $+2.5$ & $4.44$  & $+1.8$ \\
+$(16,0,0,0)$ & $+7.6$ & $12.44$ & $+7.4$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The approximation calls the expected counts, $(9,3,3,1)$, infinitely too typical; they are six coins too typical.  It reads $(12,2,2,0)$ as slightly lucky when it is unlucky.  It cannot tell apart three outcomes that share $t=4.44$ and have different lucks.  The lucky end, $(16,0,0,0)$, it gets about right.  The approximation is worst at the unlucky end, so when the sample is small, or the unlucky tail is the question, compute the luck exactly or numerically (the chapter Computation).
+\end{example}
+
 \section{Summary}
 \begin{itemize}
 \item The probability of obtaining $\{x_i\}_{i=1}^{n}$ counts after $N$ samples from $n$ bins with probabilities $\{p_i\}_{i=1}^{n}$ is given by the multinomial distribution,
 \begin{equation}
 P_{\text{multinomial}}(x;p)={N!}\prod_{i=1}^{n} \frac{p_i^{x_i}}{x_i!} \,. 
 \end{equation}
-\item There is no generally simple closed form to compute the luck associated with this distribution (see the next section on computation).
+\item There is no generally simple closed form to compute the luck associated with this distribution (see the chapter Computation).
 \item Because of the constraint $\sum x_i = N$, one degree of freedom is lost, resulting in
 \begin{align}
 z_L &= \sqrt{\sum_{i=1}^{n}{\frac{(x_i-Np_i)^2}{Np_i}}}-\sqrt{n-\frac{3}{2}} \,, \\
 d_f &= n-1 \,.
 \end{align}
+\item This is the $\rchi^2$ reading of counts, $L \approx \CDF[\rchi^2_{n-1}](t)$.  It is an approximation for large samples, and is worst at the unlucky end (table~\ref{tab:peas}).
 \end{itemize}
 

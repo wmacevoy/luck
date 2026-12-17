@@ -75,9 +75,9 @@ L(x)=|\Omega(x)| + \frac{1}{2} |\omega(x)| \,.
 \item Luck on average. $E(L)=\frac{1}{2}$.  On average, luck is always 50:50.
 \end{itemize}
 
-We are interested in cases which have many possible outcomes with low but somewhat different probabilities (like the tennis ball on the beach).  If the space is well divided (so $\max |\omega|=\max_{x}|\omega(x)|$ is small), then there are other interesting properties of luck:\marginnote{In particular $|\omega(x)|=0$ for the normal, exponential, beta, and gamma distributions.  As a worst-case counterexample, the flattest distribution is the uniform distribution, for which $|\omega(x)|=1$.}
+We are interested in cases which have many possible outcomes with low but somewhat different probabilities (like the tennis ball on the beach).  If the space is well divided (so $\max |\omega|=\max_{x}|\omega(x)|$ is small), then there are other interesting properties of luck:\marginnote{In particular $|\omega(x)|=0$ for the normal, exponential, and gamma distributions, and for the beta distribution apart from its uniform case $\alpha=\beta=1$.  As a worst-case counterexample, the flattest distribution is the uniform distribution, for which $|\omega(x)|=1$.}
 
-For the kind of distributions with small $\max |\omega|$, luck is a very uniformizing transformation (there can be no better, actually).  If it were exactly uniform, the following would be correct with $\varepsilon=0$.  There is no other functional of the probability space alone with smaller error bounds:
+For the kind of distributions with small $\max |\omega|$, luck is a very uniformizing transformation.  Luck has no externality --- equally probable outcomes are equally lucky --- and no such score is closer to uniform (theorem \ref{thm:best-uniformity}, page~\pageref{thm:best-uniformity}).  If it were exactly uniform, the following would be correct with $\varepsilon=0$:
 \begin{itemize}
 \index{luck $L$ ! uniformity}
 \item For any $f: [0,1] \rightarrow \mathbb{R}$ with bounded second derivative, $E(f(L))=\int_0^1 f(L) dL-\varepsilon$, where $|\varepsilon| \leq \max|f''| \cdot \max |\omega|^2 / 24$.
@@ -135,9 +135,9 @@ E(L^2)=\sum_{x=0}^8 p(x) \cdot L(x)^2 = \frac{1}{3} - 0.0096
 \end{equation}
 
 The probability luck is in the middle half is about $\frac{1}{2}$:
-\marginnote{For any distribution, $E(L \in [a,b]) = b-a+\varepsilon$, with $|\varepsilon|\leq \max |\omega|$.
+\marginnote{For any distribution, $E(L \in [a,b]) = b-a-\varepsilon$, with $|\varepsilon|\leq \max |\omega|$.
 
-For the coin distribution and $[a,b]=[\frac{1}{4},\frac{3}{4}]$, $E(L \in [a,b])=\frac{1}{2}+\varepsilon$ with $|\varepsilon|\leq 0.4375$ as the (poor) error bound, and the actual error of $\varepsilon=-0.0625$}
+For the coin distribution and $[a,b]=[\frac{1}{4},\frac{3}{4}]$, $E(L \in [a,b])=\frac{1}{2}-\varepsilon$ with $|\varepsilon|\leq 0.4375$ as the (poor) error bound, and the actual error of $\varepsilon=0.0625$}
 \begin{equation}
 \begin{split}
 E(L \in [\frac{1}{4},\frac{3}{4}]) &= \sum_{x=0}^8 p(x) \cdot 
@@ -169,6 +169,18 @@ When $L$ is uniform, the chance of $C \geq n$ is $1/(1+2^n) \approx 2^{-n}$: the
 For the eight coins, $C$ is $-2.7$ for $4$ heads, $0.0$ for $3$ or $5$, $+2.2$ for $2$ or $6$, $+4.6$ for $1$ or $7$, and $+8.0$ for $0$ or $8$.  All eight coins landing the same way reads as eight coins.  The most typical outcome, $4$ heads, reads as mildly unlucky and nothing more.  Eight coins cannot be very unlucky: the most probable outcome has $p=0.27$, so no outcome has $L$ below $0.14$.  Deep unluck needs a space in which even the most probable outcome is improbable, as in many dimensions (``\nameref{chap:normal}'', page~\pageref{chap:normal}).
 
 Where surprise becomes evidence is again a decision, not a theorem.  A large $|C|$ leaves two explanations: something with odds of about $2^{|C|}$ to one happened, or the model is wrong.  ``\nameref{chap:randomness}'' (page~\pageref{chap:randomness}) reads $|C|=30$, about one in a billion, as the point to stop believing the first.
+
+This book proposes two lines.  $|C|>30$ is a pragmatic proof: enough to say ``that is a binary star'' or ``this does make you die young'', and to act on it.  $|C|>100$, odds beyond $2^{100} \approx 10^{30}$ to one, is a statistical proof: enough to say ``this number is prime'' and use it for cryptography.
+
+\subsection{Choosing What to Read.}\label{sec:reading}
+\index{reading}
+The same data can be read as different outcomes, and luck is only as discerning as the reading.  Since
+\begin{equation}
+\tfrac{1}{2}|\omega(x)| \leq L(x) \leq 1-\tfrac{1}{2}|\omega(x)| \,,
+\end{equation}
+no outcome can read as more surprising than its own class of equally probable outcomes allows, and $\max|\omega|$ is the resolution of the whole reading: luck comes within $\frac{1}{2}\max|\omega|$ of uniform, and no closer (theorem \ref{thm:best-uniformity}, page~\pageref{thm:best-uniformity}).  Eighty-five coin tosses read as a sequence have $2^{85}$ equally probable outcomes, so $\max|\omega|=1$ and every one of them has $L=\frac{1}{2}$: that reading can see nothing.  Read as a number of heads, the probabilities differ, and eighty-five heads reads as $C=85$ (problems \ref{q:intro-rgd-1}, \ref{q:intro-rgd-2}, and \ref{q:intro-rgd-coin}).
+
+So prefer the reading whose outcomes have the most diverse probabilities, that is, the smallest $\max|\omega|$.  Two cautions go with this.  The diversity must belong to the data: breaking ties at random makes $\max|\omega|=0$ and luck exactly uniform (``\nameref{sec:proofs-general}'', page~\pageref{sec:proofs-general}), and says nothing new.  And the diversity must lie along the failure in question: a reading sees a wrong model only if the wrong model moves outcomes toward less probable ones, or toward more probable ones, and not sideways among equals.  ``\nameref{chap:randomness}'' (page~\pageref{chap:randomness}) plants flaws of known size to find out which readings see them.
 
 \begin{example}{Normal ($d_f=1$).}
 \index{examples ! normal ($d_f=1$)}
@@ -265,7 +277,7 @@ In the chapter on $\rchi^2$, we show a good approximation for large $k$ is
   \item Luck ranges from $0$ (no luck) to $1$ (perfect luck).
   \item The expected value of luck is always exactly $1/2$.
   \item Coin-luck $C=\log_2\frac{L}{1-L}$ reads the lucky and unlucky ends in coins: $C=+n$ is as surprising as $n$ heads in a row, $C=-n$ as $n$ tails in a row.
-  \item Luck is very nearly uniform, and there is no better map to a uniform distribution for a general probability distribution. 
+  \item Luck is very nearly uniform, and no score that treats equally probable outcomes alike is closer to uniform.
   \item For the $d_f=1$ normal distribution with mean $\mu$ and standard deviation $\sigma$:
     \begin{equation*}
 L[{\cal N}_{1d}(\cdot;\mu,\sigma^2)](x)=\erf \left|\frac{x-\mu}{\sqrt{2} \sigma} \right| \,.      

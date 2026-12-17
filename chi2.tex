@@ -9,6 +9,8 @@ The $\rchi^2_k$ distribution is a non-symmetric distribution with support in the
 \index{Chi2 $\rchi^2$ ! variance $\sigma^2$}
 The mean $\mu$ is $k$ and the variance $\sigma^2$ is $2k$.
 
+There are two $\rchi^2$ lucks, because luck belongs to whatever was observed.  When the observation is a table of counts, the outcome is the counts, and their luck is the multinomial one of the last chapter: approximately $\CDF[\rchi^2_{n-1}]$ of their statistic (\ref{eq:multinomial-approx-luck}).  This chapter is about the other: an observation that is itself $\rchi^2_k$-distributed, such as a sample variance, whose luck is a different function.\marginnote{Luck belongs to the outcome in its own coordinates.  Summarizing counts by a statistic and taking the luck of the statistic is a different question.}
+
 The cumulative distribution of $\rchi^2$ is surprisingly similar to luck for the $k$ degree-of-freedom normal distribution (\ref{eq:normal-luck-as-integral}),
 \begin{equation}
 \index{Chi2 $\rchi^2$ ! definition (CDF)}
@@ -205,9 +207,9 @@ def chi2luck(x, k):
 \begin{enumerate}
     \item Build an implementation of {\tt chi2conj(x,k)} in your favorite stats toolbox.
 
-    \item An unfair die with un-normalized probabilities $(8,9,9,9,9,10)$ for face 1 through 6 is rolled 45 times giving the following counts: $(7,5,7,8,6,12)$.  Show the $p$-value for this is $0.5591$ and the luck for this is $0.7422$ when comparing against expectations for a fair die.
+    \item An unfair die with un-normalized probabilities $(8,9,9,9,9,10)$ for face 1 through 6 is rolled 45 times giving the following counts: $(7,5,7,8,6,12)$.  Compare against expectations for a fair die: show the statistic is $t=3.933$ with $5$ degrees of freedom, and its $p$-value is $0.5591$.  Show the luck of the counts is about $0.44$ by (\ref{eq:multinomial-approx-luck}) ($0.3907$ exactly, by the sum over every outcome): an ordinary result.  If $t$ were all that was reported, show its own luck is $L[\rchi^2_5](t)=0.2578$, with $x^*=2.227$.
 
-\item A broken random generator produces $1,\ldots,6$ then repeats as a ``random'' die roll, so after 45 rolls, the counts are $(8,8,8,7,7,7)$.  Show here the $p$-value is $0.9991$ (meaning nothing interesting for a typical $\rchi^2$ test) but the luck is $0.9721$, which is surprisingly lucky.
+\item A broken random generator produces $1,\ldots,6$ then repeats as a ``random'' die roll, so after 45 rolls, the counts are $(8,8,8,7,7,7)$.  Show here $t=0.2$ and the $p$-value is $0.9991$ (meaning nothing interesting for a typical $\rchi^2$ test), but the luck of the counts is about $0.0009$ ($0.0014$ exactly), a coin-luck of $C \approx -10$: too typical, at about one in a thousand.  Show that the luck of $t$ alone, $L[\rchi^2_5](0.2)=0.9721$, reads the other way, and explain why: a $\rchi^2_5$ statistic this small has a low density, but the counts that produce it are the most probable counts there are.
 
 \end{enumerate}
 

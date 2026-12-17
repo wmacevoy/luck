@@ -2,7 +2,7 @@
 
 This chapter is a compact reference for the distributions that arise most often when evaluating luck.  Each entry lists the density (PMF or PDF), the support, the first two moments, and a one-line note on how $L(x)$ is computed in practice.  Distributions already developed in their own chapters --- normal, chi-square, multinomial --- are summarised briefly and cross-referenced.
 
-A note on the two ways to read luck.  When the cdf is closed-form, the luck $L(x)$ is closed-form as well: $L(x) = F(x)$ for one-sided distributions, and $L(x) = 1 - 2|F(x) - \tfrac{1}{2}|$ for distributions whose density is unimodal and symmetric about the mean.  When neither holds, fall back on the probability-integral transform $z = \erf^{-1}(2 L - 1)$ from chapter \ref{chap:proofs}: compute $L$ by simulation or numerical integration, then convert to $z$-luck.  The closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \sqrt{d_f - 1/2}$ from chapter \ref{chap:normal} is the right tool only when the asymptotic-normality hypothesis of theorem \ref{thm:zluck-clt} holds.
+A note on the two ways to read luck.  When the cdf is closed-form, the luck $L(x)$ is closed-form as well: $L(x) = F(x)$ for distributions whose density only decreases, and $L(x) = 2|F(x) - \tfrac{1}{2}|$ for distributions whose density is unimodal and symmetric about the mean.  When neither holds, compute $L$ by simulation or numerical integration.  Any luck, however it was computed, combines with others through its radius $R$ (\ref{eq:luck-to-radius}), as in ``\nameref{sec:combine-exact}'' (page~\pageref{sec:combine-exact}).  The closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \sqrt{d_f - 1/2}$ from chapter \ref{chap:normal} is the right tool only when the asymptotic-normality hypothesis of theorem \ref{thm:zluck-clt} holds.
 
 \section{Discrete distributions}
 
@@ -19,7 +19,7 @@ The standard model for rare-event counts in a fixed window.  Mean $\lambda$, var
 \subsection{Geometric and negative binomial}
 \index{geometric distribution}\index{negative binomial distribution}
 \marginnote{Geometric: $P(k;p) = (1-p)^{k-1} p$, $k \geq 1$.  Negative binomial: $P(k;r,p) = \binom{k+r-1}{k} p^r (1-p)^k$.}
-Waiting-time discrete analogues.  Geometric: mean $1/p$, variance $(1-p)/p^2$, memoryless.  Negative binomial generalises to $r$ successes.  Luck from the cdf.  Useful as a check for Poisson misspecification: variance$>$mean is the geometric tell.
+Waiting-time discrete analogues.  Geometric: mean $1/p$, variance $(1-p)/p^2$, memoryless.  Negative binomial generalises to $r$ successes.  Luck from the cdf.  Useful as a check for Poisson misspecification: variance$>$mean is the negative binomial tell.
 
 \subsection{Discrete uniform}
 \index{uniform distribution!discrete}
@@ -29,7 +29,7 @@ All outcomes tied --- the entire space is one equivalence class, so $|\Omega(k)|
 \subsection{Multinomial}
 \index{multinomial distribution}
 \marginnote{See chapter \ref{chap:multinomial}.}
-Counts $(k_1,\ldots,k_d)$ from $n$ trials over $d$ categories with probabilities $\pi$.  Mean $n\pi_i$, variance $n\pi_i(1-\pi_i)$, covariance $-n\pi_i\pi_j$.  Luck computed by enumeration on the simplex of count vectors or by Monte~Carlo; chapter \ref{chap:multinomial} gives the recursive form.
+Counts $(k_1,\ldots,k_d)$ from $n$ trials over $d$ categories with probabilities $\pi$.  Mean $n\pi_i$, variance $n\pi_i(1-\pi_i)$, covariance $-n\pi_i\pi_j$.  Luck computed by enumeration on the simplex of count vectors or by Monte~Carlo; figure~\ref{fig:mulluck} lists the enumeration, and (\ref{eq:multinomial-approx-luck}) the large-sample approximation.
 
 \section{Continuous distributions}
 
@@ -56,7 +56,7 @@ Multivariate normal $f(x;\mu,\Sigma)$.  Mean $\mu$, covariance $\Sigma$.  Luck v
 \subsection{Chi-square}
 \index{chi-square distribution}
 \marginnote{See chapter \ref{chap:chi2}.}
-The distribution of $R^2 = \sum z_i^2$ for $d_f$ independent standard normals.  Mean $d_f$, variance $2 d_f$.  Luck via the cdf; in the large-$d_f$ limit, $z_L \to N(0, 1/2)$ by theorem \ref{thm:zluck-clt}.  Sums of independent chi-squares are chi-square with summed degrees of freedom.
+The distribution of $R^2 = \sum z_i^2$ for $d_f$ independent standard normals.  Mean $d_f$, variance $2 d_f$.  Read as the squared radius of a normal outcome, its cdf is that outcome's luck (\ref{eq:luck-normal}), and in the large-$d_f$ limit $z_L \to N(0, 1/2)$ by theorem \ref{thm:zluck-clt}.  The luck of a $\rchi^2$-distributed observation in its own right uses the conjugate point of chapter \ref{chap:chi2}.  Sums of independent chi-squares are chi-square with summed degrees of freedom.
 
 \subsection{Beta}
 \index{beta distribution}
@@ -66,7 +66,7 @@ Mean $\alpha/(\alpha+\beta)$, variance $\alpha\beta / [(\alpha+\beta)^2(\alpha+\
 \subsection{Cauchy}
 \index{Cauchy distribution}
 \marginnote{$f(x;x_0,\gamma) = \frac{1}{\pi\gamma}\cdot\frac{\gamma^2}{(x-x_0)^2 + \gamma^2}$.}
-No finite mean, no finite variance --- the closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \sqrt{d_f - 1/2}$ is undefined.  Luck is nevertheless well-defined: the density is symmetric and unimodal at $x_0$, the cdf is $F(x) = \tfrac{1}{\pi}\arctan((x-x_0)/\gamma) + \tfrac{1}{2}$, so $L(x) = 1 - 2|F(x) - \tfrac{1}{2}|$.  Read $z$-luck via the PIT form $z = \erf^{-1}(2L - 1)$.  This is the cleanest worked example of why the PIT form is not a technicality: the closed-form path simply does not apply.
+No finite mean, no finite variance --- the closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \sqrt{d_f - 1/2}$ is undefined.  Luck is nevertheless well-defined: the density is symmetric and unimodal at $x_0$, the cdf is $F(x) = \tfrac{1}{\pi}\arctan((x-x_0)/\gamma) + \tfrac{1}{2}$, so $L(x) = 2|F(x) - \tfrac{1}{2}| = \tfrac{2}{\pi}\arctan(|x-x_0|/\gamma)$.  Combine it through its radius (\ref{eq:luck-to-radius}).  This is the cleanest worked example of why the exact rule is not a technicality: the closed-form path simply does not apply.
 
 \subsection{Pareto}
 \index{Pareto distribution}
@@ -77,18 +77,18 @@ Heavy-tailed power law.  Mean is finite only for $\alpha > 1$; variance only for
 
 \subsection{Mixtures}
 \index{mixture distribution}
-A mixture $f(x) = \sum_i w_i f_i(x)$ with $\sum_i w_i = 1$.  The level sets of $f$ are unions of level sets of the components and generally not convex, so the spherical-coordinates trick of chapter \ref{chap:normal} does not apply and the closed-form $z_L$ is meaningless.  Luck is computed by numerical integration or Monte~Carlo on the joint density, then read via the PIT form.  Important applied case: any distribution whose ``noise'' is actually two regimes (a low-variance regime plus an outlier component).
+A mixture $f(x) = \sum_i w_i f_i(x)$ with $\sum_i w_i = 1$.  The level sets of $f$ are not those of its components, and are generally not convex, so the spherical-coordinates trick of chapter \ref{chap:normal} does not apply and the closed-form $z_L$ is meaningless.  Luck is computed by numerical integration or Monte~Carlo on the joint density, then combined through its radius (\ref{eq:luck-to-radius}).  Important applied case: any distribution whose ``noise'' is actually two regimes (a low-variance regime plus an outlier component).
 
 \subsection{Empirical}
 \index{empirical distribution}
-Given samples $x_1,\ldots,x_n$, the empirical pmf places mass $1/n$ on each observation.  Luck of a new observation $x^*$ against the empirical distribution reduces to the rank of $x^*$ among the $x_i$ (with tie correction), so $\ell(x^*) = (\text{rank of } x^* - \tfrac{1}{2}) / n$.  This is the model-free baseline against which a model-based luck should be compared --- if a model is correct, $\ell^{\text{model}}$ and $\ell^{\text{empirical}}$ should agree to within the noise bar $\sqrt{L(1-L)/n}$.
+Given samples $x_1,\ldots,x_n$ and a model's probability $p$ for each, the luck of a new observation $x^*$ is estimated by the rank of $p(x^*)$ among the $p(x_i)$, most probable first (with tie correction): $\ell(x^*) = (\text{rank of } p(x^*) - \tfrac{1}{2}) / n$, the estimate of the chapter Computation.  The samples stand in for the sum or integral; the ordering still comes from the model.  (The empirical pmf alone, with mass $1/n$ on each observation, ties every observation at $L=\frac{1}{2}$.)  If the samples come from the model, $\ell$ agrees with $L$ to within the noise bar $\sqrt{L(1-L)/n}$.
 
 \section{Summary table}
 
-The following table consolidates the moments, density, and luck-evaluation method for each distribution.  ``Closed'' means $L(x)$ has a closed-form expression in elementary functions or standard special functions (incomplete gamma, incomplete beta).  ``cdf'' means $L(x)$ is computed by evaluating the cdf at $x$ and combining with tie correction.  ``MC/PIT'' means Monte~Carlo for $L$, then $z = \erf^{-1}(2 L - 1)$ for the $z$-luck.
+The following table consolidates the moments, density, and luck-evaluation method for each distribution.  ``Closed'' means $L(x)$ has a closed-form expression in elementary functions or standard special functions (incomplete gamma, incomplete beta).  ``cdf'' means $L(x)$ is computed by evaluating the cdf at $x$ and combining with tie correction.  ``MC'' means Monte~Carlo for $L$.
 
 \begin{table*}
-\caption[Quick reference for luck on standard distributions.][1.4\baselineskip]{Quick reference for luck on standard distributions.  ``Read $L$'' indicates whether the analyst should evaluate the cdf directly (continuous, monotone-density cases), use the closed-form tail expression (chi-square, normal), or fall back on simulation plus PIT (mixtures, multimodal).}
+\caption[Quick reference for luck on standard distributions.][1.4\baselineskip]{Quick reference for luck on standard distributions.  ``Read $L$'' indicates whether the analyst should evaluate the cdf directly (continuous, monotone-density cases), use the closed-form expression (normal) or the conjugate point (chi-square), or fall back on simulation (mixtures, multimodal).}
 \label{tab:reference}
 \small
 \begin{tabular}{lllllll}
@@ -105,11 +105,11 @@ Continuous uniform        & $[a,b]$                 & $(a+b)/2$         & $(b-a)
 Exponential$(\lambda)$    & $[0,\infty)$            & $1/\lambda$       & $1/\lambda^2$         & no           & closed \\
 Gamma$(k,\theta)$         & $(0,\infty)$            & $k\theta$         & $k\theta^2$           & via chi$^2$  & closed \\
 Normal$(\mu,\Sigma)$      & $\R^{d_f}$              & $\mu$             & $\Sigma$              & yes          & closed \\
-Chi-square$_{d_f}$        & $[0,\infty)$            & $d_f$             & $2 d_f$               & yes (asym.)  & closed \\
+Chi-square$_{d_f}$        & $[0,\infty)$            & $d_f$             & $2 d_f$               & yes (asym.)  & closed; $x^*$ \\
 Beta$(\alpha,\beta)$      & $[0,1]$                 & $\alpha/(\alpha+\beta)$ & $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ & no & closed \\
 Cauchy$(x_0,\gamma)$      & $\R$                    & undefined         & undefined             & no           & closed \\
 Pareto$(\alpha,x_m)$      & $[x_m,\infty)$          & $\alpha x_m/(\alpha-1)$ & $\frac{\alpha x_m^2}{(\alpha-1)^2(\alpha-2)}$ & no & closed \\
-Mixture                   & varies                  & $\sum w_i \mu_i$  & varies                & no           & MC/PIT \\
+Mixture                   & varies                  & $\sum w_i \mu_i$  & varies                & no           & MC \\
 Empirical                 & $\{x_1,\ldots,x_n\}$    & $\bar x$          & $s^2$                 & no           & rank + tie \\
 \bottomrule
 \end{tabular}

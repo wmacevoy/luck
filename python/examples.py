@@ -104,8 +104,10 @@ def q_normal_large(rng=None):
 # --- worked examples (main_*.sci) ----------------------------------------------
 
 def die(rng=None):
-    """main_die.sci: chi-square luck of a loaded die, and of an impossibly even one.
-    (The Scilab script used an undefined p for the expected rolls; the fair die is meant.)"""
+    """main_die.sci: luck of a loaded die's counts, and of an impossibly even one's.
+    (The Scilab script used an undefined p for the expected rolls; the fair die is meant.)
+    The counts are the outcome, so their luck is the multinomial one (exact, and its
+    chi-square cdf approximation); L[chi2](t) is the luck of the statistic alone."""
     rng = rng or np.random.default_rng(45)
     pbad = np.array([0.8, 0.9, 0.9, 0.9, 0.9, 1.0]); pbad /= pbad.sum()
     pgood = np.full(6, 1 / 6)
@@ -114,8 +116,25 @@ def die(rng=None):
     for name, rolls in (("loaded", luck.mulsamp(nsamps, nrolls, pbad, rng)),
                         ("even", np.tile((nrolls // 6) + (np.arange(6) < nrolls % 6), (nsamps, 1)))):
         x = np.sum((rolls - expected)**2 / expected, axis=1)
-        L, _ = luck.chi2luck(x, df)
-        print(f"{name}: chi2 {x.round(3)}  p-value {chi2.sf(x, df).round(4)}  L {L.round(4)}")
+        Lt, _ = luck.chi2luck(x, df)
+        print(f"{name}: chi2 {x.round(3)}  p-value {chi2.sf(x, df).round(4)}  "
+              f"L of counts {luck.mulluck(rolls, pgood).round(4)} "
+              f"(approx {luck.mulapproxluck(rolls, pgood).round(4)})  L[chi2](t) {Lt.round(4)}")
+
+
+def peas():
+    """multinomial.tex, table peas: 16 peas from a 9:3:3:1 cross, exact against approximate."""
+    p = np.array([9, 3, 3, 1]) / 16
+    x = np.array([[9, 3, 3, 1], [10, 3, 3, 0], [12, 2, 2, 0], [13, 1, 1, 1],
+                  [7, 3, 3, 3], [5, 5, 5, 1], [16, 0, 0, 0]])
+    t = np.sum((x - 16 * p)**2 / (16 * p), axis=1)
+    L = luck.mulluck(x, p)
+    with np.errstate(divide="ignore"):
+        Capprox = np.log2(chi2.cdf(t, 3)) - np.log2(chi2.sf(t, 3))
+    print(f"{len(luck.outcomes(16, 4))} outcomes")
+    for row, l, ti, c in zip(x, L, t, Capprox):
+        print(f"{tuple(int(v) for v in row)}: exact C {np.log2(l / (1 - l)):+.1f}  "
+              f"t {ti:.2f}  approximate C {c:+.1f}")
 
 
 def mn1():
@@ -261,7 +280,7 @@ def chi2_by_p():
 
 EXAMPLES = {f.__name__: f for f in (
     q_intro_coin, q_intro_coins, q_intro_coin_exp, q_normal_coin, q_normal_coins, q_normal_exp,
-    q_normal_large, die, mn1, mn2, mul1, mul3, genetic, coin, stirling_coins, normal_approx, chi2_by_p)}
+    q_normal_large, die, peas, mn1, mn2, mul1, mul3, genetic, coin, stirling_coins, normal_approx, chi2_by_p)}
 
 
 def main(argv):
