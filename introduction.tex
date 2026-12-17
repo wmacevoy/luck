@@ -291,18 +291,26 @@ L[{\cal N}_{1d}(\cdot;\mu,\sigma^2)](x)=\erf \left|\frac{x-\mu}{\sqrt{2} \sigma}
 
 \item \label{q:intro-rgd-1} In {\em Rosencrantz and Guildenstern Are Dead}, Guildenstern tosses 85 heads in a row at the beginning of the play.  Taken as a sequence of fair coin tosses, why is Guildenstern's luck 1/2?
 
-\item \label{q:intro-rgd-2} Now instead look at the probabilities that the number of heads are as sampled (this generally involves the bionomial distribution but the reported outcome is the simplest case).  Show in this case Guildenstern is insanely lucky:
+\item \label{q:intro-rgd-2} Now instead look at the probabilities that the number of heads are as sampled (this generally involves the binomial distribution but the reported outcome is the simplest case).  Show in this case Guildenstern is insanely lucky:
   \begin{equation*}
   L=1-2^{-85} \approx 1-2.585\times 10^{-26}
   \end{equation*}
+
+\item \label{q:intro-coin-luck-max} Find the coin-luck $C$ (\ref{eq:coin-luck}) of each outcome in problems \ref{q:intro-coin-max} and \ref{q:intro-coin-max-3}.  Which outcome is the most surprising, and in which direction?
+
+\item \label{q:intro-rgd-coin} What is Guildenstern's coin-luck in problems \ref{q:intro-rgd-1} and \ref{q:intro-rgd-2}?
+
+\item \label{q:intro-coin-p} A study reports a one-sided $p<0.05$, that is $L>0.95$.  What coin-luck is that?  Would four heads in a row convince you that a coin is unfair?  Would thirty?  What coin-luck is a two-sided $p<0.05$?
+
+\item \label{q:intro-coin-typical} Toss $n$ fair coins and count the heads.  Show that exactly $n/2$ heads has $C<0$, and find about how many tosses it takes for exactly $n/2$ heads to read $C=-10$: ten coins too typical.  (Hint: $p(n/2) \approx \sqrt{2/(\pi n)}$ for large $n$.)
 \end{enumerate}
 
 \section{Solutions}
 
 \begin{itemize}
   \item A\ref{q:intro-treasure} The probability of finding a lost treasure is small, and other possibilities are much more likely, adding in all these more likely probabilities together before accounting for the unlikely cases of finding treasure would lead to $L \approx 1$. Other cases where the ``winning'' scenario is also the least likely fit this, such as hitting every green light on a random commute through a city.
-  \item A\ref{q:intro-bus} The probability of getting to the desired destination on time and unharmed is the most likely outcome in a well-functioning city. It would be typically unlikely to have a breakdown.  In this value-free definition of luck, having the bus break down would be called lucky ($L \approx 1$) because such an outcome is unlikely, just like finding treasure in the previous example. Other scenarious where ``losing'' is unlikely would be like this, for example to be diagnosed with an unusual disease.
-  \item A\ref{q:intro-password} A typical unlucky password would be ``abc123'', and a typical lucky one would be ``713897303aabed4eb501c6b9af18cc''.  Even though the probabiilty of choosing ``abc123'' is small, there are many other choices which have even smaller probabilities. While for the ``713\ldots'' case there are many passwords that are more likely to be used, hence $L \approx 1$.
+  \item A\ref{q:intro-bus} The probability of getting to the desired destination on time and unharmed is the most likely outcome in a well-functioning city. It would be typically unlikely to have a breakdown.  In this value-free definition of luck, having the bus break down would be called lucky ($L \approx 1$) because such an outcome is unlikely, just like finding treasure in the previous example. Other scenarios where ``losing'' is unlikely would be like this, for example to be diagnosed with an unusual disease.
+  \item A\ref{q:intro-password} A typical unlucky password would be ``abc123'', and a typical lucky one would be ``713897303aabed4eb501c6b9af18cc''.  Even though the probability of choosing ``abc123'' is small, there are many other choices which have even smaller probabilities. While for the ``713\ldots'' case there are many passwords that are more likely to be used, hence $L \approx 1$.
 \item A\ref{q:intro-coin-max} The domain is $\{0,1\}$, the two possible values of the maximum, with $p(1)=\frac{3}{4}$ and $p(0)=\frac{1}{4}$, in decreasing order of probability.  So $L(1)=\frac{1}{2} p(1) = \frac{1}{2} \cdot \frac{3}{4} = \frac{3}{8}$, and $L(0)=p(1)+\frac{1}{2} p(0) = \frac{3}{4} + \frac{1}{2} \cdot \frac{1}{4} = \frac{7}{8}$.
 \item A\ref{q:intro-coin-max-3} For a single trial, the probability for a maximum of $m$ is
 \begin{equation}
@@ -311,7 +319,7 @@ L[{\cal N}_{1d}(\cdot;\mu,\sigma^2)](x)=\erf \left|\frac{x-\mu}{\sqrt{2} \sigma}
            1/4& \text{ if } m = 0
          \end{cases}
 \end{equation}
-The probabilities for three independent trials are given by product of likelyhoods of the outcome of each trial: $p_3(m_1,m_2,m_3)=p_1(m_1) \cdot p_1(m_2) \cdot p_1(m_3)$, the rest is applying definitions:
+The probabilities for three independent trials are given by product of likelihoods of the outcome of each trial: $p_3(m_1,m_2,m_3)=p_1(m_1) \cdot p_1(m_2) \cdot p_1(m_3)$, the rest is applying definitions:
   
 \begin{align*}
 &L((1,1,1))=\frac{27}{128} \approx 0.2109 \,,\\
@@ -324,16 +332,24 @@ The probabilities for three independent trials are given by product of likelyhoo
 
 \item A\ref{q:intro-coin-human-test} The luck of the outcome depends on the specific sequence generated. However, the luck is typically not near $\frac{1}{2}$ because humans are typically bad at making uniformly random numbers.
 
-\item A\ref{q:intro-exp} The luck of the exponential distribution is given by:
+\item A\ref{q:intro-exp} The density decreases with $x$, so the outcomes more probable than $x$ are $\Omega(x)=[0,x)$, and $|\omega(x)|=0$.  The luck is
 \begin{align*}
-L(x) &= \int_x^\infty \lambda \exp(-\lambda y) \, dy \
-&= \exp(-\lambda x) ,,
+L(x) &= \int_0^x \lambda \exp(-\lambda y) \, dy \\
+&= 1-\exp(-\lambda x) \,,
 \end{align*}
-so the luck of an outcome $x$ is $\exp(-\lambda x)$.
+so a large $x$ is lucky.
 
 \item A\ref{q:intro-rgd-1} Taken as a sequence of fair coin tosses, the probability of getting 85 heads in a row is $(1/2)^{85}$, which is a very small probability. However, the probability of getting any specific sequence of 85 coin tosses is also $(1/2)^{85}$, so the luck of getting this specific sequence is neither lucky nor unlucky.
 
 \item A\ref{q:intro-rgd-2} When looking at number of heads, getting $0$ or $85$ heads out of $85$ trials are the two most unlikely outcomes with $p(0)=p(85)=(\frac{1}{2})^{85}$. Since the probabilities add to $1$, the sum of all the more likely outcomes must be $p(\Omega)=1-2^{-84}$ (just omitting these two cases).  Adding $\frac{1}{2}$ of the sum of these last two cases gives $L(0)=L(85)=1-2^{-84}+2^{-85}=1-2^{-85}\approx 1-2.585\times 10^{-26}$.
+
+\item A\ref{q:intro-coin-luck-max} For one trial, $C(1)=\log_2\frac{3/8}{5/8}=\log_2\frac{3}{5} \approx -0.74$ and $C(0)=\log_2 7 \approx +2.81$.  For three trials, $C((1,1,1))=\log_2\frac{27}{101} \approx -1.90$, one zero gives $\log_2\frac{81}{47} \approx +0.79$, two zeros give $\log_2\frac{117}{11} \approx +3.41$, and $C((0,0,0))=\log_2 127 \approx +6.99$.  The most surprising is $(0,0,0)$, on the lucky side: about as surprising as seven heads in a row.  No outcome is unlucky by more than two coins, because the most probable outcome has $p=\frac{27}{64}$, so no outcome has $L$ below $\frac{27}{128}$.
+
+\item A\ref{q:intro-rgd-coin} Read as a sequence (problem \ref{q:intro-rgd-1}), $L=\frac{1}{2}$ and $C=0$: nothing to see.  Read as a number of heads (problem \ref{q:intro-rgd-2}), $L=1-2^{-85}$ and $C=\log_2(2^{85}-1) \approx 85.0$: eighty-five heads in a row reads as eighty-five coins.  The same tosses read differently under the two models; which one to read is part of the model.
+
+\item A\ref{q:intro-coin-p} $L>0.95$ is $C>\log_2 19 \approx 4.2$, a little more surprising than four heads in a row.  Few people would call a coin unfair after four heads in a row; nearly everyone would after thirty, which is about one in a billion.  For two-sided, $\Prob(|C| \geq c)=2/(1+2^c)=0.05$ gives $|C| \geq \log_2 39 \approx 5.3$.  Where to draw the line is an opinion; coin-luck makes it easy to say what the line means.
+
+\item A\ref{q:intro-coin-typical} Exactly $n/2$ heads is the single most probable count, so $\Omega(n/2)$ is empty, $L=\frac{1}{2}p(n/2) < \frac{1}{2}$, and $C<0$.  $C=-10$ needs $L=\frac{1}{1025}$, so $p(n/2)=\frac{2}{1025}$ and $n \approx \frac{2}{\pi}\left(\frac{1025}{2}\right)^2 \approx 167{,}000$ (exactly, the first even $n$ is $167{,}212$).  Each further coin of unluck takes about four times as many tosses: deep unluck needs a large space.
 
 \end{itemize}
 
