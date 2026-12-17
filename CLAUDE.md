@@ -26,6 +26,8 @@ Changes to a definition usually need to be reflected in more than one of those b
 
 One toolchain everywhere: `pixi.toml` (tectonic, python, make), the same pattern as the `finite-mind` repo.
 
+`pixi.lock` is local and untracked (Warren, 2026-12-17): different hardware pins different versions, so each machine resolves its own. Don't commit it or remove it from `.gitignore`.
+
 ```
 ./build.sh                 # pixi + tectonic: main and wild (make all)
 ./build.sh main slides     # targets: main, wild, slides, snart, figures
