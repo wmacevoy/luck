@@ -14,7 +14,7 @@ from math import comb, sqrt
 
 import numpy as np
 from scipy.special import erf, erfc, gammaln
-from scipy.stats import chi2
+from scipy.stats import binom, chi2
 
 import luck
 
@@ -65,11 +65,15 @@ def _coin_moments():
 
 def _normal_coins(m):
     mu, sigma = _coin_moments()
-    zl = (m - mu) / sigma - sqrt(0.5)
+    zl = np.abs(m - mu) / sigma - sqrt(0.5)       # z-luck is a radius less the shell radius
     for i, z in enumerate(zl, 1):
         print(f"zl({i})={z:f}")
     total = np.sqrt(np.sum((zl + sqrt(0.5))**2)) - sqrt(len(m) - 0.5)
     print(f"zl(total)={total:f}\ntotal normal luck={0.5 * (1 + erf(total)):f}")
+    # the coin is not normal, so compare with the exact luck of the number of zeros
+    n, zeros = len(m), int(np.sum(np.asarray(m) == 0))
+    L = luck_table(binom.pmf(np.arange(n + 1), n, 1 / 4))[zeros][2]
+    print(f"zeros={zeros} of {n}: exact luck of the count={float(L):f}")
 
 
 def q_normal_coin():
@@ -92,9 +96,10 @@ def q_normal_exp():
 
 
 def q_normal_large(rng=None):
-    """q-normal-large.sci: 1000 draws each from N(1, 1) and N(1.1, 1.1^2), read in both models."""
+    """q-normal-large.sci: 10,000 draws each from N(1, 1) and N(1.1, 1.1^2), read in both models
+    (normal.tex, the last exercise; the Scilab script used 1000)."""
     rng = rng or np.random.default_rng(1000)
-    mu, sigma, n = [1.0, 1.1], [1.0, 1.1], 1000
+    mu, sigma, n = [1.0, 1.1], [1.0, 1.1], 10_000
     draws = [rng.normal(mu[i], sigma[i], n) for i in range(2)]
     zl = np.array([[np.sqrt(np.sum(((d - mu[j]) / sigma[j])**2)) - sqrt(n - 0.5) for j in range(2)] for d in draws])
     print("z-luck (rows: data from model 1, 2; columns: read in model 1, 2)\n", zl.round(3))
