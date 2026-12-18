@@ -2,7 +2,7 @@
 
 This chapter is a compact reference for the distributions that arise most often when evaluating luck.  Each entry lists the density (PMF or PDF), the support, the first two moments, and a one-line note on how $L(x)$ is computed in practice.  Distributions already developed in their own chapters --- normal, chi-square, multinomial --- are summarised briefly and cross-referenced.
 
-A note on the two ways to read luck.  When the cdf is closed-form, the luck $L(x)$ is closed-form as well: $L(x) = F(x)$ for distributions whose density only decreases, and $L(x) = 2|F(x) - \tfrac{1}{2}|$ for distributions whose density is unimodal and symmetric about the mean.  When neither holds, compute $L$ by simulation or numerical integration.  Any luck, however it was computed, combines with others through its radius $R$ (\ref{eq:luck-to-radius}), as in ``\nameref{sec:combine-exact}'' (page~\pageref{sec:combine-exact}).  The closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \sqrt{d_f - 1/2}$ from chapter \ref{chap:normal} is the right tool only when the asymptotic-normality hypothesis of theorem \ref{thm:zluck-clt} holds.
+A note on the two ways to read luck.  When the cdf is closed-form, the luck $L(x)$ is closed-form as well: $L(x) = F(x)$ for distributions whose density strictly decreases, and $L(x) = 2|F(x) - \tfrac{1}{2}|$ for distributions whose density is symmetric about the mean and strictly decreases away from it.  (Where a density is flat on a set with probability, its outcomes are tied, and the $\frac{1}{2}|\omega|$ term returns.)  When neither holds, compute $L$ by simulation or numerical integration.  Any luck, however it was computed, combines with others through its radius $R$ (\ref{eq:luck-to-radius}), as in ``\nameref{sec:combine-exact}'' (page~\pageref{sec:combine-exact}).  The closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \rho_{d_f}$ from chapter \ref{chap:normal} is the right tool only when the asymptotic-normality hypothesis of theorem \ref{thm:zluck-clt} holds.
 
 \section{Discrete distributions}
 
@@ -51,7 +51,7 @@ Mean $k\theta$, variance $k\theta^2$.  For $k > 1$ the density is unimodal at $x
 \subsection{Normal}
 \index{normal distribution}
 \marginnote{See chapter \ref{chap:normal}.}
-Multivariate normal $f(x;\mu,\Sigma)$.  Mean $\mu$, covariance $\Sigma$.  Luck via the change of variable $z = \Sigma^{-1/2}(x - \mu)$, $R = |z|$, giving $L = \gamma(d_f/2, R^2/2)/\Gamma(d_f/2)$.  Approximation $L \approx \tfrac{1}{2}[1 + \erf(R - \sqrt{d_f - 1/2})]$ is the closed-form $z_L$.  Combine via (\ref{eq:zl-combine-n}).
+Multivariate normal $f(x;\mu,\Sigma)$.  Mean $\mu$, covariance $\Sigma$.  Luck via the change of variable $z = \Sigma^{-1/2}(x - \mu)$, $R = |z|$, giving $L = \gamma(d_f/2, R^2/2)/\Gamma(d_f/2)$.  Approximation $L \approx \tfrac{1}{2}[1 + \erf(R - \rho_{d_f})]$ is the closed-form $z_L$.  Combine via (\ref{eq:zl-combine-n}).
 
 \subsection{Chi-square}
 \index{chi-square distribution}
@@ -66,7 +66,7 @@ Mean $\alpha/(\alpha+\beta)$, variance $\alpha\beta / [(\alpha+\beta)^2(\alpha+\
 \subsection{Cauchy}
 \index{Cauchy distribution}
 \marginnote{$f(x;x_0,\gamma) = \frac{1}{\pi\gamma}\cdot\frac{\gamma^2}{(x-x_0)^2 + \gamma^2}$.}
-No finite mean, no finite variance --- the closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \sqrt{d_f - 1/2}$ is undefined.  Luck is nevertheless well-defined: the density is symmetric and unimodal at $x_0$, the cdf is $F(x) = \tfrac{1}{\pi}\arctan((x-x_0)/\gamma) + \tfrac{1}{2}$, so $L(x) = 2|F(x) - \tfrac{1}{2}| = \tfrac{2}{\pi}\arctan(|x-x_0|/\gamma)$.  Combine it through its radius (\ref{eq:luck-to-radius}).  This is the cleanest worked example of why the exact rule is not a technicality: the closed-form path simply does not apply.
+No finite mean, no finite variance --- the closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \rho_{d_f}$ is undefined.  Luck is nevertheless well-defined: the density is symmetric and unimodal at $x_0$, the cdf is $F(x) = \tfrac{1}{\pi}\arctan((x-x_0)/\gamma) + \tfrac{1}{2}$, so $L(x) = 2|F(x) - \tfrac{1}{2}| = \tfrac{2}{\pi}\arctan(|x-x_0|/\gamma)$.  Combine it through its radius (\ref{eq:luck-to-radius}).  This is the cleanest worked example of why the exact rule is not a technicality: the closed-form path simply does not apply.
 
 \subsection{Pareto}
 \index{Pareto distribution}
@@ -81,7 +81,7 @@ A mixture $f(x) = \sum_i w_i f_i(x)$ with $\sum_i w_i = 1$.  The level sets of $
 
 \subsection{Empirical}
 \index{empirical distribution}
-Given samples $x_1,\ldots,x_n$ and a model's probability $p$ for each, the luck of a new observation $x^*$ is estimated by the rank of $p(x^*)$ among the $p(x_i)$, most probable first (with tie correction): $\ell(x^*) = (\text{rank of } p(x^*) - \tfrac{1}{2}) / n$, the estimate of the chapter Computation.  The samples stand in for the sum or integral; the ordering still comes from the model.  (The empirical pmf alone, with mass $1/n$ on each observation, ties every observation at $L=\frac{1}{2}$.)  If the samples come from the model, $\ell$ agrees with $L$ to within the noise bar $\sqrt{L(1-L)/n}$.
+Given samples $x_1,\ldots,x_n$ and a model's probability $p$ for each, the luck of a new observation $x^*$ is estimated by counting the samples the model calls more probable, and half of those it calls equally probable: $\ell(x^*) = \left[\#\{i: p(x_i)>p(x^*)\} + \tfrac{1}{2}\#\{i: p(x_i)=p(x^*)\}\right]/n$, the estimate of the chapter Computation.  The samples stand in for the sum or integral; the ordering still comes from the model.  (The empirical pmf alone, with mass $1/n$ on each of $n$ distinct observations, ties every observation at $L=\frac{1}{2}$.)  If the samples come from the model, $\ell$ agrees with $L$ to within the noise bar $\sqrt{L(1-L)/n}$.
 
 \section{Summary table}
 

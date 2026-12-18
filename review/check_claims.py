@@ -9,7 +9,7 @@ printed HOLDS or FAILS, and what was observed.  `expect` records what
 review/README.md says about that claim; the script exits nonzero if an
 observation disagrees with the review, so the review cannot drift from the
 checks.  Checks F1 to Q3 are of the text at commit 6c98f53, before the repairs;
-checks E1 to E9 are of the numbers and statements the repairs added.  Exact arithmetic (fractions) is used where the claim is exact; fixed
+checks E1 to E10 are of the numbers and statements the repairs added.  Exact arithmetic (fractions) is used where the claim is exact; fixed
 seeds everywhere else.  Nothing here edits the book.
 """
 
@@ -697,6 +697,20 @@ def repairs():
     check("E9", where + ", wild/chi2.tex", "t = 90 is too good on 150 degrees of freedom, "
           "ordinary on 90, far too bad on 40", cs[0] < -10 and abs(cs[1]) < 1 and cs[2] > 10,
           "C = " + ", ".join(f"{c:+.1f}" for c in cs))
+
+    # normal.tex 'How to combine': an exponential is a radius in two dimensions
+    lam, xs = np.array([0.5, 2.0, 1.0]), np.array([1.3, 0.2, 4.0])
+    ok = np.allclose(chi2.cdf(2 * lam * xs, 2), 1 - np.exp(-lam * xs))
+    from scipy.stats import gamma
+    ok &= abs(chi2.cdf(np.sum(2 * lam * xs), 6) - gamma.cdf(np.sum(lam * xs), 3)) < 1e-12
+    d1 = [chi2.cdf(2 * chi2.ppf(1 - math.exp(-v), 1), 2) for v in (0.01, 1.0, 5.0)]
+    joint = [gamma.cdf(2 * v, 2) for v in (0.01, 1.0, 5.0)]
+    cc = lambda L: math.log2(L / (1 - L))
+    check("E10", where + ", normal.tex How to combine", "exponential: L = CDF[chi2_2](2 lambda x), "
+          "so d = 2 combines to the luck of the outcomes together", ok,
+          "two unit exponentials at (x,x), x = 0.01, 1, 5: joint C = "
+          + ", ".join(f"{cc(v):+.2f}" for v in joint) + "; with d = 1 each C = "
+          + ", ".join(f"{cc(v):+.2f}" for v in d1))
 
 
 def main():

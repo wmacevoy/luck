@@ -37,6 +37,14 @@ be recalibrated); and Wild's chapter reports `C` and `d_f` in place of an effect
 Checks E8–E9 cover the numbers involved. File-and-line references in the findings below are to the
 text before any of this.
 
+**2026-12-18.** OpenAI Codex then reviewed the branch independently (23 findings; it confirmed the
+new proofs, the peas table and the die exercises). The agreed fixes are in: "Best of luck" notes
+that zero-probability outcomes are fixed by the order, not the distances; "Two tools" no longer
+says "only"; the randomness chapter states how far its price of looking falls short; and Wild's
+mortgage, dice, orienteering and climate chapters were corrected. The Normal chapter also gained
+the shell radius `ρ_d`, an arrow on the vector `z_L`, and "How to combine" (closed form, with a
+direction, numerically, or `d = 1`). Check E10 covers the exponential case.
+
 ## Verdict
 
 The core of the book is sound. Every theorem in `proofs.tex` that has a proof is **true as stated

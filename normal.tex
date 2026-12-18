@@ -73,6 +73,15 @@ This result has a number of important consequences.  The first is insight into t
     |\Sigma^{-1/2}(x-\mu)|=\sqrt{d_f-1/2} \,.
   \end{equation*}
 \end{quote}
+\begin{definition}{Shell radius $\rho_d$.}
+\index{shell radius $\rho_d$}
+The radius of that shell comes up in every formula that follows, so it gets a name:
+\begin{equation}
+\label{eq:shell-radius}
+\rho_d=\sqrt{d-\frac{1}{2}} \,.
+\end{equation}
+It is where the radius of a $d$-dimensional normal outcome is centered.
+\end{definition}
 Philosophically, this means nobody should be surprised about not precisely reaching their goals.  If you have enough dimensions to your life to be interesting, you would be very unlucky to be close to the mark on each of them.
 
 \begin{example}{Large $d_f$ normal luck.}
@@ -93,20 +102,22 @@ We can also use (\ref{eq:normal-luck-approx}) to disprove an observation came fr
 \subsection{Creating Normal Luck}
 Since luck is as uniform as possible, inverting (\ref{eq:luck-normal}) creates a distribution that is as normal as possible as follows:
 \begin{itemize}
-\item Compute $z_N(x)=\Sigma^{-1/2}(x-\mu)$ the normal z-value.
+\item Compute $z_N(x)=\Sigma^{-1/2}(x-\mu)$, the normal z-value, a vector, and its radius $R_N(x)=|z_N(x)|$.
 \item Compute $L(x)$ for the given distribution. This is discussed in other chapters, including how to estimate this from a sample.
-\item Compute $R(x)$ from inverting (\ref{eq:luck-normal}) for $R$.
-\item Scale $|z|$ to match $R(x)$: $z_L(x)=\frac{R(x)}{|z_N(x)|}\cdot z_N(x).$
+\item Compute the luck radius $R_L(x)$ by inverting (\ref{eq:luck-normal}) for $R$.
+\item Scale $z_N$ to that radius: $\vec{z}_L(x)=\frac{R_L(x)}{R_N(x)}\cdot z_N(x).$
 \end{itemize}
 By construction, up to errors of $O(|\omega(x)|^2)$, which is zero or almost zero for many practical applications, the distribution recovers the same moments and mean. A nice bound on $|\omega(x)|$ comes from $z$ itself: $|\omega(x)|\leq 2 \min(L,1-L)$.
+
+The construction keeps two things from $x$: its luck, which sets the radius, and its direction $z_N(x)/R_N(x)$.  The radius is exact: since luck is uniform, $|\vec{z}_L|=R_L(x)$ is distributed as the radius of a $d_f$-dimensional normal outcome.  Whatever is lost is lost in the direction.  A normal outcome's direction is uniform on the sphere and independent of its radius, so $\vec{z}_L$ is exactly normal when, and only when, $z_N/R_N$ is uniform on the sphere and independent of the luck.  Where the directions crowd toward some part of the sphere, or lean with the luck, the sphere is distorted, and $\vec{z}_L$ is normal in its radius only.\marginnote{The radius is all that combining needs (``\nameref{sec:combine-exact}'', page~\pageref{sec:combine-exact}).  The direction is what says the radius has $d_f$ dimensions to live in.}
 
 \subsection{Combining Normal Luck}
 The approximate result (\ref{eq:normal-luck-approx}) leads to a rule for combining (normal) luck:  Suppose there are two independent normal distributions parametrized by $\mu^{(x)}$ , $\Sigma^{(x)}$ of dimension $n_x$, and $\mu^{(y)}$, $\Sigma^{(y)}$ of dimension $n_y$.  What is the luck of a single combined observation $(x,y)$?
 \begin{align}
-L(x,y) &\approx \frac{1}{2}\left[1+\erf(\sqrt{R_x(x)^2+R_y(y)^2}-\sqrt{d_{fx}+d_{fy}-\frac{1}{2}}) \right] \,,
+L(x,y) &\approx \frac{1}{2}\left[1+\erf(\sqrt{R_x(x)^2+R_y(y)^2}-\rho_{n_x+n_y}) \right] \,,
 \intertext{where}
-R_x(x) &= \left|\sqrt{\left(\Sigma^{(x)}\right)^{-1}} \left(x-\mu^{(x)}\right)\right| \approx \erf^{-1}(2L_x -1)+\sqrt{n_x-\frac{1}{2}} \,, \\
-R_y(y) &= \left|\sqrt{\left(\Sigma^{(y)}\right)^{-1}} \left(y-\mu^{(y)}\right)\right| \approx \erf^{-1}(2L_y -1)+\sqrt{n_y-\frac{1}{2}} \,.
+R_x(x) &= \left|\sqrt{\left(\Sigma^{(x)}\right)^{-1}} \left(x-\mu^{(x)}\right)\right| \approx \erf^{-1}(2L_x -1)+\rho_{n_x} \,, \\
+R_y(y) &= \left|\sqrt{\left(\Sigma^{(y)}\right)^{-1}} \left(y-\mu^{(y)}\right)\right| \approx \erf^{-1}(2L_y -1)+\rho_{n_y} \,.
 \end{align}
 The approximate inversion on the right is fine near typical luck, but not in the tails; ``\nameref{sec:combine-exact}'' (page~\pageref{sec:combine-exact}) gives the exact rule.
 
@@ -115,19 +126,23 @@ The approximations above, which in the limit are exact, lead to the following na
 \marginnote{In Python, \texttt{zluck} (figure~\ref{fig:zluck}, page~\pageref{fig:zluck}).}
 \begin{equation}
 \index{$z$-luck $z_L$ ! definition}
-z_L = \left|\sqrt{\Sigma^{-1}} (x-\mu)\right|-\sqrt{d_f-\frac{1}{2}} \,.
+z_L = R_N-\rho_{d_f} = \left|\sqrt{\Sigma^{-1}} (x-\mu)\right|-\sqrt{d_f-\frac{1}{2}} \,.
 \label{eq:luck-adjusted-z-score}
 \end{equation}
 \end{definition}
+
+$z_L$ is a single number: how far the outcome's radius is from the shell, outside it ($z_L>0$) or inside ($z_L<0$).  It is not the vector $\vec{z}_L$ of Creating Normal Luck, but the two are tied through the radius.  A $z$-luck is always a radius less the shell radius,
+\begin{equation}
+\label{eq:zl-radius}
+z_L = R-\rho_{d_f} \,, \qquad R = z_L+\rho_{d_f} \,,
+\end{equation}
+and that shift is exact.  What can be approximate is the radius.  The definition uses $R_N$, which needs only a mean and a covariance.  The luck radius $R_L=|\vec{z}_L|$ needs the luck, and is exact for any model.  For a normal model they are the same number; otherwise $R_N$ stands in for $R_L$.  The other approximation in this section is reading a luck back from $z_L$ with $L_N$ below.
 
 The $z$-luck values from two independent experiments $A$ and $B$ can be combined into one overall score with:
 \begin{equation}
 \index{$z$-luck $z_L$ ! combine $A \times B$}
 \label{eq:zl-combine}
-\begin{split}
-z_L^{A \times B}=&\sqrt{\left(z_L^A+\sqrt{d_f^A-\frac{1}{2}}\right)^2+\left(z_L^B+\sqrt{d_f^B-\frac{1}{2}}\right)^2}\\
-&-\sqrt{d_f^A+d_f^B-\frac{1}{2}} \,,
-\end{split}
+z_L^{A \times B}=\sqrt{\left(z_L^A+\rho_{d_f^A}\right)^2+\left(z_L^B+\rho_{d_f^B}\right)^2}-\rho_{d_f^A+d_f^B} \,,
 \end{equation}
 and
 \begin{equation}
@@ -138,10 +153,7 @@ Similarly, $n$ repeated independent experiments $A$ can be combined with
 \begin{equation}
 \index{$z$-luck $z_L$ ! combine $A^n$}
   \label{eq:zl-combine-n}
-\begin{split}
-z_L^{A^n}=&\sqrt{\sum_{k=1}^{n}{\left(z_L^{A_k}+\sqrt{d_f^A-\frac{1}{2}}\right)^2}} \\
-         &-\sqrt{n\cdot d_f^A - \frac{1}{2}} \,,
-\end{split}
+z_L^{A^n}=\sqrt{\sum_{k=1}^{n}{\left(z_L^{A_k}+\rho_{d_f^A}\right)^2}}-\rho_{n\cdot d_f^A} \,,
 \end{equation}
 and
 \begin{equation}
@@ -158,7 +170,7 @@ L_N = \frac{1}{2}\left[1+\erf(z_L)\right] \,.
 
 If the distribution is in fact normal, the luck can be computed exactly via,
 \begin{equation}
-L=\frac{\gamma(\frac{d_f}{2},\frac{1}{2}(z_L+\sqrt{d_f-\frac{1}{2}})^2)}{\Gamma(d_f/2)} \,.
+L=\frac{\gamma(\frac{d_f}{2},\frac{1}{2}(z_L+\rho_{d_f})^2)}{\Gamma(d_f/2)} \,.
 \end{equation}
 There is less than a $0.01$ difference between $L_N$ and $L$ for $d_f \geq 22$.
 
@@ -179,9 +191,26 @@ So $R_k^2$ is the $L_k$ quantile of $\rchi^2_{d_k}$; for $d_k=1$, $R_k=\sqrt{2}\
 \index{luck $L$ ! combining (exact)}
 R^2=\sum_k R_k^2 \,,\qquad d_f=\sum_k d_k \,,\qquad L=\frac{\gamma(d_f/2,R^2/2)}{\Gamma(d_f/2)} \,.
 \end{equation}
-This is the same computation as (\ref{eq:zl-combine-n}), since $z_L^{(k)}+\sqrt{d_k-\frac{1}{2}}$ is just $R_k$, and $z_L=R-\sqrt{d_f-\frac{1}{2}}$ is still its summary.  The only approximation is reading $L$ back from $z_L$ with $L_N$.
+This is the same computation as (\ref{eq:zl-combine-n}), with the luck radius in place of $R_N$.  Here the $z$-luck is defined from the vector $\vec{z}_L$ of Creating Normal Luck, whose length is the luck radius:
+\begin{equation}
+\label{eq:zl-exact}
+\index{$z$-luck $z_L$ ! definition (exact)}
+z_L = |\vec{z}_L|-\rho_{d_f} \,.
+\end{equation}
+For a normal model this is the $z_L$ of (\ref{eq:luck-adjusted-z-score}); for any other it is the exact one, and (\ref{eq:luck-adjusted-z-score}) its approximation.  The only approximation left is reading $L$ back from $z_L$ with $L_N$.
 
-\paragraph{What to publish.}  Publish the coin-luck $C$ (``\nameref{sec:coin-luck}'', page~\pageref{sec:coin-luck}) and $d_f$.  $C$ is for every reader: it is centered on ordinary, so its size is the surprise, in either tail.  $C$ and $d_f$ together are for the next study: they give back $L$, and so the radius $R$ of (\ref{eq:luck-to-radius}), which is all the combination needs.\marginnote{Recover $R$ from whichever of $L$ and $1-L$ is small, as in ``Working in the tails'' below.}  $R^2$ itself, the $\rchi^2$ statistic, is hard to read: an ordinary value is not near zero but near $d_f$, out on the shell, so it means nothing without $d_f$ and a feel for the shell.  $C$ alone cannot be combined, because it has dropped $d_f$.  When the model itself may be revised, keep the vector $z_N=\Sigma^{-1/2}(x-\mu)$ as well: it keeps each direction, so $\mu$ and $\Sigma$ can be recalibrated from it; a luck cannot be.
+\paragraph{How to combine.}  There are four ways, in order of how much of the model they use.
+\begin{itemize}
+\item \emph{In closed form}, where the luck of the outcomes taken together has one.  Normal experiments do: their dimensions add, and (\ref{eq:luck-combine-exact}) is the luck of the combined outcome itself.  So do exponential ones.  An exponential outcome $x$ with rate $\lambda$ has luck $1-e^{-\lambda x}$, which is the luck of a two-dimensional normal outcome at $R^2=2\lambda x$.  So an exponential experiment has $d_k=2$ and $R_k^2=2\lambda_k x_k$, with nothing to invert, and again (\ref{eq:luck-combine-exact}) is the luck of the outcomes taken together.
+\item \emph{With a direction.}  The model has a normal z-value $z_N$ in $d_k$ dimensions, and its direction $z_N/|z_N|$ is uniform on the sphere (uniform enough) and independent of the luck.  Then $\vec{z}_L$ is a normal outcome in $d_k$ dimensions, the shell means there what it means for a normal model, and the $z$-lucks combine with that $d_k$.  Counts in $n$ bins are the usual case, with $d_k=n-1$.
+\item \emph{Numerically.}  The outcomes taken together are one outcome of one larger model, and its luck can be estimated like any other, by sampling that model (the chapter Computation).  This needs every experiment's model, and gives the luck of the whole directly, with no dimension to choose.
+\item \emph{With $d_k=1$.}  When all there is of an experiment is its luck --- from a simulation, a rank, a model that is opaque or has no geometry of its own --- a luck is one number, and the only dimension it can keep is one.  This form always applies, and is always exactly uniform under the model (up to ties).
+\end{itemize}
+The first and third give the luck of the original outcomes taken together.  The second and fourth combine the normal outcomes the experiments were translated into: exactly uniform under the model, and close to the luck of the originals, but not the same number.  Whichever is used, the way of combining and each $d_k$ are part of the reading, written down before the luck is read.
+
+\paragraph{Long tails.}  Normal models are correctly faulted for missing long tails: where far outcomes are more common than a normal curve allows, a radius taken from the mean and covariance, $R_N$, reads them as much luckier than they are.  The exact version has no such fault.  Its radius comes from the luck, and the luck from the model itself, long tails included; nothing is lost in the translation.
+
+\paragraph{What to publish.}  Publish the coin-luck $C$ (``\nameref{sec:coin-luck}'', page~\pageref{sec:coin-luck}) and $d_f$.  $C$ is for every reader: it is centered on ordinary, so its size is the surprise, in either tail.  $C$ and $d_f$ together are for the next study: they give back $L$, and so the radius $R$ of (\ref{eq:luck-to-radius}), which is all the combination needs.\marginnote{Recover $R$ from whichever of $L$ and $1-L$ is small, as in ``Working in the tails'' below.}  $R^2$ itself, the $\rchi^2$ statistic, is hard to read: an ordinary value is not near zero but near $d_f$, out on the shell, so it means nothing without $d_f$ and a feel for the shell.  $C$ alone cannot be combined, because it has dropped $d_f$.  When the model itself may be revised, keep the observation as well, or the vector $z_N=\Sigma^{-1/2}(x-\mu)$ together with the $\mu$ and $\Sigma$ it was computed from: these keep each direction, so the model can be recalibrated from them; a luck cannot be.
 
 Each experiment keeps its own direction.  A lucky experiment has a large $R_k$ and pushes the combination outward.  An unlucky one has $R_k$ near $0$ and pulls the combination back toward typical, so an occasional experiment that ``hurts'' is an expected outcome, not an error.  Many unlucky experiments make the combination unlucky --- too typical to be chance --- just as many lucky ones make it lucky.
 
@@ -189,7 +218,7 @@ Each experiment keeps its own direction.  A lucky experiment has a large $R_k$ a
 
 \paragraph{Working in the tails.}  The combination is exact, but the arithmetic around it is easy to get wrong exactly where the evidence is, deep in a tail.
 \begin{itemize}
-\item \emph{Translate with the exact inverse.}  $\erf^{-1}(2L_k-1)$, the inverse of $L_N$, is not $z_L$.  It is a signed deviate that can fall below $-\sqrt{d_k-\frac{1}{2}}$, where no radius exists, and squaring it in (\ref{eq:zl-combine-n}) turns an unlucky experiment into a lucky one.  For $L_k=0.01$ and $d_k=1$, the exact radius is $R_k=0.0125$, so $z_L=-0.695$; but $\erf^{-1}(2L_k-1)=-1.645$, and (\ref{eq:zl-combine-n}) then returns $z_L=+0.23$ for this single unlucky experiment.
+\item \emph{Translate with the exact inverse.}  $\erf^{-1}(2L_k-1)$, the inverse of $L_N$, is not $z_L$.  It is a signed deviate that can fall below $-\rho_{d_k}$, where no radius exists, and squaring it in (\ref{eq:zl-combine-n}) turns an unlucky experiment into a lucky one.  For $L_k=0.01$ and $d_k=1$, the exact radius is $R_k=0.0125$, so $z_L=-0.695$; but $\erf^{-1}(2L_k-1)=-1.645$, and (\ref{eq:zl-combine-n}) then returns $z_L=+0.23$ for this single unlucky experiment.
 \item \emph{Read the combined luck exactly.}  The $0.01$ agreement between $L_N$ and $L$ is absolute, and in the tails only the relative error matters.  Sixty experiments, each with $L_k=0.01$, combine to $z_L=-7.62$: (\ref{eq:luck-combine-exact}) gives $L\approx 10^{-102}$, while $L_N\approx 10^{-27}$ --- seventy-five orders of magnitude too generous to chance.
 \item \emph{Invert lucky experiments from $1-L_k$.}  In floating point $1-10^{-20}$ is $1$, so very lucky experiments must be translated from the upper tail $1-L_k$, and the combined luck kept as $\log L$ and $\log(1-L)$.
 \item \emph{Calibration alone does not catch these mistakes.}  Under the model each $L_k$ is uniform, so the wrong translation above is still perfectly calibrated: it passes a smoke test on simulated data while reading unlucky experiments backwards.  Test with known unlucky inputs as well as random ones.
@@ -253,12 +282,13 @@ def normalluck(x, mu, Sigma):
 \begin{itemize}
 \item For any distribution with finite mean $\mu$ and co-variance $\Sigma$, a useful parameter is the luck-adjusted $z$-score (\ref{eq:luck-adjusted-z-score}):
   \begin{equation*}
-    z_L=\left| \Sigma^{-1/2} (x-\mu) \right| -\sqrt{d_f-\frac{1}{2}} \,.
+    z_L=\left| \Sigma^{-1/2} (x-\mu) \right| -\rho_{d_f} \,, \qquad \rho_d=\sqrt{d-\frac{1}{2}} \,.
   \end{equation*}
+  $\rho_d$ is the shell radius (\ref{eq:shell-radius}): $z_L$ is the distance of the outcome's radius from the shell, and the radius is $z_L+\rho_{d_f}$.
 
 \item For normal distributions (\ref{eq:luck-normal}),
   \begin{equation*}
-  L[{\cal N}(\cdot;\mu,\Sigma)](x)=\frac{\gamma(\frac{d_f}{2},\frac{\left(z_L+\sqrt{d_f-\frac{1}{2}}\right)^2}{2})}{\Gamma\left(\frac{d_f}{2}\right)} \,.
+  L[{\cal N}(\cdot;\mu,\Sigma)](x)=\frac{\gamma(\frac{d_f}{2},\frac{\left(z_L+\rho_{d_f}\right)^2}{2})}{\Gamma\left(\frac{d_f}{2}\right)} \,.
   \end{equation*}
 
 \item For approximately normal distributions (\ref{eq:normal-luck-approx}),
@@ -268,16 +298,13 @@ def normalluck(x, mu, Sigma):
 
 \item Generalizing (\ref{eq:zl-combine}) and (\ref{eq:zl-combine-n}), for $n$ independent experiments $\{A_k\}_{k=1}^{n}$:
   \begin{equation*}
-\begin{split}
-z_L^{A^n}=&\sqrt{\sum_{k=1}^{n}{\left(z_L^{A_k}+\sqrt{d_f^{A_k}-\frac{1}{2}}\right)^2}} \\
-         &-\sqrt{\left(\sum_{k=1}^{n} d_f^{A_k}\right) - \frac{1}{2}} \,,
-\end{split}
+z_L^{A^n}=\sqrt{\sum_{k=1}^{n}{\left(z_L^{A_k}+\rho_{d_f^{A_k}}\right)^2}} -\rho_{d_f^{A^n}} \,,
 \end{equation*}
 and
 \begin{equation*}
 d_f^{A^n}=\sum_{k=1}^{n} d_f^{A_k} \,.
 \end{equation*}
-\item $z_L$ cannot be below $-\sqrt{d_f-\frac{1}{2}}$, and its upper tail is heavier than the normal curve $L_N$ suggests, so read a tail from the exact luck, as coin-luck $C$ (``\nameref{sec:coin-luck}'', page~\pageref{sec:coin-luck}).  We propose $|C|>30$ as a pragmatic proof and $|C|>100$ as a statistical proof.  One observation can reach the second: under a normal model, $z_L>10.9$ in one dimension, $z_L>9.0$ in a hundred, or $z_L>8.3$ in ten thousand.
+\item $z_L$ cannot be below $-\rho_{d_f}$, and its upper tail is heavier than the normal curve $L_N$ suggests, so read a tail from the exact luck, as coin-luck $C$ (``\nameref{sec:coin-luck}'', page~\pageref{sec:coin-luck}).  We propose $|C|>30$ as a pragmatic proof and $|C|>100$ as a statistical proof.  One observation can reach the second: under a normal model, $z_L>10.9$ in one dimension, $z_L>9.0$ in a hundred, or $z_L>8.3$ in ten thousand.
 \end{itemize}
 
 \section{Exercises}
