@@ -1,6 +1,6 @@
 Verkhoyansk [RSM00024266]: records luck, 1e+06 simulations, seed 1
-complete years: 77 (1927-2018)
-record years: 1927 1935 1937 1975 1988 2018
-records: 6 observed, 4.93 expected (1 + 1/2 + ... + 1/77)
-annual mean daily maximum: standard deviation 1.27 C
-L = 0.8886   U = 0.1114   C = +3.00   d_f = 1
+complete years: 76 (1929-2018)
+record years: 1929 1930 1935 1937 1975 1988 2018
+records: 7 observed, 4.91 expected (1 + 1/2 + ... + 1/76)
+annual mean daily maximum: standard deviation 1.28 C
+L = 0.8733   U = 0.1267   C = +2.78   d_f = 1

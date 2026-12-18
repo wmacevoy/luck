@@ -91,6 +91,7 @@ test-python:
 	cd python && $(PYTHON) test_luck_extremes.py
 	cd python && $(PYTHON) dice.py > /dev/null
 	cd python && $(PYTHON) mortgage.py > /dev/null
+	cd python && $(PYTHON) climate_joint.py --check
 	$(PYTHON) ml/rng/test_maxluck.py
 
 test-r:

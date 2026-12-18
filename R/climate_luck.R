@@ -1,6 +1,6 @@
 # climate_luck.R -- Foster-Stuart records statistic and Monte-Carlo luck.
 #
-# Under H0 (stationary climate, T's exchangeable), the indicator m_y that
+# Under H0 (the years' T's exchangeable, no two alike), the indicator m_y that
 # year y is a new running max is Bernoulli(1/y), and the m_y are independent
 # across y.  We score an observed sequence by binom-luck (Monte Carlo over
 # the H0 product distribution), translate each site's luck exactly into the

@@ -8,7 +8,8 @@ model (``Computation''); the exact combining rule and its tail arithmetic
 publish, $C$ and $d_f$.  The sixty-two-station numbers in this chapter come
 from \texttt{R/climate.R}, whose output is kept in \texttt{R/climate.out}
 and \texttt{R/climate-smoke.out}; the single station's come from
-\texttt{R/Verkhoyansk.R}, in \texttt{R/Verkhoyansk.out}.
+\texttt{R/Verkhoyansk.R}, in \texttt{R/Verkhoyansk.out}; and the joint
+model's from \texttt{python/climate\_joint.py}.
 
 \section{The question}
 
@@ -22,18 +23,27 @@ appear less and less often as the list of scores grows.  If the game
 changes --- better running shoes, better technique, a warming climate ---
 records keep coming.
 
-\section{The model: a stationary climate}
+\section{The model: exchangeable years}
 
-The model is that nothing is changing: at one weather station, the annual
-mean temperatures could have arrived in any order with equal probability.
-That is exchangeability of years, which is weaker than independent draws
-from one distribution, and it says nothing about what the distribution of
-temperature is.
+The model has two parts.  The first is that nothing is changing: at one
+weather station, the annual mean temperatures could have arrived in any
+order with equal probability.  That is exchangeability of years, which is
+weaker than independent draws from one distribution, and it says nothing
+about what the distribution of temperature is.  The second is that no two
+years have the same annual mean: ties have probability zero.
 
-Under that model, year $y$ of the series is the warmest so far with
-probability exactly $1/y$, because each of the first $y$ years is equally
-likely to hold the maximum.  And these events are independent from year to
-year.  So write $m_y = 1$ if year $y$ sets a new running maximum and
+Both parts are needed.  Under them, year $y$ of the series is the warmest
+so far with probability exactly $1/y$, because each of the first $y$ years
+is equally likely to hold the maximum, and exactly one of them does.  And
+these events are independent from year to year.  Without the second part
+the law fails: a series whose years are all equal is exchangeable and
+never sets a second record.
+
+This is not the same model as a stationary climate.  A climate with no
+trend in which a warm year tends to follow a warm year is stationary, but
+its years are not exchangeable, and it sets records at a different rate
+with no trend at all.  The reading below tests exchangeable years with
+distinct values, and nothing wider.  So write $m_y = 1$ if year $y$ sets a new running maximum and
 $m_y = 0$ if not.  The probability of a whole pattern of records
 \(m = (m_1, \ldots, m_N)\) is
 \begin{equation}\label{eq:records-h0}
@@ -58,7 +68,13 @@ probability $1/60$; a record in year $2$ has probability $1/2$.  A warming
 climate puts records late, where they are improbable, so its patterns are
 less probable than the model expects: lucky.  A series with fewer and
 earlier records than chance gives would be more probable than expected:
-unlucky.  Both would be evidence against a stationary climate.
+unlucky.  Both would be evidence against exchangeable years.
+
+A record here is a year strictly warmer than every year before it, so a
+year that only equals the running maximum is not counted.  The annual
+means are means of hundreds of daily values, and ties are rare: among the
+stations read in this chapter no two years at any one station have
+exactly the same annual mean.
 
 The luck of an observed pattern is the definition, as in
 ``\nameref{ch:tea}'', taken over all \(2^{N-1}\) record patterns:
@@ -78,13 +94,22 @@ luck closer to $0$ or $1$ than about $10^{-6}$.
 Take Verkhoyansk, Siberia (GHCN-Daily station \texttt{RSM00024266}).  The
 temperature read is the annual mean of the daily maximum: the mean of
 twelve monthly means, each from at least twenty daily values.  Years with
-a month missing are dropped, which leaves $77$ complete years between
-$1927$ and $2018$; $y$ counts those years in order.
+a month missing are dropped.  Daily values that failed one of NOAA's
+quality checks, marked by a quality flag in the station file, are not
+used: at Verkhoyansk that is $239$ of $37{,}119$ daily maxima.  That
+leaves $76$ complete years between $1929$ and $2018$; $y$ counts those
+years in order.
 
-The records are $1927$, $1935$, $1937$, $1975$, $1988$ and $2018$: six,
-where the model expects \(1 + \tfrac12 + \cdots + \tfrac{1}{77} \approx
-4.93\).  The luck of that pattern is $L \approx 0.89$, $C = +3.0$, with
-$d_f = 1$: three heads in a row.  Nothing to act on.
+The records are $1929$, $1930$, $1935$, $1937$, $1975$, $1988$ and
+$2018$: seven, where the model expects \(1 + \tfrac12 + \cdots +
+\tfrac{1}{76} \approx 4.91\).  The luck of that pattern is $L \approx
+0.87$, $C = +2.8$, with $d_f = 1$: short of three heads in a row.  Nothing
+to act on.
+
+The first version of this chapter kept the flagged values.  A review
+caught it, and every number here is from the corrected rule; the
+uncorrected reading of Verkhoyansk was $77$ years, six records and
+$C = +3.0$.
 
 \section{Why one station is not enough}
 
@@ -93,9 +118,18 @@ hundredths of a degree per year is small beside the year-to-year spread
 (at Verkhoyansk the annual means have a standard deviation of
 $1.3\,^\circ\text{C}$), so even a real drift adds only a record or two in a
 century.  A fitted trend line would see more at one station, but it needs
-a model of the temperatures.  The records reading needs none, and its luck
-is uniform under the model at every station, whatever that station's
-weather is like.  So stations can be combined exactly.
+a model of the temperatures.  The records reading needs none, and under
+the model its luck has the same distribution at every station with the
+same number of years, whatever that station's weather is like.  So
+stations can be combined.
+
+One qualification goes with that.  \textit{Luck}'s combining rule is exact
+up to ties (``Combining Luck Exactly''), and record patterns tie.  The two
+most probable patterns of an $N$-year series, a record in the first year
+only and records in the first two years only, have probability $1/N$
+each, $2/N$ together.  So a station's luck is close to uniform under the
+model and not exactly uniform, and the combination below is exact only up
+to that.
 
 \section{Choose the stations before looking}
 
@@ -112,8 +146,10 @@ in the order of the station list, take every tenth: $100$ candidates.
 Drop any station with fewer than $30$ complete years.  That removes $38$
 and leaves $62$ stations, with between $31$ and $123$ complete years each.
 
-One rule, one temperature variable, one reading: nothing was chosen after
-seeing a luck, so there is no charge for looking.
+One rule, one temperature variable, one reading: in the first run nothing
+was chosen after seeing a luck.  The quality-flag correction is different.
+It was made after a review, when the first result had been seen, so the
+numbers below are a second look.  Two looks cost $\log_2 2$, one coin.
 
 \section{Combining the stations}
 
@@ -142,7 +178,7 @@ Before the real data are read, the same script is run with each station's
 temperatures replaced by uniform random numbers, the same number of years
 at each station and everything else unchanged.  That is the model made
 true.  The $62$ stations then split $29$ lucky and $33$ unlucky, and
-combine to $C = -1.1$ on $d_f = 62$: ordinary.
+combine to $C = -1.2$ on $d_f = 62$: ordinary.
 
 That check is not enough.  Under the model every $L_k$ is uniform, so a
 combiner that read unlucky stations as lucky would pass it too
@@ -150,19 +186,21 @@ combiner that read unlucky stations as lucky would pass it too
 input known to be unlucky: sixty stations each at $L = 0.01$ combine to
 $C \approx -340$, far too typical, as they should.
 
-% Open (2026-12-17): dependence between stations is not measured.  An earlier draft deflated a
-% sigma by hand to an ``effective'' 30--40 stations; that was not a luck and was removed.  Needs a
-% computed bound before this chapter claims more than the pragmatic line.
+% History: an early draft deflated a sigma by hand to an "effective" 30--40 stations; a later one
+% claimed |C| > 30 with no bound on dependence (removed after review).  2026-12-18: the joint
+% model below measures the dependence.  Still open: year-to-year persistence is outside it.
 \section{The reading}
 
 On the real temperatures, $55$ of the $62$ stations are lucky and $7$ are
 unlucky.  Between them they set $446$ records where the model expects
-$292$.  The squared radii add to $R^2 = 387.5$, and the combination is
+$292$.  The squared radii add to $R^2 = 375.3$.  If the stations were
+independent, the combination would be
 \[
-  C = +159\,, \qquad d_f = 62\,.
+  C = +152\,, \qquad d_f = 62\,.
 \]
 The seven unlucky stations pull the total back, as they should, and are
-far outweighed.
+far outweighed.  Before the flagged values were excluded the same run gave
+$R^2 = 387.5$ and $C = +159$ on $d_f = 62$, with the same $55$ and $7$.
 
 Three things qualify that number.
 \begin{itemize}
@@ -170,39 +208,94 @@ Three things qualify that number.
   independent experiments.  Stations within a thousand kilometres share
   weather, and a warm year over much of the globe is warm at many stations
   at once.  So sixty-two stations are fewer than sixty-two experiments,
-  and $+159$ overstates the evidence.  By how much is not computed
-  here.
+  and $+152$ is not their evidence.  The next section measures how far
+  off it is.
 \item \emph{One station is off the scale.}  Mackay, Queensland, set $14$
   records in $66$ years where $4.8$ are expected, and its pattern was less
   probable than every one of the million simulated ones.  Its luck is
-  entered at the resolution limit, $1 - 5\times 10^{-7}$, which understates
-  it.
+  entered at the resolution limit, $1 - 5\times 10^{-7}$.  That is the
+  estimator's convention, half a count in a million, and not a
+  measurement.  What a million draws with none less probable support is a
+  bound: with $95\%$ confidence its upper tail is below $3$ in a million.
 \item \emph{Some series stop early.}  Several stations stopped reporting
-  years ago, so they miss the most recent warming.  That probably understates the total too.
+  years ago, so they miss the most recent warming.  That probably
+  understates the total.
 \end{itemize}
-The second makes $+159$ too small, and the third probably does; the first
-makes it too large, and it is the one that matters.  Read as sixty-two independent
-experiments, $+159$ is past both of \textit{Luck}'s lines.  Because the
-stations are not independent, this chapter claims only the pragmatic
-proof, $|C| > 30$: these stations' temperatures are not stationary.
+The first is the one that matters.  $C = +152$ is the figure if the
+stations were independent, and they are not.
+
+\section{The joint model}
+
+Dependence is not a correction to apply afterwards.  It belongs in the
+model.  Dependent stations are not sixty-two experiments; they are one
+experiment, and its outcome is all of their record patterns together
+(\textit{Luck}, ``Combining Luck Exactly'': combining numerically).
+
+The joint model keeps the one assumption and drops independence: the
+years are exchangeable, and every station shares the same calendar.  To
+sample it, reorder the calendar years at random and apply the same
+reordering at every station.  A year's weather then stays together across
+stations, so everything they share within a year is kept, and only the
+order of the years is the model's.  The model has no parameters and
+nothing in it is fitted.\marginnote{\texttt{python/climate\_joint.py}, with
+its output in \texttt{python/climate\_joint.out}.  It first reproduces the
+total of \texttt{R/climate.R}: $375.3$, from $446$ records.}
+
+The reading does not change.  For each reordering, every station gets its
+luck and its radius as before, and the squared radii add to a total; an
+unlucky station still pulls the total down.  What changes is the measure.
+The observed total is ranked among the totals of a million reorderings,
+not looked up in $\chi^2_{62}$.
+
+A control comes first.  With each station reordered on its own, so that
+they really are independent, the million totals have mean $62.0$ and
+variance $124.1$, and follow $\chi^2_{62}$ out to one in ten thousand:
+the rule is right when its assumption is.
+
+With one calendar for all stations the mean is still $62.0$, and the
+variance is $413.6$: more than three times too large.  That is the
+dependence, measured.  A total with that mean and variance behaves like a
+$\chi^2$ on about $19$ dimensions, stretched by $3.3$.  Sixty-two
+dependent stations carry the evidence of about nineteen independent ones.
+
+Against the joint model the observed total reads two ways.
+\begin{itemize}
+\item \emph{Directly.}  The largest of the million totals was $226$.  The
+  observed total is $375$.  None reached it, so with $95\%$ confidence its
+  upper tail is below $3$ in a million: $C > 18$.
+\item \emph{By the fitted curve.}  Read on the stretched $\chi^2$, the
+  observed total is $C = +49$ on $d_f = 18.6$.  That is an extrapolation
+  some fifteen powers of ten past where the reorderings can check it, and
+  the curve's tail is a little thin: totals passed its one-in-a-hundred
+  level $1.2$ times too often, its one-in-a-thousand level $1.3$ times,
+  and its one-in-ten-thousand level $1.4$ times.  If that drift goes on at
+  the same pace, $+49$ is a few coins too many.
+\end{itemize}
+So the independence figure was about a hundred coins too generous.  What
+is demonstrated is $C > 18$.  What the fitted curve says is about $+49$
+on about nineteen dimensions, past \textit{Luck}'s pragmatic line if its
+tail holds.
 
 \section{What this shows and what it does not}
 
-The reading rejects one thing: that annual mean daily-maximum temperatures
-at these stations are exchangeable from year to year.  It does not say
-why.  Greenhouse warming, a town growing around a station, a change of
-instrument, a station moved down a hill, and an artefact of the quality
-rule all break exchangeability, and this reading cannot tell them apart.
-Attribution is a separate and harder problem, and it needs a model of the
-climate.  This chapter needed none: only the fact that in a stationary
-series, year $y$ sets a record with probability $1/y$.
+The reading is aimed at one thing: that annual mean daily-maximum
+temperatures at these stations are exchangeable from year to year, with no
+two alike.  Until the joint calculation is run it does not reject even
+that at either line.  And if it did, it would not say why.  Greenhouse
+warming, a town growing around a station, a change of instrument, a
+station moved down a hill, and an artefact of the quality rule all break
+exchangeability, and this reading cannot tell them apart.  So does
+persistence with no trend at all: a climate in which each year resembles
+the one before is stationary, its years are not exchangeable, and it does
+not set records at the rate $1/y$.  Attribution is a separate and harder
+problem, and it needs a model of the climate.  This chapter needed none:
+only the fact that when years are exchangeable and distinct, year $y$ sets
+a record with probability $1/y$.
 
-Two further checks would cost little and were not run for this chapter.
-Daily minimum temperatures are reported to warm faster than maxima, so the
-same reading on minima should be at least as strong.  And another stride
-through the GSN list, every seventh or every thirteenth station, should
-give a comparable $C$; if it did not, the selection would be suspect.
-Each is another look, and is paid for as one.
+One further check would cost little and was not run for this chapter:
+another stride through the GSN list, every seventh or every thirteenth
+station, should give a comparable $C$; if it did not, the selection would
+be suspect.  It is another look, and is paid for as one.
 
 \section{Common mistakes}
 
@@ -216,7 +309,7 @@ The record pattern has diverse probabilities, and warming moves it toward
 the improbable ones.
 
 \paragraph{Expecting one station to settle it.}  Verkhoyansk reads
-$C = +3.0$.  The evidence is in the accumulation.
+$C = +2.8$.  The evidence is in the accumulation.
 
 \paragraph{Treating an unlucky station as a fault.}  Seven of sixty-two
 stations read unlucky and pull the total back.  That is what an ordinary
@@ -225,8 +318,19 @@ evidence for warming is wrong, and a test on random data will not catch
 it.
 
 \paragraph{Counting dependent stations as independent.}  Shared weather
-makes neighbouring stations partly one experiment.  The combined $C$ is an
-upper bound until the dependence is measured.
+makes neighbouring stations partly one experiment.  Here that cost a
+hundred coins: $+152$ if independent, about $+49$ with the dependence in
+the model.  Put the dependence in the model, and read the same total
+against it.
 
-\paragraph{Reading the cause from the luck.}  A large $C$ says the model
-is wrong: the series are not stationary.  It does not say what changed.
+\paragraph{Calling the model ``a stationary climate''.}  The record law
+needs exchangeable years with distinct values.  A stationary climate with
+persistence from year to year is not that.
+
+\paragraph{Keeping values the source has flagged.}  GHCN-Daily marks
+values that failed a quality check.  Keeping them moved eleven of the
+sixty-two stations and seven coins of the total.
+
+\paragraph{Reading the cause from the luck.}  A large $C$, once it is
+earned, says the model is wrong: the years are not exchangeable.  It does
+not say what changed.

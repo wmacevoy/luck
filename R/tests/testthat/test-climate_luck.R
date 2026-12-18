@@ -31,15 +31,28 @@ test_that("an unlucky station pulls a lucky one back, and never adds to it", {
   expect_lt(both$C, combine_radii(lucky, 1)$C)
 })
 
+# GHCN-Daily gives each day VALUE (5 characters) then MFLAG, QFLAG, SFLAG; a
+# non-blank QFLAG means the value failed one of NOAA's quality checks.
+test_that("parse_dly drops a value that failed a quality check", {
+  day <- function(value, qflag = " ") sprintf("%5d %s ", value, qflag)
+  days <- c(day(100), day(250, "I"), day(120), rep(day(-9999), 28))
+  path <- tempfile(fileext = ".dly")
+  on.exit(unlink(path))
+  writeLines(paste0("XX000000001", "2000", "01", "TMAX", paste(days, collapse = "")), path)
+  dly <- parse_dly(path)
+  expect_equal(dly$vals[1, 1:3], c(10, NA, 12))
+  expect_true(all(is.na(dly$vals[1, 4:31])))
+})
+
 # wild/climate.tex, "One station".  The station file is downloaded data and is not
 # tracked, so this runs only where R/Verkhoyansk.R has already fetched it.
-test_that("Verkhoyansk has six records in 77 complete years", {
+test_that("Verkhoyansk has seven records in 76 complete years", {
   path <- testthat::test_path("..", "..", "data", "RSM00024266.dly")
   skip_if_not(file.exists(path), "station file not downloaded")
   ann <- annual_tmax(parse_dly(path))
   ann <- ann[ann$year <= 2018, ]          # the years the chapter reads
   r <- records_luck(ann$t, nsim = 1e5, seed = 1)
-  expect_equal(nrow(ann), 77)
-  expect_equal(ann$year[r$m_obs == 1], c(1927, 1935, 1937, 1975, 1988, 2018))
-  expect_equal(log2(r$luck / r$unluck), 3.0, tolerance = 0.05)
+  expect_equal(nrow(ann), 76)
+  expect_equal(ann$year[r$m_obs == 1], c(1929, 1930, 1935, 1937, 1975, 1988, 2018))
+  expect_equal(log2(r$luck / r$unluck), 2.78, tolerance = 0.05)
 })

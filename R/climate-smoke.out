@@ -64,10 +64,10 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   record years: 1947 1950 1963 1970 1993 1997
 
 === NEUMAYER [AYM00089002] ===
-  only 14 complete years -- skipping
+  only 13 complete years -- skipping
 
 === UNIV. WI ID 8902 (BUTLER ISLA [AYM00089266] ===
-  only 1 complete years -- skipping
+  only 0 complete years -- skipping
 
 === MAWSON [AYM00089564] ===
   65 complete years (1955-2025)
@@ -184,7 +184,7 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   only 27 complete years -- skipping
 
 === PADANG/TABING [ID000096163] ===
-  only 18 complete years -- skipping
+  only 17 complete years -- skipping
 
 === WAMENA [ID000097686] ===
   only 9 complete years -- skipping
@@ -214,7 +214,7 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   record years: 1951 1959
 
 === LODWAR [KE000063612] ===
-  only 13 complete years -- skipping
+  only 11 complete years -- skipping
 
 === INCHEON [KS000047112] ===
   63 complete years (1949-2025)
@@ -223,9 +223,9 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   record years: 1949 1968 2001
 
 === UIL [KZ000035416] ===
-  84 complete years (1911-2024)
+  83 complete years (1911-2024)
   [SMOKE TEST: data replaced with uniform random]
-  L = 0.254154  r = 0.324  z_L = -0.383  C = -1.55  records = 4
+  L = 0.256464  r = 0.327  z_L = -0.380  C = -1.54  records = 4
   record years: 1911 1912 1938 2004
 
 === POPRAD/TATRY [LO000011934] ===
@@ -262,10 +262,10 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   only 9 complete years -- skipping
 
 === QUELIMANE [MZ000067283] ===
-  40 complete years (1951-2017)
+  39 complete years (1952-2017)
   [SMOKE TEST: data replaced with uniform random]
-  L = 0.684192  r = 1.003  z_L = +0.296  C = +1.12  records = 6
-  record years: 1951 1952 1954 1956 1961 1963
+  L = 0.693285  r = 1.022  z_L = +0.315  C = +1.18  records = 6
+  record years: 1952 1953 1955 1957 1962 1964
 
 === MAINE-SOROA [NG000061096] ===
   only 27 complete years -- skipping
@@ -283,16 +283,16 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   record years: 1944 1945 1949 1999 2000
 
 === DAL BANDIN [PK000041712] ===
-  only 9 complete years -- skipping
+  only 8 complete years -- skipping
 
 === MOMOTE W.O. [PPM00092044] ===
   only 3 complete years -- skipping
 
 === LEGASPI [RP000098444] ===
-  72 complete years (1951-2024)
+  69 complete years (1951-2024)
   [SMOKE TEST: data replaced with uniform random]
-  L = 0.433728  r = 0.574  z_L = -0.134  C = -0.38  records = 3
-  record years: 1951 1976 1996
+  L = 0.447142  r = 0.593  z_L = -0.114  C = -0.31  records = 3
+  record years: 1951 1979 1999
 
 === DIKSON [RSM00020674] ===
   81 complete years (1936-2018)
@@ -391,15 +391,15 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   record years: 1982 1984 1986 1987
 
 === BARCELONA/AEROPUERTO [SP000008181] ===
-  82 complete years (1925-2025)
+  78 complete years (1925-2025)
   [SMOKE TEST: data replaced with uniform random]
-  L = 0.434976  r = 0.575  z_L = -0.132  C = -0.38  records = 5
-  record years: 1925 1944 1947 1952 2003
+  L = 0.451423  r = 0.600  z_L = -0.107  C = -0.28  records = 5
+  record years: 1925 1944 1947 1952 2007
 
 === PORT SUDAN [SU000062641] ===
-  33 complete years (1958-1990)
+  31 complete years (1958-1990)
   [SMOKE TEST: data replaced with uniform random]
-  L = 0.390564  r = 0.511  z_L = -0.196  C = -0.64  records = 4
+  L = 0.412812  r = 0.543  z_L = -0.164  C = -0.51  records = 4
   record years: 1958 1959 1961 1976
 
 === SVALBARD AIRPORT [SV000001008] ===
@@ -472,16 +472,16 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   only 20 complete years -- skipping
 
 === GUIRIA [VE000080423] ===
-  34 complete years (1961-2000)
+  33 complete years (1961-2000)
   [SMOKE TEST: data replaced with uniform random]
-  L = 0.821562  r = 1.346  z_L = +0.638  C = +2.20  records = 5
+  L = 0.830352  r = 1.373  z_L = +0.666  C = +2.29  records = 5
   record years: 1961 1963 1971 1974 1982
 
 === WINDHOEK [WA007401540] ===
-  59 complete years (1958-2024)
+  58 complete years (1958-2024)
   [SMOKE TEST: data replaced with uniform random]
-  L = 0.456371  r = 0.607  z_L = -0.100  C = -0.25  records = 4
-  record years: 1958 1962 1966 2024
+  L = 0.123189  r = 0.155  z_L = -0.552  C = -2.83  records = 3
+  record years: 1958 1962 1966
 
 === CHIPINGE [ZI000067983] ===
   39 complete years (1952-1990)
@@ -490,6 +490,6 @@ Luck near 1 = observed pattern much rarer than typical under H0.
   record years: 1952 1954 1964 1965 1966 1977 1978
 
 ---- accumulated across sites (normal.tex eq:zl-combine-n, exact) ----
-N sites = 62   R = 7.487   z_L = -0.355  (df = 62)
-log L_total = -1.16594   log U_total = -0.37343   C_total = -1.14
+N sites = 62   R = 7.478   z_L = -0.365  (df = 62)
+log L_total = -1.18159   log U_total = -0.366421   C_total = -1.18
 sites lucky (C > 0): 29   unlucky (C < 0): 33

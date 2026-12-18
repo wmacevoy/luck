@@ -43,6 +43,7 @@ parse_dly <- function(path) {
     s <- 22 + (d - 1) * 8
     v <- as.integer(substr(lines, s, s + 4))
     v[v == -9999] <- NA
+    v[substr(lines, s + 6, s + 6) != " "] <- NA   # QFLAG: failed a NOAA quality check
     vals[, d] <- v / 10
   }
   list(year = year, month = month, element = element, vals = vals)

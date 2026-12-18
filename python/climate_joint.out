@@ -1,0 +1,12 @@
+(a) 62 stations, 446 records (R: 446), 0 year counts differ from R
+    total T = 375.3 (R: 375.3); against chi-square on 62: C = +151.6
+(b) control, stations shuffled independently: 1000000 shuffles
+    T has mean 62.0 and variance 124.1 (independent stations: 62, 124); largest 135.4; at or above the observed 375.3: 0
+    direct: upper tail below 3.0e-06 at 95% confidence, C > 18.3
+    fitted: T/1.00 on 61.9 dimensions (Kolmogorov distance 0.0006); shuffles past the fit's level, nominal: observed  0.01: 1.0e-02, 0.001: 1.0e-03, 0.0001: 8.6e-05
+    fitted: observed C = +151.5 on d_f = 61.9  (an extrapolation)
+(c) joint model, one calendar for all stations: 1000000 shuffles
+    T has mean 62.0 and variance 413.6 (independent stations: 62, 124); largest 226.0; at or above the observed 375.3: 0
+    direct: upper tail below 3.0e-06 at 95% confidence, C > 18.3
+    fitted: T/3.34 on 18.6 dimensions (Kolmogorov distance 0.0101); shuffles past the fit's level, nominal: observed  0.01: 1.2e-02, 0.001: 1.3e-03, 0.0001: 1.4e-04
+    fitted: observed C = +48.9 on d_f = 18.6  (an extrapolation)
