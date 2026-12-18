@@ -89,7 +89,10 @@ def large():
     print("== sessions of 45 rolls of the loaded die (seed 3), read against the fair model ==")
     print(f"  single sessions: median C={np.median(Ck):+.2f}, largest C={Ck.max():+.2f}, "
           f"{np.sum(Ck > 4.2)} of {len(Ck)} above C=4.2")
-    print(f"  resolution of {nsamps} simulations: |C| up to {np.log2(2 * nsamps - 1):.1f}")
+    print(f"  resolution of {nsamps} simulations: the estimate stops at |C| = {np.log2(2 * nsamps - 1):.1f};")
+    # none of n simulations more extreme: tail <= 3/n at 95% confidence ((1 - 3/n)^n is about 0.05)
+    print(f"    with none of them less probable, the tail is below 3/n = {3 / nsamps:.1e} "
+          f"at 95% confidence, C > {coin(1 - 3 / nsamps):.1f}")
     # Luck, "Combining Luck Exactly": each luck to its squared radius, from its own tail.
     R2k = np.where(Lk < 0.5, chi2.ppf(Lk, df), chi2.isf(1 - Lk, df))
     for k in (1, 10, 30, 100):
@@ -106,6 +109,12 @@ def large():
               f"combined: R^2={R2:.1f} on d_f={k * df}, C={approxcoin(R2, k * df):+.1f}")
     print(f"  count vectors for 4500 rolls: {math.comb(4505, 5):.2e}")
     x = sessions.sum(axis=0)
+    # No simulation needed for a bound: every outcome no more probable than x has
+    # probability at most p(x), and there are at most comb(4505, 5) outcomes, so
+    # 1 - L <= (number of count vectors) * p(x).
+    lnbound = math.log(math.comb(4505, 5)) + luck.mulprobln(x, fair)[0]
+    print(f"  all 4500 rolls against the fair model, exact bound: p(x) = {np.exp(luck.mulprobln(x, fair)[0]):.2e}, "
+          f"1 - L <= {np.exp(lnbound):.2e}, C > {-(lnbound + np.log1p(-np.exp(lnbound))) / np.log(2):.1f}")
     t = pearson(x, loaded)
     print(f"  all 4500 rolls against the loaded model: t={t:.2f}, chi2 C={approxcoin(t, df):+.2f}")
 

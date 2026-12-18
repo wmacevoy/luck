@@ -68,7 +68,7 @@ Twelve sixes in forty-five rolls of a fair die is ordinary.
 \emph{By simulation.}  When the outcomes are too many to list, roll the
 model's die instead: simulate $100{,}000$ sets of forty-five rolls, and
 count the same way among them.  That gives the estimate $\ell = 0.3899$,
-with a noise bar of $\sqrt{\ell(1-\ell)/100{,}000} = 0.0015$.  It agrees
+with a standard error of $\sqrt{\ell(1-\ell)/100{,}000} = 0.0015$.  It agrees
 with the exact value.
 
 \emph{The shortcut.}  Here $t = 3.93$ on $d_f = d - 1 = 5$ degrees of
@@ -163,8 +163,8 @@ rolls  & simulated & chi-square & $C$ & $d_f$ \\
 \midrule
 $45$   & $+4.4$   & $+5.1$   & $+4.4$  & $5$   \\
 $450$  & $+12.1$  & $+13.8$  & $+3.8$  & $50$  \\
-$1350$ & $>17.6$  & $+44$    & $+3.7$  & $150$ \\
-$4500$ & $>17.6$  & $+156$   & $+20.0$ & $500$ \\
+$1350$ & $>15.0$  & $+44$    & $+3.7$  & $150$ \\
+$4500$ & $>15.0$  & $+156$   & $+20.0$ & $500$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -177,20 +177,38 @@ rolls the counts are $(669,702,630,683,690,1126)$: the fair model is not
 believable.  Read against the loaded model, the same $4500$ rolls have
 $C = +0.2$.  That model leaves them ordinary.
 
-A simulation cannot read past its own size.  With $100{,}000$ simulated
-outcomes, the largest luck it can report is $C = 17.6$, and at $1350$
-rolls not one simulated outcome was as improbable as the one observed.
-The simulation says ``more than $17.6$'' and no more.  To read further,
-simulate more, or use the shortcut.
+A simulation cannot read past its own size.  At $1350$ rolls not one of
+the $100{,}000$ simulated outcomes was as improbable as the one observed.
+The estimate then stops at $C = 17.6$, which is its floor and not a bound.
+The bound is this: with none of $n$ simulations more extreme, the tail is
+below $3/n$ with $95\%$ confidence.  Here that is $3 \times 10^{-5}$, and
+the simulation says $C > 15.0$ and no more.  To read further, simulate
+more, use the shortcut, or bound the luck directly.
+
+At $4500$ rolls there is a direct bound.  The observed counts have
+probability $2.2 \times 10^{-54}$ under the fair model.  No outcome that
+is no more probable than they are can have a larger probability, and
+there are only $1.5 \times 10^{16}$ count vectors in all, so together
+such outcomes carry at most the product, $3.4 \times 10^{-38}$.  The exact
+luck of the counts therefore has $C > 124$, with no simulation and no
+approximation.  That is past a hundred, the line \textit{Luck} draws for
+a statistical proof.
 
 The shortcut is good here, and not exact.  This is its home ground: a
 large sample, every cell well filled, the lucky tail.  At $450$ rolls,
 where the simulation can still check it, it reads nearly two coins high.
-Read $+44$ and $+156$ as about that many coins.  They are past thirty and
-past a hundred, the two lines \textit{Luck} draws for a pragmatic and a
-statistical proof.
+Read $+44$ and $+156$ as about that many coins.  The first is past
+thirty, \textit{Luck}'s line for a pragmatic proof, on the shortcut's
+word.  The statement that the $4500$ rolls are past a hundred does not
+lean on the shortcut: the bound above gives it.
 
-The combined reading is exact at any size, and slower.  It asks whether a
+The combined reading is slower.  Each session's luck is computed exactly
+at any size.  The combining rule is exact only up to ties
+(\textit{Luck}, ``Combining Luck Exactly''): a session's luck comes in
+steps, and the rule treats it as if it did not.  The size of the effect
+is set by the largest step, $\max|\omega| = 0.036$ for forty-five rolls,
+which is small; ``\nameref{ch:mortgage}'' shows what happens when it is
+not.  The combined reading asks whether a
 hundred tables are, together, less typical than chance, in any direction,
 so sessions that came out ordinary or too typical pull it back.  Pool when
 the sessions share a die and a design.  Combine when they do not, or when
@@ -222,8 +240,11 @@ of the time, in one tail or the other.  It is not a reading of anything.
 
 The simulated luck has no such trouble.  It ranks the observed counts
 among simulated ones by their multinomial probability, whatever the
-shares, and is uniform by construction.  Its limit is the one above: it
-reads no further than the number of simulations.
+shares, and is uniform by construction, up to ties among the counts (with
+equal shares the largest class of equally probable simulated outcomes
+carries about $0.044$; with shares $\propto 1/\text{rank}$ there are
+almost none).  Its limit is the one above: it reads no further than the
+number of simulations.
 
 \section{What to report}
 
@@ -251,7 +272,8 @@ observed count half.  For the even counts that half is the whole luck.
 
 \paragraph{Reading a simulation past its size.}  A simulation of $N$
 outcomes cannot report $|C|$ much beyond $\log_2 N$.  ``No simulated
-outcome was this improbable'' is a bound, not a luck.
+outcome was this improbable'' says the tail is below about $3/N$, with
+$95\%$ confidence.  That is a bound, not a luck.
 
 \paragraph{Reading the sequence, or the statistic, when the counts are
 the outcome.}  The sequence of a fair die's rolls has $L = \tfrac{1}{2}$

@@ -21,11 +21,16 @@ were calibrated on years in which house prices had not fallen across the
 whole country at once.  Then they did.  Defaults rose everywhere together,
 and slices priced as nearly safe took losses.
 
-The claim that was priced is a claim of independence: what happens to
-loans in one region says nothing about loans in another.  That is easy to
-see afterwards.  This chapter asks what could have been watched before:
-a design that monitors the independence itself, month by month, and says
-in coin-flips when to stop believing it.
+This chapter works with a simplified model motivated by that crisis, not
+with a model anyone used.  The pricing models of the time did include
+correlation between defaults.  Their failure is usually described as too
+little of it, and too little weight on a factor shared by the whole
+country.  The simplified model takes that failure to its end and claims
+independence: what happens to loans in one region says nothing about
+loans in another.  It is called the priced model below.  The chapter asks
+what could be watched before such a claim fails: a design that monitors
+the independence itself, month by month, and says in coin-flips when to
+stop believing it.
 
 Each loan's stated probability of default is taken as given here.  Whether
 those probabilities were honest is a different failure, and a duller one:
@@ -42,7 +47,7 @@ region defaults that month with probability
   p_{kt} = \Phi\!\left(\frac{\Phi^{-1}(p) - \sqrt{w}\,M_{kt}}{\sqrt{1-w}}\right),
 \]
 where $p = 0.002$ is the stated monthly default probability, $w = 0.02$
-is how strongly loans in one region move together, and $\Phi$ is the
+is the latent correlation between loans in one region (how strongly they move together, on the same Gaussian scale as the factor), and $\Phi$ is the
 standard normal distribution function.  Given the factor, loans default
 independently, so a region's count of defaults is binomial.
 
@@ -71,7 +76,10 @@ kinds of dependence are planted, each of a size that leaves the default
 rate unchanged:
 \begin{itemize}
 \item a \emph{national factor}: every loan's rate moves together from month
-  to month, with loan-to-loan correlation $0.002$;
+  to month, through a Gaussian copula with latent correlation $0.002$.
+  That is the correlation between two loans' hidden normal variables, not
+  between their defaults.  The correlation between two loans' defaults in
+  a month is far smaller, $4.1 \times 10^{-5}$;
 \item \emph{local contagion}: each default causes, on average, $0.05$
   further defaults in its own group within seven days.
 \end{itemize}
@@ -81,8 +89,13 @@ planted dependence leaves it ordinary too.
 
 Each reading gives a luck per cell per month.  The lucks are turned into
 radii and combined exactly over cells and months, and a run crosses when
-$|C|$ passes $30$ plus $\log_2$ of the months looked at.  Medians of $200$
-runs of $36$ months:
+$|C|$ passes $30$ plus $\log_2$ of the months looked at.  That bar is a
+little short.  If the line at $30$ costs a chance $\epsilon$ of a false
+crossing, the bar at look $t$ costs $\epsilon/t$, and over $n$ looks the
+total is bounded by $\epsilon\,(1 + \tfrac{1}{2} + \dots + \tfrac{1}{n})$,
+not by $\epsilon$.  So the bar is short by at most $\log_2$ of that sum:
+$2.1$ coins over $36$ monthly looks, and $2.4$ over the $120$ used later.
+Medians of $200$ runs of $36$ months:
 
 \begin{table*}
 \footnotesize
@@ -110,7 +123,9 @@ regional scores, contrast           & ---     & $19$        & $-0.0$   & $+0.2$ 
 \caption{\label{tab:mortgage-readings}Twelve readings of the same simulated
 defaults.  $C$ is the median combined coin-luck after $36$ months; crossed
 is how many of $200$ runs passed the pragmatic line, with the median month
-at which they did when most runs cross.  From \texttt{python/mortgage.py readings}.}
+at which they did when most runs cross.  The national factor has latent
+Gaussian correlation $0.002$, a correlation between two loans' defaults of
+$4.1 \times 10^{-5}$.  From \texttt{python/mortgage.py readings}.}
 \end{table*}
 
 Table~\ref{tab:mortgage-readings} has three lessons.
@@ -132,7 +147,8 @@ hundred of them a month.  They read ordinary under the model, and they
 barely see either planted dependence.  A month when the rate is high
 makes its gaps too short, which is too typical; a month when it is low
 makes them too long, which is lucky; and in the combined radius the two
-cancel.\marginnote{With the national factor five times stronger, the gaps
+cancel.\marginnote{With the national factor five times stronger (latent
+correlation $0.01$), the gaps
 cross in $133$ of $200$ runs, $58$ of them on the too-typical side, and
 their median $C$ at $36$ months is $+3.1$.  The reading lurches; it does
 not accumulate.}  Unluck needs all of them together (\textit{Luck},
@@ -193,8 +209,16 @@ readings:
   \text{contrast:}\quad & \textstyle\sum_k (z_{kt}-\bar z_t)^2\,, && K-1 \text{ degrees of freedom.}
 \end{align*}
 Each is summed over months and read against $\chi^2$ with its degrees of
-freedom summed.  That is the exact combination, with every month's radius
-already in hand.
+freedom summed.  That is the combining rule, with each month's sum taken
+as its squared radius.  Here it is an approximation.  A score has the
+right mean and variance, but it is a discrete variable and not a normal
+one, so the two sums are only approximately $\chi^2$.  The gap can be
+computed exactly.\marginnote{\texttt{python/mortgage.py approx} prints
+these, and the correlations in the next section, without simulation.}
+With regions of $5{,}000$ loans a score's fourth moment is $2.953$ where a
+normal's is $3$, and a month's contrast reading has variance $37.1$ where
+$\chi^2_{19}$ has $38$, which is $2.2\%$ less.  With regions of $50{,}000$
+the figures are $2.999$ and $37.99$.
 
 If the scores have a national share $a$, the common reading's expected
 value is $1 + a(K-1)$ in a month when the national factor moves, and the
@@ -215,11 +239,16 @@ The two readings are therefore judged separately, as in
 ``\nameref{ch:drive},'' and the run stops when either passes $30$, plus
 $\log_2$ of the months looked at, plus one coin for looking at two.
 
-The contrast reading does not need the national factor to move.  In a
-quiet market, with no national shock at all, regions that share a factor
-still agree with each other more than independent regions could.  The
-calm itself is evidence, and it is evidence on the too-typical side: a
-reading a one-tailed test would not take.
+The contrast reading does not need the national factor to move.  In the
+planted model a quiet market is one where the national factor sits at
+zero.  Each region is then left with its own part alone, of variance
+$1-a$, and the regions vary less, relative to each other, than priced.
+That is what the contrast reading establishes: the priced regional
+variance and independence cannot both be right.  It cannot tell a shared
+factor that is sitting still from regions that share nothing and vary
+less than priced.  In a quiet stretch the two produce the same data.
+Either way the evidence is on the too-typical side: a reading a
+one-tailed test would not take.
 
 \section{Planted dependence, predicted first}
 
@@ -231,15 +260,24 @@ read ordinary; or a reading crossing far from its predicted month.
 
 One thing has to be allowed for first.  A count is a noisy view of its
 factor, so a share $a$ among the factors is a smaller share among the
-scores.  It acts as $s\,a$, where $s$ is the squared correlation between
+scores.  It acts very nearly as $s\,a$, where $s$ is the squared correlation between
 a region's score and its factor under the priced model, computed from
 that model alone: $s = 0.65$ for regions of $5{,}000$ loans, which expect
-$10$ defaults a month, and $s = 0.95$ for regions of $50{,}000$.
+$10$ defaults a month, and $s = 0.95$ for regions of $50{,}000$.  The
+product is an approximation, and a close one.  Computed exactly, the
+correlation between two regions' scores with regions of $5{,}000$ is
+$0.1944$ at $a = 0.3$ and $0.3246$ at $a = 0.5$, where $s\,a$ is $0.1940$
+and $0.3233$: larger by $0.2\%$ and $0.4\%$.  With regions of $50{,}000$
+the two agree within $0.01\%$.
 
 Under the priced model ($a = 0$), over ten years and $1{,}000$ runs, both
 readings stay ordinary at both sizes: median $C$ within $0.3$ of zero
 throughout, $|C| < 4.3$ in $88$ to $92\%$ of runs at the end (uniform luck
-gives $90\%$), and no run crossing.  With dependence planted:
+gives $90\%$), and no run crossing.  That shows the readings are ordinary
+in the centre, where a thousand runs can check them.  It does not by
+itself verify an error rate of one in a billion: no thousand runs could,
+and with scores that are only approximately normal the calibration out at
+thirty coins has not been shown.  With dependence planted:
 \begin{center}
 \small
 \begin{tabular}{llrrrr}
@@ -288,8 +326,8 @@ The binomial layer changes less than might be feared.  With the factors
 observed directly, $a = 0.3$ is crossed at months $12$ (common) and $41$
 (contrast).  Seen through counts in regions of $50{,}000$ the months are
 $12$ and $47$; in regions of $5{,}000$, $20$ and $94$.  The counts cost
-exactly the factor $s$, and nothing else: every prediction made with
-$s\,a$ in place of $a$ held.  Larger regions, or longer windows than a
+the factor $s$, to within the half of one percent computed above: every
+prediction made with $s\,a$ in place of $a$ held.  Larger regions, or longer windows than a
 month, buy $s$ back.
 
 \section{The Drive: estimating the national share}
@@ -347,12 +385,20 @@ compromise is $a' \approx 0.09$, and carried forward into sixty more
 quiet months it reads about $C = -30$ on both readings.
 
 A Drive that fails is a finding (``\nameref{ch:drive},'' ``When no setting
-works'').  Here it says something specific.  The regions agree with each
-other as much as a share of $0.3$ would make them, and the thing they
-would share has not yet shown itself.  That is risk the calm has not yet
-expressed.  The one-knob model, a national factor with ordinary variance,
-is wrong in structure for this stretch of data: its factor is real and has
-been sitting still.
+works'').  Here it says something specific.  The regions vary less,
+relative to each other, than priced, by as much as a share of $0.3$ would
+explain, and their average has not moved as that share would make it.
+The one-knob model, a national factor with ordinary variance, is wrong in
+structure for this stretch of data.
+
+In these simulations the reason is known, because it was planted: the
+factor is there and has been sitting still, and the too-typical contrast
+is risk the calm has not yet expressed.  The readings alone do not say
+that.  Regions that share nothing and vary less than priced would read
+the same.  What the readings do establish is that the priced regional
+variance and independence cannot both be right, and they establish it in
+calm months.  That is worth acting on: if there is a shared factor, this
+is the only warning available before it moves.
 
 With regions of $5{,}000$ loans the same failure takes longer to show: a
 band still exists in $46\%$ of runs after a year, and $2\%$ after three.
@@ -404,10 +450,11 @@ in the same week mean something in a group of a hundred and nothing in a
 pool of a hundred thousand.  A coincidence reading needs a base rate well
 under one.
 
-\paragraph{Taking a quiet stretch as reassurance.}  Regions that agree too
-well in calm months are showing what they share.  The too-typical side of
-the contrast reading is the only warning there is before the national
-factor moves.
+\paragraph{Taking a quiet stretch as reassurance.}  A contrast reading
+that is too typical in calm months says the priced regional variance and
+independence cannot both be right.  It does not say which.  If the
+regions do share a factor, this is the only warning there is before it
+moves, so act on it.
 
 \paragraph{Forcing a setting when none fits.}  If no share leaves both
 readings ordinary, the compromise is not an estimate.  Report the failed

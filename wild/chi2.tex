@@ -22,8 +22,8 @@ $p$ below $0.05$ rejects the model, and anything else means the model
 It is not settled; it is repairable.  The reading rests on a model of its
 own, and it fails in three ways --- it is hard to say what it means, it
 cannot see a fit that is too good, and it combines badly.  Luck repairs
-all four: it names the model, and it reads the same counts without the
-three failures.
+all four, the unnamed model and the three failures: it names the model,
+and it reads the same counts without the three failures.
 
 \section{Chi-square is a model}
 
@@ -58,7 +58,8 @@ cost is small compared to the question.
 \paragraph{Two chi-square lucks.}  Luck belongs to whatever was observed.
 When the observation is a vector of multinomial counts, its luck is
 approximately $\mathrm{CDF}[\chi^2_{d-1}](t)$, above.  When the observation is itself a
-$\chi^2$-distributed quantity --- a sample variance, say --- its luck is
+$\chi^2$-distributed quantity --- a scaled sample variance,
+$(n-1)S^2/\sigma^2$ for $n$ normal observations, say --- its luck is
 the main text's $L[\chi^2_k](x) = |\mathrm{CDF}(x) - \mathrm{CDF}(x^*)|$,
 which uses the conjugate point $x^*$ and is a different function of $x$.
 The goodness-of-fit statistic $t$ summarises the counts; it is read with

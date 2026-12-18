@@ -32,15 +32,23 @@ Scenarios (each prints the numbers the chapter quotes):
             loans in 1,000 groups of 100 and 20 regions of 5,000; model: every
             loan defaults at rate P a month, independently (a Poisson stream; a
             defaulted loan is replaced).  Truths: the model; a national factor
-            (one-factor Gaussian copula, loan-to-loan correlation rho);
+            (one-factor Gaussian copula with latent correlation rho: the
+            correlation of two loans' hidden normal variables, not of their
+            defaults, which "approx" computes);
             contagion (each default causes, on average, b more in its own
             group within 7 days; the overall rate is unchanged).  Readings:
             single loans, groups, regions, the pooled count, coincidences
             (group-weeks or group-days with 2+ defaults), gaps between default
             times, the histogram of gap lucks, and common/contrast of regional
             scores.
+  approx    (exact, no simulation) How far the scores are from normal: their
+            fourth moment and the monthly variance of the common and contrast
+            readings against chi-square's; the correlation of two regions'
+            scores against s*a; the default correlation implied by the
+            copula's latent correlation; and how many coins the bar
+            30 + log2(month) falls short over n monthly looks.
 
-    python3 python/mortgage.py            # regions, counts, drive
+    python3 python/mortgage.py            # approx, regions, counts, drive
     python3 python/mortgage.py readings   # the comparison of readings
     python3 python/mortgage.py all
 (needs numpy and scipy: the pixi "test" environment)
@@ -49,6 +57,7 @@ Scenarios (each prints the numbers the chapter quotes):
 import sys
 
 import numpy as np
+from numpy.polynomial.hermite_e import hermegauss
 from scipy.special import ndtri
 from scipy.stats import binom, chi2, norm, poisson
 
@@ -212,7 +221,7 @@ def priced_counts(n, w):
     ezm = cond @ z                                                    # E[score | factor]
     s = float(np.sum(wt * grid * ezm)) ** 2
     return z, s, dict(mean=float(pm @ np.arange(dmax + 1)), raw_mean=mean, raw_sd=sd,
-                      max_same=float(pm.max()))
+                      max_same=float(pm.max()), pm=pm)
 
 
 def count_scores(M, n, w, z, rng):
@@ -246,6 +255,57 @@ def counts(T=120):
                 print(f"  a = {a} (acts as {ae:.3f}), national factor {national};"
                       f" mean contrast per d.f. {con.mean() / (K - 1):.4f} (predicted {1 - ae:.4f})")
                 report_readings({"common": (com, 1), "contrast": (con, K - 1)}, T, expected)
+
+
+# ------------------------------------- approx: what is exact and what is not
+
+def score_correlation(a, n, w, z, nodes=200):
+    """Correlation of two regions' scores when their factors share a: the scores
+    have variance 1, so it is E[h(N)^2] with h(N) = E[score | national N]."""
+    x, wt = hermegauss(nodes)
+    wt = wt / wt.sum()
+    m = np.sqrt(a) * x[:, None] + np.sqrt(1 - a) * x[None, :]        # (N, e)
+    pk = norm.cdf((THR - np.sqrt(w) * m.ravel()) / np.sqrt(1 - w))
+    g = binom.pmf(np.arange(len(z))[None, :], n, pk[:, None]) @ z     # E[score | factor]
+    h = g.reshape(nodes, nodes) @ wt
+    return float(wt @ h ** 2)
+
+
+def default_correlation(rho, nodes=200):
+    """Correlation of two loans' default indicators in a month, when their
+    latent normals have correlation rho and each defaults with probability P."""
+    x, wt = hermegauss(nodes)
+    wt = wt / wt.sum()
+    pt = norm.cdf((THR - np.sqrt(rho) * x) / np.sqrt(1 - rho))
+    return float((wt @ pt ** 2 - (wt @ pt) ** 2) / (P * (1 - P)))
+
+
+def approx():
+    print("\n== approx: exact calculations, no simulation ==")
+    print("   scores have mean 0 and variance 1 but are not normal, so common and contrast")
+    print("   are only approximately chi-square; a share a acts only approximately as s*a.")
+    for n, w in COUNT_CASES:
+        z, s, info = priced_counts(n, w)
+        pm = info["pm"]
+        m4 = float(pm @ z ** 4)
+        # iid scores, variance 1, fourth moment m4:
+        # Var(K mean^2) = 2 + (m4 - 3)/K;  Var(sum (z - mean)^2) = (K-1)^2 m4/K - (K-1)(K-3)/K
+        vcom = 2 + (m4 - 3) / K
+        vcon = (K - 1) ** 2 * m4 / K - (K - 1) * (K - 3) / K
+        print(f"  {n} loans a region: E[z^2] = {float(pm @ z ** 2):.6f}, E[z^4] = {m4:.5f} (normal: 3);")
+        print(f"    monthly variance: common {vcom:.4f} (chi2_1: 2), contrast {vcon:.3f}"
+              f" (chi2_{K - 1}: {2 * (K - 1)}; {100 * (vcon / (2 * (K - 1)) - 1):+.1f}%)")
+        for a in (0.3, 0.5):
+            r = score_correlation(a, n, w, z)
+            print(f"    a = {a}: score correlation {r:.5f}, s*a = {s * a:.5f}"
+                  f" (s = {s:.5f}; {100 * (r / (s * a) - 1):+.2f}%)")
+    for rho in (0.002, 0.01):
+        print(f"  copula latent correlation rho = {rho}, P = {P}:"
+              f" default-indicator correlation {default_correlation(rho):.3e}")
+    for looks in (36, 120):
+        h = np.sum(1 / np.arange(1, looks + 1))
+        print(f"  bar 30 + log2(month) over {looks} monthly looks: harmonic sum {h:.3f},"
+              f" short by at most log2 = {np.log2(h):.2f} coins")
 
 
 # ---------------------------------------------------------------------- drive
@@ -330,6 +390,7 @@ def events(kind, par, rng):
         t, g = t[keep], g[keep]
     else:
         # "factor": the month's rate is RATE * p_t / P, p_t from the Gaussian copula
+        # with latent correlation par (not the correlation between defaults)
         mult = norm.cdf((THR - np.sqrt(par) * rng.normal(size=TR)) / np.sqrt(1 - par)) / P
         n = rng.poisson(RATE * mult)
         t = np.repeat(np.arange(TR), n) + rng.uniform(size=n.sum())
@@ -440,7 +501,7 @@ def readings():
             rng = np.random.default_rng([4, c, seed])
             t, g = events(kind, par, rng)
             runs.append((len(t), read_all(t, g, tabs, rng)))
-        label = {"factor": "national factor, rho", "contagion": "contagion, b"}[kind]
+        label = {"factor": "national factor, latent correlation rho", "contagion": "contagion, b"}[kind]
         print(f"  {label} = {par}" + ("  (the model)" if par == 0 else "")
               + f"; mean defaults a month {np.mean([n for n, _ in runs]) / TR:.1f}")
         for name in runs[0][1]:
@@ -453,10 +514,11 @@ def readings():
                   f"  crosses 30: {fmt_cross(cc)}")
 
 
-SCENARIOS = {"regions": regions, "counts": counts, "drive": drive, "readings": readings}
+SCENARIOS = {"approx": approx, "regions": regions, "counts": counts, "drive": drive,
+             "readings": readings}
 
 if __name__ == "__main__":
-    names = sys.argv[1:] or ["regions", "counts", "drive"]
+    names = sys.argv[1:] or ["approx", "regions", "counts", "drive"]
     if names == ["all"]:
         names = list(SCENARIOS)
     for name in names:
