@@ -87,6 +87,7 @@ test: test-python test-r
 test-python:
 	cd python && $(PYTHON) test_luck.py
 	cd python && $(PYTHON) examples.py all > /dev/null
+	cd python && $(PYTHON) shape.py > /dev/null
 	cd python && $(PYTHON) test_luck_ties.py
 	cd python && $(PYTHON) test_luck_extremes.py
 	cd python && $(PYTHON) dice.py > /dev/null

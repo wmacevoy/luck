@@ -226,6 +226,30 @@ is distributed exactly as the radius of a $d$-dimensional normal outcome, for ev
 
 The signed deviate $z=\erf^{-1}(2L(x)-1)$, the inverse of $L_N$, is also exactly $N(0,\frac{1}{2})$ when $L$ is uniform, and is a fair way to show one result on the scale of $z_L$.  It is not a $z$-luck and must not be combined as one: $z_L \geq -\rho_{d_f}$ always, and the deviate is not bounded below (see ``Working in the tails'' in the chapter Normal Distribution).
 
+\paragraph{Combining distorted normals.}
+\begin{theorem}{Combined luck is uniform.}
+\label{thm:distorted-combine}
+Suppose experiments $A_1, \ldots, A_n$ are independent, each with $\max|\omega|=0$, and let $d_1,\ldots,d_n$ be positive integers.  Let $R_k$ be the radius (\ref{eq:zluck-pit}) of experiment $k$, with $d=d_k$.  Then $\sum_k R_k^2$ is distributed as $\rchi^2_d$ with $d=\sum_k d_k$, and the combined luck (\ref{eq:luck-normal-exact}) is uniform on $[0,1]$.
+
+Proof.  Each $L_k$ is uniform (section ``\nameref{sec:proofs-general}''), so $R_k^2$, the $L_k$ quantile of $\rchi^2_{d_k}$, is distributed as $\rchi^2_{d_k}$.  The experiments are independent, so the $R_k^2$ are, and a sum of independent $\rchi^2$ variables is $\rchi^2$ with the dimensions added.  The combined luck is that sum's distribution function at the sum, which is uniform because the distribution is continuous.
+\end{theorem}
+The theorem holds for any $d_k$, so uniformity cannot tell a right dimension from a wrong one.  What fixes $d_k$ is the model: a distorted normal has the dimension of its space.
+
+\paragraph{The distortion.}
+The claim behind the definition of a distorted normal (``\nameref{sec:combine-exact}'', page~\pageref{sec:combine-exact}) is this.  Take a model with $\max|\omega|=0$ and one smooth peak in $d$ dimensions, whose probability falls to zero in every direction and whose slope vanishes nowhere but at the peak.  Then there is a map $T$ of its space onto itself, continuous and with a continuous inverse, that carries the model's probability to the standard normal's and keeps luck: the luck of $T(x)$ in the normal is $L(x)$.  It is not unique.
+
+In the plane $T$ can be written down.\marginnote{\texttt{repair} in \texttt{python/shape.py} carries this out on a sample.}  The surfaces of equal luck are closed curves around the peak.  Fix one path of steepest descent from the peak; it crosses each curve once.  For an outcome $x$, let $u(x)$ be the share of the probability of the thin layer at its curve that is passed in going round the curve from that path to $x$: the distribution function of position on the curve, given the luck.  Then $u$ is uniform on $[0,1]$ and independent of $L$, and with $R$ from (\ref{eq:zluck-pit}) and $d=2$,
+\begin{equation*}
+T(x)=R(x)\left(\cos 2\pi u(x),\, \sin 2\pi u(x)\right)
+\end{equation*}
+is a standard normal outcome, because a normal's radius and direction are independent, its direction is uniform, and the luck of its radius is uniform.  The thickness of the layer is proportional to $1/|\nabla p|$, which is positive and continuous away from the peak, so $u$ is continuous and strictly increasing around each curve, and $T$ is continuous and one to one.
+
+In three or more dimensions each surface of equal luck is a sphere, up to distortion, and the same step, spreading the probability of the layer evenly over the sphere, is a theorem of Moser (1965) for one sphere.  That it can be done for all of them together, continuously in the luck and at the peak, we expect and have not proved.
+
+On the line each surface is a pair of points, $x$ and its conjugate $x^*$, and nothing can be spread between two points.  A model with one peak on the line is always the distortion of a normal's radius $|z|$, and of the signed $z$ only when each pair splits its probability evenly.
+
+Nothing in Theorem \ref{thm:distorted-combine} depends on the distortion: the combined luck needs only the radii.  The distortion is what makes the dimension the model's own.
+
 \section{From Computation}
 
 In this section, we again consider only a finite probability space $X$ with $|X|$ elements $x_k$, $k=1,\ldots,|X|$ and probabilities $p_k=p(x_k)$.
