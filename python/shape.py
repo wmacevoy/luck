@@ -1,102 +1,25 @@
 #!/usr/bin/env python3
-"""Experiments for the chapter The Shape of Luck (shape.tex): each number the chapter
-quotes is printed here, and each claim it makes about these toy models is asserted.
+"""Experiments the book cites by name: each number quoted from them is printed here,
+and each claim asserted.
 
     python shape.py          # print every experiment (fixed seeds; a few seconds)
 
-The models are small on purpose: two dimensions, so that luck can be computed on a
-grid (sort the cells by density, add up the mass) and drawn.  They are toys: what
-holds here is a check on the chapter's reasoning, not a proof of it.
+  combine, reading   the combining rule in normal.tex
+  repair             the distortion in the plane, in proofs.tex
+
+The file was written for a chapter, The Shape of Luck, that was taken out of the book
+on 2026-12-24; the chapter, its figures and the other experiments are in git history
+(commit "shape: The Shape of Luck, kept for the record").  The models are toys: what
+holds here is a check on the reasoning, not a proof of it.
 """
 
 import sys
-from pathlib import Path
 
 import numpy as np
-from scipy.optimize import brentq
 from scipy.special import erf, erfcinv, erfinv
 from scipy.stats import chi2, kstest, norm, rankdata
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import luck  # noqa: E402
-
 LN2PI = np.log(2 * np.pi)
-
-
-# --- luck on a grid, and on a list of discrete outcomes -----------------------
-
-def gridluck(lnf, cell):
-    """Luck of every cell of a grid of log-densities: the mass of the denser cells
-    plus half its own.  Returns (L, total mass); the total says what the grid cut off."""
-    p = np.exp(lnf).ravel() * cell
-    order = np.argsort(-lnf, axis=None, kind="stable")
-    c = np.cumsum(p[order])
-    L = np.empty(p.size)
-    L[order] = c - p[order] / 2
-    return L.reshape(lnf.shape), c[-1]
-
-
-def discreteluck(lnp, eps=1e-9):
-    """Luck of each discrete outcome, and |omega| of its class of equally probable ones."""
-    order = np.argsort(-lnp, kind="stable")
-    s = lnp[order]
-    p = np.exp(s)
-    first = np.r_[True, s[:-1] - s[1:] > eps]          # start of each tie class
-    cls = np.cumsum(first) - 1
-    w = np.bincount(cls, weights=p)                    # |omega| per class
-    before = np.cumsum(w) - w
-    L = np.empty(len(lnp))
-    om = np.empty(len(lnp))
-    L[order] = (before + w / 2)[cls]
-    om[order] = w[cls]
-    return L, om
-
-
-def basins(lnf):
-    """Label each grid cell by the peak that steepest ascent (to the highest of its
-    eight neighbours) leads to.  Returns (label, flat index of each peak)."""
-    n0, n1 = lnf.shape
-    pad = np.pad(lnf, 1, constant_values=-np.inf)
-    idx = np.arange(n0 * n1).reshape(n0, n1)
-    best, ptr = lnf.copy(), idx.copy()
-    for d0 in (-1, 0, 1):
-        for d1 in (-1, 0, 1):
-            nb = pad[1 + d0:1 + d0 + n0, 1 + d1:1 + d1 + n1]
-            up = nb > best
-            best = np.where(up, nb, best)
-            ptr = np.where(up, idx + d0 * n1 + d1, ptr)
-    ptr = ptr.ravel()
-    while True:                                        # pointer jumping
-        nxt = ptr[ptr]
-        if np.array_equal(nxt, ptr):
-            break
-        ptr = nxt
-    peaks, label = np.unique(ptr, return_inverse=True)
-    return label.reshape(n0, n1), peaks
-
-
-def dropcurve(lnf, cell, npts=400):
-    """The drop D = 2 ln(f_max/f) against luck, for a density on a grid."""
-    L, _ = gridluck(lnf, cell)
-    order = np.argsort(L, axis=None)
-    D = 2 * (lnf.max() - lnf.ravel()[order])
-    keep = np.unique(np.linspace(0, order.size - 1, 40 * npts).astype(int))
-    return D[keep], L.ravel()[order][keep]
-
-
-def grid(x0, x1, y0, y1, h):
-    x = np.arange(x0, x1 + h / 2, h)
-    y = np.arange(y0, y1 + h / 2, h)
-    X, Y = np.meshgrid(x, y, indexing="ij")
-    return X, Y, h * h
-
-
-def lookup(X, Y, values, pts):
-    """values at the grid cell nearest each point."""
-    h = X[1, 0] - X[0, 0]
-    i = np.clip(np.rint((pts[:, 0] - X[0, 0]) / h).astype(int), 0, X.shape[0] - 1)
-    j = np.clip(np.rint((pts[:, 1] - Y[0, 0]) / h).astype(int), 0, X.shape[1] - 1)
-    return values[i, j]
 
 
 def ks(u):
@@ -105,11 +28,6 @@ def ks(u):
 
 
 # --- the toy models ------------------------------------------------------------
-
-def nl_lnf(x, y):
-    """Normal times Laplace: x standard normal, y Laplace with unit scale."""
-    return -x**2 / 2 - LN2PI / 2 - np.abs(y) - np.log(2)
-
 
 def nl_samp(n, rng):
     return np.column_stack([rng.standard_normal(n), rng.laplace(size=n)])
@@ -134,71 +52,9 @@ def mix_samp(n, w, mu, sd, rng):
 
 # One peak, two spreads: the same centre, half the mass three times as wide in x.
 WIDE = dict(w=[0.5, 0.5], mu=[(0, 0), (0, 0)], sd=[(1, 1), (3, 1)])
-# Two peaks: a large population and a smaller one, five spreads apart.
-TWO = dict(w=[0.75, 0.25], mu=[(0, 0), (5, 0)], sd=[1, 1])
 
 
 # --- experiments ---------------------------------------------------------------
-
-def drop(n=100000):
-    """The drop D = 2 ln(f_max/f): luck is its distribution function."""
-    print("drop: luck is the distribution function of the drop D")
-    rng = np.random.default_rng(1)
-    x = nl_samp(n, rng)
-    D = x[:, 0]**2 + 2 * np.abs(x[:, 1])              # = 2 ln(f_max/f) for normal x Laplace
-    for d in (2, 3, 4):
-        print(f"  normal x Laplace: KS of CDF[chi2_{d}](D) from uniform = {ks(chi2.cdf(D, d)):.4f}")
-    assert ks(chi2.cdf(D, 3)) < 0.006 and ks(chi2.cdf(D, 2)) > 0.1
-    y = rng.laplace(size=(n, 2))
-    D = 2 * np.abs(y).sum(axis=1)
-    print(f"  Laplace x Laplace: KS of CDF[chi2_4](D) = {ks(chi2.cdf(D, 4)):.4f}")
-    assert ks(chi2.cdf(D, 4)) < 0.006
-    X, Y, cell = grid(-9, 9, -22, 22, 0.02)
-    L, mass = gridluck(nl_lnf(X, Y), cell)
-    err = np.max(np.abs(L - chi2.cdf(X**2 + 2 * np.abs(Y), 3)))
-    print(f"  grid luck against CDF[chi2_3]: max error {err:.1e} (grid holds {mass:.6f})")
-    assert err < 2e-3
-
-
-def lean(n=200000):
-    """Normal times Laplace: the direction of z_N leans with the luck."""
-    print("lean: share of outcomes whose direction z_N/R_N is nearer the Laplace axis")
-    x = nl_samp(n, np.random.default_rng(2))
-    L = chi2.cdf(x[:, 0]**2 + 2 * np.abs(x[:, 1]), 3)
-    near = np.abs(x[:, 1]) / np.sqrt(2) > np.abs(x[:, 0])   # z_N = (x, y/sqrt 2)
-    edges = [0, 0.01, 0.1, 0.5, 0.9, 0.99, 1]
-    shares = []
-    for a, b in zip(edges[:-1], edges[1:]):
-        sel = (L >= a) & (L < b)
-        shares.append(near[sel].mean())
-        print(f"  {a:4.2f} <= L < {b:4.2f}: {shares[-1]:.3f}")
-    assert shares[0] < 0.2 and shares[-1] > 0.6 and np.all(np.diff(shares) > 0)
-
-
-def ellipses():
-    """One peak, two spreads: the core ellipse, the covariance ellipse, the contours."""
-    print("ellipses: width/height of the luck contours of the one-peak mixture")
-    w, sd = WIDE["w"], WIDE["sd"]
-    height = [wj / (s[0] * s[1]) for wj, s in zip(w, sd)]     # peak height of each part
-    prec_x = sum(h / s[0]**2 for h, s in zip(height, sd)) / sum(height)
-    var_x = sum(wj * s[0]**2 for wj, s in zip(w, sd))
-    print(f"  core ellipse (curvature at the peak): {1 / np.sqrt(prec_x):.3f}")
-    print(f"  covariance ellipse:                   {np.sqrt(var_x):.3f}")
-    X, Y, cell = grid(-24, 24, -9, 9, 0.02)
-    lnf = mix_lnf(X, Y, **WIDE)
-    L, mass = gridluck(lnf, cell)
-    order = np.argsort(L, axis=None)
-    ratios = []
-    for target in (0.001, 0.1, 0.5, 0.9, 0.999, 0.999999):
-        level = np.interp(target, L.ravel()[order], lnf.ravel()[order])
-        # where the contour at that density cuts each axis
-        ax = brentq(lambda t: mix_lnf(t, 0.0, **WIDE) - level, 0, 24)
-        ay = brentq(lambda t: mix_lnf(0.0, t, **WIDE) - level, 0, 9)
-        ratios.append(ax / ay)
-        print(f"  L = {target:<8}: {ax / ay:.3f}   (cuts the axes at {ax:.2f}, {ay:.2f})")
-    assert abs(ratios[0] - 1 / np.sqrt(prec_x)) < 0.01
-    assert np.all(np.diff(ratios) > 0) and ratios[-1] > np.sqrt(var_x)
-
 
 def repair(n=100000, block=250):
     """Creating normal luck for normal times Laplace: the radius is exact, the
@@ -226,101 +82,6 @@ def repair(n=100000, block=250):
         print(f"  {name:26s} radius {r2:.4f}   worst of three axes {a:.4f}")
     assert out["z_N"][0] > 0.02 and out["z_L, direction of z_N"][0] < 0.006
     assert out["z_L, direction of z_N"][1] > 0.02 and out["z_L, direction re-spread"][1] < 0.008
-
-
-def pairs(k=4):
-    """One dimension: the level sets are pairs, and a pair cannot be re-spread."""
-    print(f"pairs: share of the luck of chi2_{k} that lies below the peak")
-    shares = []
-    for x in (2.5, 3.5, 5.0, 8.0, 12.0):
-        xs = float(luck.chi2conj(x, k))
-        L = chi2.cdf(x, k) - chi2.cdf(xs, k)
-        shares.append((chi2.cdf(k - 2, k) - chi2.cdf(xs, k)) / L)
-        print(f"  x = {x:4.1f}, x* = {xs:.4f}, L = {L:.4f}: {shares[-1]:.3f}")
-    assert max(shares) < 0.5 and np.all(np.diff(shares) < 0)
-
-
-def countplane(N, p):
-    """Every outcome of N counts in three bins: its luck, |omega|, the normal
-    approximation to its luck, its place (u, v) in the plane of the z's, and p(x)."""
-    x = luck.outcomes(N, 3)
-    lnp = luck.mulprobln(x, p)
-    L, om = discreteluck(lnp)
-    z = (x - N * np.array(p)) / np.sqrt(N * np.array(p))
-    # an orthonormal basis of the plane the z's live in (orthogonal to sqrt p)
-    q, _ = np.linalg.qr(np.column_stack([np.sqrt(p), [1, 0, 0], [0, 1, 0]]))
-    return L, om, luck.mulapproxluck(x, p), z @ q[:, 1], z @ q[:, 2], np.exp(lnp)
-
-
-def counts(p=(0.2, 0.3, 0.5)):
-    """Counts in three bins: ties, the normal approximation, and bands that are rings."""
-    print("counts: three bins, p =", p)
-    print("      N   max|omega|  max|L-approx|   direction error in bands of luck 0.02 / 0.1 / 0.25")
-    rows = []
-    for N in (10, 30, 100, 300, 1000):
-        L, om, approx, u, v, pr = countplane(N, p)
-        theta = np.arctan2(v, u) % (2 * np.pi)
-        errs = []
-        for width in (0.02, 0.1, 0.25):
-            worst = 0
-            for a in np.arange(0, 1 - 1e-9, width):
-                sel = (L >= a) & (L < a + width)
-                if pr[sel].sum() < width / 2:
-                    continue                              # a band the ties left nearly empty
-                o = np.argsort(theta[sel])
-                cdf = np.cumsum(pr[sel][o]) / pr[sel].sum()
-                worst = max(worst, np.max(np.abs(cdf - theta[sel][o] / (2 * np.pi))))
-            errs.append(worst)
-        rows.append((N, om.max(), np.max(np.abs(L - approx)), *errs))
-        print("  %5d   %.5f     %.5f         %.3f / %.3f / %.3f" % rows[-1])
-    r = np.array(rows)
-    assert np.all(np.diff(r[:, 1]) < 0) and np.all(np.diff(r[:, 2]) < 0)
-    assert np.all(r[:, 2] > r[:, 1] / 2)                  # the approximation, not the ties, is the larger error
-    return r
-
-
-def peaks(n=100000):
-    """Two peaks: basins by following the density uphill, the luck in a basin, and
-    the luck of the whole from the weights and heights of the peaks."""
-    print("peaks: a 3:1 mixture of two round normals, five spreads apart")
-    X, Y, cell = grid(-8, 13, -8, 8, 0.02)
-    lnf = mix_lnf(X, Y, **TWO)
-    L, mass = gridluck(lnf, cell)
-    label, pk = basins(lnf)
-    order = np.argsort(-lnf.ravel()[pk])
-    assert len(pk) == 2, len(pk)
-    f = np.exp(lnf)
-    local = np.empty_like(L)
-    w, h = [], []
-    for new, k in enumerate(order):
-        sel = label == k
-        Lk, mk = gridluck(np.where(sel, lnf, -np.inf), cell)
-        local[sel] = Lk[sel] / mk
-        w.append(mk)
-        h.append(f.ravel()[pk[k]])
-        print(f"  basin {new + 1}: peak at ({X.ravel()[pk[k]]:.2f}, {Y.ravel()[pk[k]]:.2f}), "
-              f"mass {mk:.4f}, height {h[-1]:.4f}")
-    which = np.where(label == order[0], 0, 1)
-    saddle = lnf[which[:, Y.shape[1] // 2].argmax(), Y.shape[1] // 2]
-    print(f"  the basins meet where L = {L[which[:, Y.shape[1] // 2].argmax(), Y.shape[1] // 2]:.4f}")
-    offset = 2 * np.log(h[0] / h[1])
-    print(f"  offset between squared radii, 2 ln(h1/h2) = {offset:.3f}")
-    # the luck of the whole from the two peaks alone: each basin a round normal
-    model = sum(wj * np.clip(1 - f / hj, 0, None) for wj, hj in zip(w, h))
-    for top in (0.9, 0.99, 0.999):
-        print(f"  max |L - sum_j w_j l_j| where L < {top}: {np.max(np.abs(L - model)[L < top]):.4f}")
-    assert np.max(np.abs(L - model)[L < 0.99]) < 0.01
-    # L_0, what the larger basin adds to the luck of an outcome in the smaller one
-    for ll in (0.0, 0.5, 0.9):
-        print(f"  local luck {ll:.1f} in basin 2: L_0 = {w[0] * (1 - h[1] * (1 - ll) / h[0]):.3f}, "
-              f"L = {w[0] * (1 - h[1] * (1 - ll) / h[0]) + w[1] * ll:.3f}")
-    pts = mix_samp(n, **TWO, rng=np.random.default_rng(4))
-    inside = (pts[:, 0] > -8) & (pts[:, 0] < 13) & (np.abs(pts[:, 1]) < 8)
-    g, l, b = (lookup(X, Y, v, pts[inside]) for v in (L, local, which))
-    print(f"  sample of {inside.sum()}: KS of luck {ks(g):.4f}, of local luck {ks(l):.4f}, "
-          f"in basin 1 {ks(l[b == 0]):.4f}, in basin 2 {ks(l[b == 1]):.4f}")
-    assert max(ks(g), ks(l), ks(l[b == 0]), ks(l[b == 1])) < 0.012
-    return dict(X=X, Y=Y, L=L, which=which, w=w, h=h)
 
 
 def combine(n=200000, trials=20000, each=400):
@@ -398,8 +159,7 @@ def reading():
     assert worst[5] < 0.5 and worst[100] < 0.1 and worst[1] > 1
 
 
-EXPERIMENTS = dict(combine=combine, reading=reading, drop=drop, lean=lean, ellipses=ellipses, repair=repair, pairs=pairs,
-                   counts=counts, peaks=peaks)
+EXPERIMENTS = dict(combine=combine, reading=reading, repair=repair)
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or EXPERIMENTS:
