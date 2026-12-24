@@ -2,7 +2,7 @@
 
 This chapter is a compact reference for the distributions that arise most often when evaluating luck.  Each entry lists the density (PMF or PDF), the support, the first two moments, and a one-line note on how $L(x)$ is computed in practice.  Distributions already developed in their own chapters --- normal, chi-square, multinomial --- are summarised briefly and cross-referenced.
 
-A note on the two ways to read luck.  When the cdf is closed-form, the luck $L(x)$ is closed-form as well: $L(x) = F(x)$ for distributions whose density strictly decreases, and $L(x) = 2|F(x) - \tfrac{1}{2}|$ for distributions whose density is symmetric about the mean and strictly decreases away from it.  (Where a density is flat on a set with probability, its outcomes are tied, and the $\frac{1}{2}|\omega|$ term returns.)  When neither holds, compute $L$ by simulation or numerical integration.  Any luck, however it was computed, combines with others through its radius $R$ (\ref{eq:luck-to-radius}), as in ``\nameref{sec:combine-exact}'' (page~\pageref{sec:combine-exact}).  The closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \rho_{d_f}$ from chapter \ref{chap:normal} is the right tool only when the asymptotic-normality hypothesis of theorem \ref{thm:zluck-clt} holds.
+A note on the two ways to read luck.  When the cdf is closed-form, the luck $L(x)$ is closed-form as well: $L(x) = F(x)$ for distributions whose density strictly decreases, and $L(x) = 2|F(x) - \tfrac{1}{2}|$ for distributions whose density is symmetric about the mean and strictly decreases away from it.  (Where a density is flat on a set with probability, its outcomes are tied, and the $\frac{1}{2}|\omega|$ term returns.)  When neither holds, compute $L$ by simulation or numerical integration.  Any luck, however it was computed, combines with others through its radius $R$ (\ref{eq:luck-to-radius}), as in ``\nameref{sec:combine-approximately-normal}'' (page~\pageref{sec:combine-approximately-normal}).  The closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \rho_{d_f}$ from chapter \ref{chap:normal} is the right tool only when the asymptotic-normality hypothesis of theorem \ref{thm:zluck-clt} holds.
 
 \section{Discrete distributions}
 
@@ -51,7 +51,7 @@ Mean $k\theta$, variance $k\theta^2$.  For $k > 1$ the density is unimodal at $x
 \subsection{Normal}
 \index{normal distribution}
 \marginnote{See chapter \ref{chap:normal}.}
-Multivariate normal $f(x;\mu,\Sigma)$.  Mean $\mu$, covariance $\Sigma$.  Luck via the change of variable $z = \Sigma^{-1/2}(x - \mu)$, $R = |z|$, giving $L = \gamma(d_f/2, R^2/2)/\Gamma(d_f/2)$.  Approximation $L \approx \tfrac{1}{2}[1 + \erf(R - \rho_{d_f})]$ is the closed-form $z_L$.  Combine via (\ref{eq:zl-combine-n}).
+Multivariate normal $f(x;\mu,\Sigma)$.  Mean $\mu$, covariance $\Sigma$.  Luck via the change of variable $z = \Sigma^{-1/2}(x - \mu)$, $R = |z|$, giving $L = \gamma(d_f/2, R^2/2)/\Gamma(d_f/2)$.  Approximation $L \approx \tfrac{1}{2}[1 + \erf(R - \rho_{d_f})]$ is the closed-form $z_L$.  Combine via (\ref{eq:rl-combine}).
 
 \subsection{Chi-square}
 \index{chi-square distribution}

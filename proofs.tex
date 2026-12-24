@@ -184,7 +184,7 @@ The closed-form definition (\ref{eq:luck-adjusted-z-score}) of $z$-luck is state
 
 \begin{theorem}{Asymptotic normality of combined $z$-luck under normal experiments.}
 \label{thm:zluck-clt}
-Suppose experiments $A_1, \ldots, A_n$ are independent, and that each $A_k$ produces an observation $x_k$ drawn from a multivariate normal distribution of dimension $d_f^{A_k}$, with possibly distinct means $\mu^{(A_k)}$ and positive-definite covariances $\Sigma^{(A_k)}$.  Let $z_L^{A^n}$ be the combined $z$-luck defined by (\ref{eq:zl-combine-n}), with each experiment's own dimension as in that chapter's summary, and let $N = \sum_{k=1}^n d_f^{A_k}$ be the combined dimension.  Then as $N \to \infty$,
+Suppose experiments $A_1, \ldots, A_n$ are independent, and that each $A_k$ produces an observation $x_k$ drawn from a multivariate normal distribution of dimension $d_f^{A_k}$, with possibly distinct means $\mu^{(A_k)}$ and positive-definite covariances $\Sigma^{(A_k)}$.  Let $z_L^{A^n}$ be the combined $z$-luck: the combined radius of (\ref{eq:rl-combine}) less its shell radius, $z_L^{A^n}=R_L^{A^n}-\rho_N$, where $N = \sum_{k=1}^n d_f^{A_k}$ is the combined dimension.  Then as $N \to \infty$,
 \begin{equation}
 \label{eq:zluck-clt}
 z_L^{A^n} \to N\!\left(0,\, \tfrac{1}{2}\right) \text{\ in distribution} \,,
@@ -207,7 +207,7 @@ Writing $S = N + \sqrt{2 N}\, Z$ and expanding the square root,
 \intertext{and similarly}
 \rho_N = \sqrt{N - \tfrac{1}{2}} &= \sqrt{N} + O(N^{-1/2}) \,.
 \end{align*}
-Combining the definition (\ref{eq:zl-combine-n}) of $z_L^{A^n}$ with these expansions,
+Combining the definition of $z_L^{A^n}$ above with these expansions,
 \begin{equation*}
 z_L^{A^n} = \sqrt{S} - \rho_N = \tfrac{1}{\sqrt{2}}\, Z + O_p(N^{-1/2}) \,.
 \end{equation*}
@@ -217,26 +217,26 @@ Slutsky's theorem gives the limit in (\ref{eq:zluck-clt}).  For the uniformity s
 \paragraph{Two tools in one toolbox.}
 The hypothesis in Theorem \ref{thm:zluck-clt} --- that each experiment is itself normal --- is what makes the per-experiment $R_k^2$ chi-square, which is what makes $\Var(R_k^2) = 2\, d_f^{A_k}$, which is what makes the asymptotic variance of $z_L^{A^n}$ equal $1/2$.  For repetitions of one non-normal experiment with finite fourth moments, the central limit theorem still applies to $S = \sum R_k^2$, but $\Var(R_k^2)$ generally differs from $2\, d_f^{A_k}$ by an amount that depends on the fourth cumulants of $\Sigma^{-1/2}(x - \mu)$.  Unless the two happen to agree, the conclusion of the theorem is then false: $z_L^{A^n}$ converges to a centred Gaussian with the wrong variance, and $L_N^{A^n}$ converges to a non-uniform distribution on $[0,1]$.  The closed form (\ref{eq:luck-adjusted-z-score}) is therefore known to be a calibrated statistic on the class of distributions covered by Theorem \ref{thm:zluck-clt}, and in general is not one outside it.
 
-The unrestricted case is handled instead by ``\nameref{sec:combine-exact}'' (page~\pageref{sec:combine-exact}).  For any distribution with $\max |\omega|=0$, the exact luck $L(x)$ is uniformly distributed on $[0,1]$ (section ``\nameref{sec:proofs-general}''), with no moment hypotheses.\marginnote{Continuous is not enough: the continuous uniform distribution has $|\omega|=1$ and $L=\frac{1}{2}$ for every outcome.}  So the radius $R$ with
+The unrestricted case is handled instead by ``\nameref{sec:combine-approximately-normal}'' (page~\pageref{sec:combine-approximately-normal}).  For any distribution with $\max |\omega|=0$, the exact luck $L(x)$ is uniformly distributed on $[0,1]$ (section ``\nameref{sec:proofs-general}''), with no moment hypotheses.\marginnote{Continuous is not enough: the continuous uniform distribution has $|\omega|=1$ and $L=\frac{1}{2}$ for every outcome.}  So the radius $R$ with
 \begin{equation}
 \label{eq:zluck-pit}
 \frac{\gamma(d/2,R^2/2)}{\Gamma(d/2)} = L(x)
 \end{equation}
-is distributed exactly as the radius of a $d$-dimensional normal outcome, for every sample size, with $d$ chosen as in ``\nameref{sec:combine-exact}'' ($d=1$ when the luck is all there is), and Theorem \ref{thm:zluck-clt} applies to it as it stands.  The two are a pair: the closed form (\ref{eq:luck-adjusted-z-score}) needs only a mean and a covariance, and is calibrated when the normal hypothesis holds; the radius (\ref{eq:zluck-pit}) needs the luck, from the model, simulation, or numerical integration, and is calibrated for any model.
+is distributed exactly as the radius of a $d$-dimensional normal outcome, for every sample size, with $d$ chosen as in ``\nameref{sec:combine-approximately-normal}'' ($d=1$ when the luck is all there is), and Theorem \ref{thm:zluck-clt} applies to it as it stands.  The two are a pair: the closed form (\ref{eq:luck-adjusted-z-score}) needs only a mean and a covariance, and is calibrated when the normal hypothesis holds; the radius (\ref{eq:zluck-pit}) needs the luck, from the model, simulation, or numerical integration, and is calibrated for any model.
 
 The signed deviate $z=\erf^{-1}(2L(x)-1)$, the inverse of $L_N$, is also exactly $N(0,\frac{1}{2})$ when $L$ is uniform, and is a fair way to show one result on the scale of $z_L$.  It is not a $z$-luck and must not be combined as one: $z_L \geq -\rho_{d_f}$ always, and the deviate is not bounded below (see ``Working in the tails'' in the chapter Normal Distribution).
 
 \paragraph{Combining distorted normals.}
 \begin{theorem}{Combined luck is uniform.}
 \label{thm:distorted-combine}
-Suppose experiments $A_1, \ldots, A_n$ are independent, each with $\max|\omega|=0$, and let $d_1,\ldots,d_n$ be positive integers.  Let $R_k$ be the radius (\ref{eq:zluck-pit}) of experiment $k$, with $d=d_k$.  Then $\sum_k R_k^2$ is distributed as $\rchi^2_d$ with $d=\sum_k d_k$, and the combined luck (\ref{eq:luck-normal-exact}) is uniform on $[0,1]$.
+Suppose experiments $A_1, \ldots, A_n$ are independent, each with $\max|\omega|=0$, and let $d_1,\ldots,d_n$ be positive integers.  Let $R_k$ be the radius (\ref{eq:zluck-pit}) of experiment $k$, with $d=d_k$.  Then $\sum_k R_k^2$ is distributed as $\rchi^2_d$ with $d=\sum_k d_k$, and the combined luck, the luck of the combined radius (\ref{eq:rl-combine}) by (\ref{eq:luck-to-radius}), is uniform on $[0,1]$.
 
 Proof.  Each $L_k$ is uniform (section ``\nameref{sec:proofs-general}''), so $R_k^2$, the $L_k$ quantile of $\rchi^2_{d_k}$, is distributed as $\rchi^2_{d_k}$.  The experiments are independent, so the $R_k^2$ are, and a sum of independent $\rchi^2$ variables is $\rchi^2$ with the dimensions added.  The combined luck is that sum's distribution function at the sum, which is uniform because the distribution is continuous.
 \end{theorem}
 The theorem holds for any $d_k$, so uniformity cannot tell a right dimension from a wrong one.  What fixes $d_k$ is the model: a distorted normal has the dimension of its space.
 
 \paragraph{The distortion.}
-The claim behind the definition of a distorted normal (``\nameref{sec:combine-exact}'', page~\pageref{sec:combine-exact}) is this.  Take a model with $\max|\omega|=0$ and one smooth peak in $d$ dimensions, whose probability falls to zero in every direction and whose slope vanishes nowhere but at the peak.  Then there is a map $T$ of its space onto itself, continuous and with a continuous inverse, that carries the model's probability to the standard normal's and keeps luck: the luck of $T(x)$ in the normal is $L(x)$.  It is not unique.
+The claim behind the definition of a distorted normal (``\nameref{sec:combine-approximately-normal}'', page~\pageref{sec:combine-approximately-normal}) is this.  Take a model with $\max|\omega|=0$ and one smooth peak in $d$ dimensions, whose probability falls to zero in every direction and whose slope vanishes nowhere but at the peak.  Then there is a map $T$ of its space onto itself, continuous and with a continuous inverse, that carries the model's probability to the standard normal's and keeps luck: the luck of $T(x)$ in the normal is $L(x)$.  It is not unique.
 
 In the plane $T$ can be written down.\marginnote{\texttt{repair} in \texttt{python/shape.py} carries this out on a sample.}  The surfaces of equal luck are closed curves around the peak.  Fix one path of steepest descent from the peak; it crosses each curve once.  For an outcome $x$, let $u(x)$ be the share of the probability of the thin layer at its curve that is passed in going round the curve from that path to $x$: the distribution function of position on the curve, given the luck.  Then $u$ is uniform on $[0,1]$ and independent of $L$, and with $R$ from (\ref{eq:zluck-pit}) and $d=2$,
 \begin{equation*}
