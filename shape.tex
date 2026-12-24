@@ -1,0 +1,242 @@
+\chapter{The Shape of Luck}\label{chap:shape}
+Luck puts the outcomes of a model in order, from the most probable to the least.  The earlier chapters kept one number from that order.  This chapter asks what the order looks like in the space of the outcomes: where the surfaces of equal luck lie, when they are spheres, and what to do when they are not.\marginnote{This chapter is newer than the others, and less settled.  Its arguments are sketches.  Each number in it is printed, and each claim about its examples asserted, by \texttt{python/shape.py}, on toy models in the plane: a check on the reasoning, not a proof of it.}
+
+The chapter \nameref{chap:normal} ends with the distorted normal (``\nameref{sec:combine-exact}'', page~\pageref{sec:combine-exact}): a model with one smooth peak is a normal seen through a distortion, and its luck and its dimension are all that combining needs.  This chapter is about what that rule never has to look at: the distortion itself, and the models that are not distorted normals.
+
+One thing first.  The normal's $z$-value, $z_N=\Sigma^{-1/2}(x-\mu)$, is measured from the mean.  For a normal model the mean is also the peak, and the surfaces of equal luck are the ellipsoids of $\Sigma$.  For other models luck has nothing to do with the mean.  It is measured from the top.
+
+\section{The Drop}
+\begin{definition}{The drop $D$.}
+\index{drop $D$ ! definition}
+Let $p_{\max}$ be the largest probability (or density) the model gives any outcome.  The \emph{drop} of an outcome $x$ is
+\begin{equation}
+\label{eq:drop}
+D(x)=2 \ln \frac{p_{\max}}{p(x)} \,.
+\end{equation}
+\end{definition}
+The drop is how far below the top the outcome is, in logarithms.  It is zero at the most probable outcome and grows as outcomes become less probable.  It needs no mean, no covariance, and no ruler: only the model's own probabilities.\marginnote{The $2$ is there so that the drop of a normal outcome is its squared radius.}
+
+Outcomes more probable than $x$ are the outcomes with a smaller drop, so the definition of luck can be read as a statement about the drop:
+\begin{equation}
+\label{eq:luck-is-drop}
+\index{luck $L$ ! as the distribution of the drop}
+L(x)=\Prob\left(D<D(x)\right)+\frac{1}{2}\Prob\left(D=D(x)\right) \,.
+\end{equation}
+\emph{Luck is the distribution function of the drop.}  Nothing is new here but the point of view, and it settles several things at once.
+
+\paragraph{The normal.}  For a normal outcome, $D=(x-\mu)^T\Sigma^{-1}(x-\mu)=R_N^2$.  The drop is the squared radius, and (\ref{eq:luck-normal}) says it is distributed as $\rchi^2_{d_f}$.
+
+\paragraph{Other models with a $\rchi^2$ drop.}  An exponential outcome with rate $\lambda$ has $D=2\lambda x$, which is distributed as $\rchi^2_2$.  A Laplace outcome, with density $\frac{1}{2b}e^{-|y|/b}$, has $D=2|y|/b$, also $\rchi^2_2$.  Neither is a distorted normal: the exponential's peak is at an edge, and the Laplace's is sharp.  Each has the luck of a normal outcome all the same, of two dimensions, not one.
+
+\paragraph{Drops add.}  For independent experiments the probabilities multiply, and so do their largest values, so
+\begin{equation}
+\label{eq:drops-add}
+\index{drop $D$ ! of independent experiments}
+D(x_1,\ldots,x_n)=\sum_k D(x_k) \,.
+\end{equation}
+So the luck of independent outcomes taken together, as one outcome of one larger model, is the distribution function of the sum of their drops.  If each experiment's drop is $\rchi^2_{d_k}$, that sum is $\rchi^2_{d}$ with $d=\sum_k d_k$, and the luck of the whole has the form of (\ref{eq:radius-combine}) with $R_k^2=D(x_k)$ and nothing to invert.  For normal experiments this is the combined luck itself.
+
+\begin{example}{Normal times Laplace.}
+\index{examples ! normal times Laplace}
+Let $x$ be standard normal and $y$ Laplace with $b=1$, independent.  The outcome $(x,y)$ is a point in the plane, and its drop is $D=x^2+2|y|$, distributed as $\rchi^2_3$.  So
+\begin{equation*}
+L(x,y)=\CDF[\rchi^2_3]\left(x^2+2|y|\right) \,,
+\end{equation*}
+the luck of a three-dimensional normal outcome, for a model that lives in two.  In a sample of $100{,}000$, the Kolmogorov distance of this $L$ from uniform is $0.004$, which is the noise of the sample; with $\rchi^2_2$ or $\rchi^2_4$ in its place it is $0.21$ and $0.17$.\marginnote{\texttt{drop} in \texttt{python/shape.py}.}
+\end{example}
+
+Most models have no such drop.  Figure~\ref{fig:shape-drop} draws luck against the drop for four models in the plane.  Two are $\rchi^2$ curves.  The other two are mixtures, and no $\rchi^2_d$ fits them.
+\begin{figure}
+\begin{center}
+\includegraphics[width=\linewidth]{graphics/shape-drop}
+\end{center}
+\caption{Luck against the drop $D$ for four models in the plane.  The round normal is $\rchi^2_2$ and normal times Laplace is $\rchi^2_3$.  The mixture with one peak and two spreads (figure~\ref{fig:shape-ellipses}) starts like the round normal and ends more slowly.  The mixture with two peaks (figure~\ref{fig:shape-peaks}) turns upward at $D=2.2$, where the second peak begins.}
+\label{fig:shape-drop}
+\end{figure}
+
+This curve is a signature of the model.  It does not depend on how the outcomes are laid out in space, only on how much probability lies at each depth below the top, and three things can be read from it:
+\begin{itemize}
+\item \emph{How it starts} says how the peak is shaped.  Near a smooth peak in $n$ dimensions the log of the density is a quadratic, and $L$ grows as $D^{n/2}$: the model starts as a normal of its own dimension.  A sharp peak starts with more.
+\item \emph{A bend upward} says another peak has begun to add its outcomes.
+\item \emph{How it ends} is the tail.
+\end{itemize}
+What the curve leaves out is \emph{where}.  The rest of the chapter is about that.
+
+\section{Level Surfaces}
+\index{level surface}
+The outcomes with the same luck as $x$ are the outcomes with the same probability, $\omega(x)$.  For a density in $n$ dimensions that is usually a surface of $n-1$ dimensions, and the outcomes more probable than $x$, $\Omega(x)$, are what it encloses.\marginnote{Statisticians call $\Omega(x)$ a highest density region (Hyndman, 1996): the smallest region with a given probability.  The luck of $x$ is the probability of the region with $x$ on its edge.}  The surfaces are nested like the layers of an onion, and each carries its luck as a label.
+
+The labelled surfaces are the whole model.  If $V(L)$ is the volume enclosed by the surface with luck $L$, then stepping outward by a thin layer adds probability $dL$ and volume $dV$ at one density, so
+\begin{equation}
+\label{eq:density-from-luck}
+p=\frac{dL}{dV}
+\end{equation}
+on that surface.  A model can be drawn, with nothing lost, as its surfaces of equal luck.  A few of them, at fixed coin-luck, are a summary of it: what a table of quantiles is to a distribution on the line.
+
+\begin{example}{One peak, two spreads.}
+\index{examples ! one peak, two spreads}
+Mix two normals in the plane with the same centre, half the probability each: one round with unit spread, and one three times as wide in $x$.  There is one peak.  Figure~\ref{fig:shape-ellipses} draws its surfaces of equal luck, which here are curves.
+\begin{figure}
+\begin{center}
+\includegraphics[width=\linewidth]{graphics/shape-ellipses}
+\end{center}
+\caption{Curves of equal luck (solid, labelled by coin-luck $C$) for half a round normal and half a normal three times as wide in $x$.  Dashed: the core ellipse.  Dotted: the covariance ellipse.  Both are drawn at the size where a normal would have $C=0$.}
+\label{fig:shape-ellipses}
+\end{figure}
+The curves are not ellipses, and they are not one shape at different sizes.  Their width over their height is $1.13$ at $L=0.001$, $1.25$ at $L=\frac{1}{2}$, $2.19$ at $L=0.9$, and $2.85$ at $L=1-10^{-6}$.\marginnote{\texttt{ellipses} in \texttt{python/shape.py}.}
+\end{example}
+
+Two ellipses belong to a model like this one, and they are different.
+\begin{definition}{Core ellipse.}
+\index{core ellipse}
+At a smooth peak $m$, let $H$ be the curvature of $-\ln p$ there (its matrix of second derivatives).  Near the peak,
+\begin{equation}
+\label{eq:core-ellipse}
+D(x) \approx (x-m)^T H (x-m) \,,
+\end{equation}
+so the surfaces of small luck are the ellipsoids of $H^{-1}$: the \emph{core ellipse}.
+\end{definition}
+The core ellipse is where the surfaces start.  The covariance ellipse, the one $z_N$ and $R_N$ are built on, describes the bulk, and it is the one that sums of many outcomes come to obey.  In the example the core ellipse has width over height $1.13$ and the covariance ellipse $2.24$; the curves of equal luck begin as the first, pass the second near $L=0.9$, and go on widening toward $3$, the shape of the wide half alone.  \emph{The normal is the model in which the two ellipses agree}, and every surface is that one ellipse.  That is what always using the normal assumes.
+
+\section{When the Shape is a Sphere}
+The distortion gives an outcome its radius $R_L$, from its luck (\ref{eq:luck-to-radius}).  Where does it put the outcome on the sphere of that radius?  The natural first guess is the direction of the normal $z$-value:
+\begin{equation}
+\label{eq:zl-vector}
+\vec{z}_L(x)=\frac{R_L(x)}{R_N(x)}\, z_N(x) \,, \qquad R_N=|z_N| \,.
+\end{equation}
+For $\vec{z}_L$ to be a normal outcome its direction must be uniform on the sphere and independent of the luck, as a normal's is.  The direction of $z_N$ need not be either.  For normal times Laplace, take the direction of $z_N=(x,\,y/\sqrt{2})$ and ask how often it lies nearer the Laplace axis than the normal one.  Among the outcomes with $L<0.01$ it is $8\%$ of the time; with $L$ between $0.1$ and $0.5$, $36\%$; between $0.5$ and $0.9$, $51\%$; and with $L>0.99$, $68\%$.\marginnote{\texttt{lean} in \texttt{python/shape.py}.}  The direction leans with the luck: near the top the curves of equal luck are stretched along the normal axis, far from it along the Laplace axis, whose tail is longer.
+
+The direction was computed apart from the luck, but both are read from the same outcome, and that does not make them independent.  The question is whether some better direction exists.
+
+For a distorted normal in two or more dimensions it does.  Every outcome but the peak has two coordinates: its luck, and the place $u$ where a path from the peak through $x$, crossing each surface of equal luck once, meets a fixed sphere.  On each surface the probability is not spread evenly in $u$: the density is the same all along a surface, but the layer between two neighbouring surfaces is thick in some places and thin in others.  A sphere is all of one piece, though, and probability spread smoothly over it can be slid along it until it is even (Moser, 1965).  Doing that on every surface, with the radius from the luck, is the distortion: the model becomes an $n$-dimensional normal, and its surfaces of equal luck become spheres.\marginnote{Proved in the plane, and expected but not proved in three or more dimensions (``The distortion'' in the chapter Proofs).}
+
+In the plane the repair is easy to carry out: within a thin band of luck, sort the outcomes by angle and spread them evenly around the circle.  For $100{,}000$ outcomes of normal times Laplace, the largest Kolmogorov distance from a standard normal, along three axes, is $0.065$ for $z_N$, $0.039$ for $\vec{z}_L$ with the direction of $z_N$, and $0.004$ for $\vec{z}_L$ with the direction spread evenly: the noise of the sample.\marginnote{\texttt{repair} in \texttt{python/shape.py}.  The radius of $\vec{z}_L$ is right either way, $0.004$; the radius of $z_N$ is not, $0.066$.}
+
+Three cautions.
+\begin{itemize}
+\item \emph{The repair is not unique.}  Any further shuffle of each sphere that keeps its probability even gives another normal, so the direction is a choice, made for convenience.  What does not depend on the choice is that one exists, and that needs the surfaces to be spheres.
+\item \emph{A sharp peak is not a smooth one.}  Normal times Laplace is used here because its luck is known exactly, and the repair works on it.  But its peak is sharp along one axis, so it is not a distorted normal: the plane says $2$ dimensions, and its drop says $3$.  At a smooth peak the two agree, since $L$ starts as $D^{n/2}$.
+\item \emph{One dimension is different.}  On a line the sphere is two points, the outcome and its conjugate $x^*$ (figure~\ref{fig:chi2-conj}, page~\pageref{fig:chi2-conj}), and probability cannot be slid from one to the other.  The model is the distortion of a signed normal only if each pair splits its probability evenly, as a symmetric density does.  For $\rchi^2_4$ the share of the luck that lies below the peak is $0.46$ at $x=2.5$, $0.34$ at $x=5$, and $0.27$ at $x=12$: never a half.\marginnote{\texttt{pairs} in \texttt{python/shape.py}.}  It is still the distortion of a normal's radius, which is all that combining needs; only the sign is lost.
+\end{itemize}
+
+\section{Ties: Shells and Cells}
+When outcomes are discrete, a surface of equal luck is a class of tied outcomes $\omega$, and it holds probability.  The distortion becomes an assignment:
+\begin{itemize}
+\item \emph{Each class gets a shell.}  Put the classes in order, most probable first, and cut the normal into concentric shells so that each shell holds exactly the probability $|\omega|$ of its class.
+\item \emph{Each outcome gets a cell.}  The outcomes of a class are equally probable, so cut its shell into that many cells of equal probability.  This is what ``uniform on the sphere'' becomes.
+\item \emph{The luck is the middle of the shell.}  Across a shell the normal's luck runs over a width $|\omega|$, and the $\frac{1}{2}|\omega|$ in the definition of luck puts the outcome's luck at the midpoint.
+\end{itemize}
+So an outcome's luck and the luck of any normal point in its cell agree to within $\frac{1}{2}\max|\omega|$, the resolution of ``\nameref{sec:reading}'' (page~\pageref{sec:reading}).  As $\max|\omega|$ goes to zero the shells thin to spheres.
+
+This much can be done for any discrete model in any dimension, so by itself it says nothing.  The geometry has to be asked for: outcomes that are neighbours should get cells that are neighbours.  Whether that can be done is a question about the shape of the classes, and single classes do not have one --- for counts they are often one outcome, or a handful.  Bands of classes do.
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=\linewidth]{graphics/shape-counts}
+\end{center}
+\caption{The outcomes of $30$ counts in three bins, $p=(0.2,0.3,0.5)$, in the plane of $z_i=(x_i-Np_i)/\sqrt{Np_i}$, marked by quarter of exact luck: filled circles, open circles, grey squares, crosses.  The circles are where the normal approximation (\ref{eq:multinomial-approx-luck}) puts $L=\frac{1}{4},\frac{1}{2},\frac{3}{4}$.}
+\label{fig:shape-counts}
+\end{figure}
+\begin{table}
+\caption{\label{tab:shape-counts}Counts in three bins, $p=(0.2,0.3,0.5)$.  The last three columns are how far from even the outcomes of a band of luck are spread in direction (the largest Kolmogorov distance over the bands), for bands of three widths.}
+\begin{tabular}{rccccc}
+\toprule
+ & & & \multicolumn{3}{c}{band of luck} \\
+$N$ & $\max|\omega|$ & $\max|L-L_{\text{approx}}|$ & $0.02$ & $0.1$ & $0.25$ \\
+\midrule
+$30$ & $0.056$ & $0.061$ & $1.00$ & $0.55$ & $0.16$ \\
+$100$ & $0.018$ & $0.041$ & $0.64$ & $0.17$ & $0.09$ \\
+$300$ & $0.0061$ & $0.027$ & $0.31$ & $0.10$ & $0.04$ \\
+$1000$ & $0.0018$ & $0.013$ & $0.14$ & $0.05$ & $0.03$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}{Counts in three bins.}
+\index{examples ! counts in three bins}
+Take $N$ counts in three bins with $p=(0.2,0.3,0.5)$.  The outcomes are a lattice in a plane (figure~\ref{fig:shape-counts}), so $d_f=2$ can be drawn.
+Table~\ref{tab:shape-counts} has two lessons.\marginnote{\texttt{counts} in \texttt{python/shape.py}.}  The ties are not what limits the normal approximation: $\max|\omega|$ falls like $1/N$, and the error of (\ref{eq:multinomial-approx-luck}) falls more slowly, and by $N=1000$ is seven times larger.  What remains is shape: the surfaces of equal luck of the counts are not quite the circles of figure~\ref{fig:shape-counts}.  And a band of luck is round only when it is wide enough: about fifteen times $\max|\omega|$ to be even in direction within $0.1$, and fifty times to be within $0.05$.
+\end{example}
+
+So a discrete model has two resolutions.  $\max|\omega|$ is how finely its luck can be read.  The width of the narrowest round band, many times larger, is how finely its outcomes can be placed on a sphere, and it is the one that says when the $d_f$ of the sphere can be trusted.
+
+\section{More Than One Peak}
+\index{basin}
+A model with two peaks is not a distorted normal.  Near the top, its surfaces of equal luck are two spheres, one around each peak, and no distortion makes two spheres one.  The fix is to follow the probability uphill.
+
+\begin{definition}{Basin.}
+\index{basin ! definition}
+From an outcome $x$, move always in the direction in which the probability rises fastest.  The path ends at a peak.  The \emph{basin} of a peak is the set of outcomes whose paths end there.
+\end{definition}
+Nothing has to be known ahead of time: not how many peaks there are, nor which one an outcome belongs to.\marginnote{Sorting data this way is called mode-seeking or mean-shift clustering (Fukunaga and Hostetler, 1975).}  Each basin has its own peak, with height $h_j$, and its own probability $w_j$, and inside a basin there is a luck of its own:
+\begin{definition}{Luck in a basin $\ell_j$.}
+\index{luck in a basin $\ell_j$}
+For an outcome $x$ in basin $j$, $\ell_j(x)$ is the probability, among the outcomes of that basin, of a more probable one.  For any probability $c$, write $\ell_j(c)$ for the share of basin $j$ that is more probable than $c$.
+\end{definition}
+The luck of the whole is put together from the basins.  The outcomes more probable than $x$ are the ones in every basin that are more probable than $p(x)$, so
+\begin{equation}
+\label{eq:luck-from-basins}
+\index{luck $L$ ! from basins}
+L(x)=\sum_j w_j \, \ell_j\left(p(x)\right) \,.
+\end{equation}
+This is exact.  It becomes useful when each basin is close to a normal around its own peak, in $n$ dimensions.  Then the drop to peak $j$ is distributed as $\rchi^2_n$ in that basin, and the drops to two peaks, from the same probability, differ by a constant:
+\begin{equation}
+\label{eq:drop-offset}
+D_j = 2\ln\frac{h_j}{p(x)} \,, \qquad D_j-D_k = 2\ln\frac{h_j}{h_k} \,, \qquad \ell_j = \CDF[\rchi^2_n]\left(D_j\right) \,,
+\end{equation}
+with $\ell_j=0$ where $D_j<0$: a peak lower than $p(x)$ has nothing more probable to offer.  An outcome at squared radius $r^2$ from the lower peak is as improbable as one at $r^2+2\ln(h_1/h_2)$ from the higher.
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=\linewidth]{graphics/shape-peaks}
+\end{center}
+\caption{Curves of equal luck (labelled by coin-luck $C$) for a 3:1 mixture of two round normals.  The crosses are the peaks; the dashed line is the edge between their basins.  The level $C=0$ is a curve around the higher peak and, alone, the lower peak.}
+\label{fig:shape-peaks}
+\end{figure}
+
+\begin{example}{Two populations.}
+\index{examples ! two populations}
+Mix two round normals in the plane with unit spread, five apart: three quarters of the probability in one, a quarter in the other (figure~\ref{fig:shape-peaks}).
+Following the probability uphill on a grid finds two basins, with $w=(0.751,0.249)$ and $h=(0.119,0.040)$, so the offset is $2\ln 3=2.2$.\marginnote{\texttt{peaks} in \texttt{python/shape.py}.}  In the plane $\CDF[\rchi^2_2](D)=1-e^{-D/2}$, so (\ref{eq:drop-offset}) is simply $\ell_j=1-p(x)/h_j$, and
+\begin{equation*}
+L(x) \approx \sum_j w_j \max\left(0,\, 1-\frac{p(x)}{h_j}\right) \,.
+\end{equation*}
+This agrees with the luck computed on the grid to within $0.007$, from the peak out to $L=0.999$; the basins meet at $L=0.93$.
+
+The lower peak is the most typical member of the smaller population.  Its luck in its own basin is $0$.  Its luck in the whole is $0.75\times(1-\frac{1}{3})=\frac{1}{2}$: an entirely ordinary outcome, $C=0$.
+\end{example}
+
+\paragraph{One basin at a time.}  For an outcome in basin $k$, (\ref{eq:luck-from-basins}) is $L=L_0+w_k\ell_k$, where $L_0$ is what the other basins add.  $L_0$ is a constant when the others are not changing: a higher basin that is already used up adds its whole $w_j$, a lower one not yet reached adds nothing, and equal basins add equally, so that $L=\ell_k$.  In between it drifts.  In the example, for the smaller basin, $L_0$ is $0.50$ at the peak, $0.63$ at $\ell=\frac{1}{2}$, and $0.73$ at $\ell=0.9$.
+
+\paragraph{Which luck.}  Both are uniform under the model: in a sample of $100{,}000$ from the example the Kolmogorov distances from uniform are $0.003$ for $L$ and $0.003$ for the luck in a basin, and $0.005$ and $0.003$ within each basin.  They answer different questions.  $\ell$ asks how typical an outcome is of its own peak; $L$ asks how probable it is at all.  $L$ is the luck, and the one to combine, with the dimension of the space.  The basin and the drop to its peak say where the outcome landed.
+
+\paragraph{Follow the path, measure the drop.}  The path uphill chooses the peak.  Its length is not a radius: for a normal with spreads $1$ and $10$, two outcomes on the same surface of equal luck are at distances $1$ and $10$ from the peak.  The drop to the peak is the squared radius, with no ruler to choose.
+
+\paragraph{Peaks are not populations.}  Two populations make two peaks only when they are far enough apart: two equal normals with the same spread, only when their means differ by more than two spreads.  Where populations overlap, an outcome can lie in the other one's basin.  That is as it should be for luck, which is about how probable the outcome is, not who produced it.  When the population of an outcome is known, use that population's model; the basins are for when it is not.\marginnote{Adult height, men and women together, is the usual example of two populations, and it is a near miss: the pooled heights have barely one peak (Schilling, Watkins, and Watkins, 2002).}
+
+\paragraph{Past the saddle.}  Above the probability at which two basins meet, a surface of equal luck inside one basin is a cap that ends on the edge of the basin, not a sphere.  The luck in a basin is still uniform there; the sphere is not there to draw.
+
+\section{What to Publish}
+``What to publish'' in the chapter \nameref{chap:normal} asks for $C$ and $d_f$.  Shape adds a little.  With the result, give the peak it lies under and its drop $D_j$ to that peak.  With the model, give one row for each peak: its probability $w_j$ and its height $h_j$.  From these a reader can rebuild $L$ by (\ref{eq:luck-from-basins}) and (\ref{eq:drop-offset}), combine it with other results through its radius (\ref{eq:luck-to-radius}), and still see where the outcome landed.
+
+\section{Summary}
+\begin{itemize}
+\item The drop of an outcome is $D=2\ln(p_{\max}/p(x))$ (\ref{eq:drop}).  Luck is the distribution function of the drop, and drops of independent experiments add.
+\item The luck of independent outcomes taken together is the distribution function of the sum of their drops.  When each drop is $\rchi^2_d$ that is a normal's luck: $d_f$ for a normal, $2$ for an exponential, $2$ for each Laplace coordinate.
+\item The surfaces of equal luck, labelled with their luck, are the model: $p=dL/dV$ (\ref{eq:density-from-luck}).
+\item A smooth peak has a core ellipse, from its curvature (\ref{eq:core-ellipse}).  It is not the covariance ellipse unless the model is normal.
+\item The distortion of a distorted normal sets the radius from the luck and spreads each surface of equal luck evenly over its sphere.  The direction of $z_N$ is a first guess at it, and not always a good one.  Combining never needs it.
+\item With ties, classes become shells and outcomes cells, and the $\frac{1}{2}|\omega|$ is the middle of the shell.  The sphere can be trusted only in bands many times wider than $\max|\omega|$.
+\item With several peaks, follow the probability uphill to a basin.  $L=\sum_j w_j\ell_j$ (\ref{eq:luck-from-basins}), and for normal peaks the squared radii in two basins differ by $2\ln(h_j/h_k)$ (\ref{eq:drop-offset}).
+\end{itemize}
+
+\section{Exercises}
+\begin{enumerate}
+\item \label{q:shape-exp} Show that the drop of an exponential outcome with rate $\lambda$ is $2\lambda x$, and that it is distributed as $\rchi^2_2$.  Do the same for a Laplace outcome.
+\item \label{q:shape-uniform} What is the drop of every outcome of a uniform distribution?  Read (\ref{eq:luck-is-drop}) for it.
+\item \label{q:shape-add} Ten independent experiments are each exponential, with different rates.  Write the luck of their outcomes taken together in terms of the $\lambda_k x_k$.
+\item \label{q:shape-smooth} Near a smooth peak in $n$ dimensions, use (\ref{eq:core-ellipse}) to show that $L$ is proportional to $D^{n/2}$ for small $D$.  How does $L$ start for normal times Laplace, and which coordinate is responsible?
+\item \label{q:shape-ring} For a density in the plane with circles for curves of equal luck, use (\ref{eq:density-from-luck}) to recover the density from $L(r)$.  Check it with the round normal, $L=1-e^{-r^2/2}$.
+\item \label{q:shape-two} A model has two well separated normal peaks in the plane, with $w=(0.95,0.05)$ and equal spreads.  What is the luck of the lower peak?  How far does $L_0$ drift across the smaller basin?  Compare with the 3:1 example.
+\item \label{q:shape-pair} For a density on the line with one peak, show that it is the distortion of a signed normal, keeping luck, only if each outcome and its conjugate $x^*$ split the luck between them evenly.  Which of the distributions in the chapter \nameref{chap:reference} qualify?
+\end{enumerate}
