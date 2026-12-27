@@ -4,7 +4,7 @@
 and its two proof lines (\textit{Luck}, ``Coin-Luck''); the choice of what
 to read (``Choosing What to Read''); luck estimated from samples of the
 model (``Computation''); the exact combining rule and its tail arithmetic
-(``Combining Luck Exactly'', ``Working in the tails''); and what to
+(``Combining Distorted Normal Luck'', ``Working in the tails''); and what to
 publish, $C$ and $d_f$.  The sixty-two-station numbers in this chapter come
 from \texttt{R/climate.R}, whose output is kept in \texttt{R/climate.out}
 and \texttt{R/climate-smoke.out}; the single station's come from
@@ -124,7 +124,7 @@ same number of years, whatever that station's weather is like.  So
 stations can be combined.
 
 One qualification goes with that.  \textit{Luck}'s combining rule is exact
-up to ties (``Combining Luck Exactly''), and record patterns tie.  The two
+up to ties (``Combining Distorted Normal Luck''), and record patterns tie.  The two
 most probable patterns of an $N$-year series, a record in the first year
 only and records in the first two years only, have probability $1/N$
 each, $2/N$ together.  So a station's luck is close to uniform under the
@@ -154,7 +154,7 @@ numbers below are a second look.  Two looks cost $\log_2 2$, one coin.
 \section{Combining the stations}
 
 Each station's luck $L_k$ is one experiment with $d_k = 1$.
-\textit{Luck}'s exact rule (``Combining Luck Exactly'') translates it into
+\textit{Luck}'s exact rule (``Combining Distorted Normal Luck'') translates it into
 the radius of a one-dimensional normal outcome with the same luck,
 \(R_k^2 = \mathrm{CDF}^{-1}[\chi^2_1](L_k)\), adds the squared radii and
 the degrees of freedom, and reads the total back:
@@ -229,7 +229,7 @@ stations were independent, and they are not.
 Dependence is not a correction to apply afterwards.  It belongs in the
 model.  Dependent stations are not sixty-two experiments; they are one
 experiment, and its outcome is all of their record patterns together
-(\textit{Luck}, ``Combining Luck Exactly'': combining numerically).
+(\textit{Luck}, ``Combining Distorted Normal Luck'': combining numerically).
 
 The joint model keeps the one assumption and drops independence: the
 years are exchangeable, and every station shares the same calendar.  To

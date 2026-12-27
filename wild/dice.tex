@@ -6,8 +6,8 @@
 a vector of counts and its normal approximation, $L \approx
 \mathrm{CDF}[\chi^2_{d-1}](t)$, with the sixteen peas (``Multinomial
 Distribution''); luck computed exactly by listing outcomes, and
-numerically from a simulated sample (``Computation''); ``Combining Luck
-Exactly'' and ``What to publish.''  Every number in this chapter is
+numerically from a simulated sample (``Computation''); ``Combining Distorted
+Normal Luck'' and ``What to publish.''  Every number in this chapter is
 printed by \texttt{python/dice.py}.
 
 \section{From two faces to many}
@@ -154,7 +154,7 @@ too many to list ($4500$ rolls have about $1.5 \times 10^{16}$ count
 vectors), so the luck is simulated, or read from the chi-square cdf.
 \emph{Combine the sessions}: compute each session's luck exactly, turn
 each into a squared radius on $5$ degrees of freedom, and add
-(\textit{Luck}, ``Combining Luck Exactly'').
+(\textit{Luck}, ``Combining Distorted Normal Luck'').
 \begin{center}
 \begin{tabular}{rrrrr}
 \toprule
@@ -204,7 +204,7 @@ lean on the shortcut: the bound above gives it.
 
 The combined reading is slower.  Each session's luck is computed exactly
 at any size.  The combining rule is exact only up to ties
-(\textit{Luck}, ``Combining Luck Exactly''): a session's luck comes in
+(\textit{Luck}, ``Combining Distorted Normal Luck''): a session's luck comes in
 steps, and the rule treats it as if it did not.  The size of the effect
 is set by the largest step, $\max|\omega| = 0.036$ for forty-five rolls,
 which is small; ``\nameref{ch:mortgage}'' shows what happens when it is
