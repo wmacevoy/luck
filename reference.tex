@@ -1,116 +1,130 @@
 \chapter{Distribution reference}\label{chap:reference}
 
-This chapter is a compact reference for the distributions that arise most often when evaluating luck.  Each entry lists the density (PMF or PDF), the support, the first two moments, and a one-line note on how $L(x)$ is computed in practice.  Distributions already developed in their own chapters --- normal, chi-square, multinomial --- are summarised briefly and cross-referenced.
+This chapter is a compact reference for the distributions that arise most often when evaluating luck.  Each entry lists the density (PMF or PDF), the support, the first two moments, and a note on how $L(x)$ is computed in practice.  Distributions already developed in their own chapters --- normal, chi-square, multinomial --- are summarised briefly and cross-referenced.
 
-A note on the two ways to read luck.  When the cdf is closed-form, the luck $L(x)$ is closed-form as well: $L(x) = F(x)$ for distributions whose density strictly decreases, and $L(x) = 2|F(x) - \tfrac{1}{2}|$ for distributions whose density is symmetric about the mean and strictly decreases away from it.  (Where a density is flat on a set with probability, its outcomes are tied, and the $\frac{1}{2}|\omega|$ term returns.)  When neither holds, compute $L$ by simulation or numerical integration.  Any luck, however it was computed, combines with others through its radius $R$ (\ref{eq:luck-to-radius}), as in ``\nameref{sec:combine-approximately-normal}'' (page~\pageref{sec:combine-approximately-normal}).  The closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \rho_{d_f}$ from chapter \ref{chap:normal} is the right tool only when the asymptotic-normality hypothesis of theorem \ref{thm:zluck-clt} holds.
+Nearly every entry on the line is read the same way, as simple luck (``\nameref{sec:simple-luck}'', page~\pageref{sec:simple-luck}): find the conjugate point $x^*$, where a horizontal line through $p(x)$ meets the skyline again, and the luck is the probability between the two (\ref{eq:simple-luck}).  With the cdf $F$ that is
+\begin{equation}
+\label{eq:reference-simple}
+L(x)=\left|F(x^*)-F(x)\right| \,.
+\end{equation}
+Three shapes need no solving:
+\begin{itemize}
+\item \emph{The density only falls.}  $x^*$ is the left edge, and $L(x)=F(x)$.
+\item \emph{The density only rises.}  $x^*$ is the right edge, and $L(x)=1-F(x)$.
+\item \emph{The density is symmetric about its peak $m$.}  $x^*=2m-x$, and $L(x)=2\left|F(x)-\frac{1}{2}\right|$.
+\end{itemize}
+Otherwise $x^*$ is solved for from $p(x^*)=p(x)$, on the other side of the peak.  Counts, and densities with flat spots, use the span (\ref{eq:simple-luck-flat}): the probability of everything at least as probable as $x$, less half of what is exactly as probable.  A distribution with more than one peak is not simple: a horizontal line meets its skyline more than twice, the more probable outcomes are several spans, and $L$ is computed numerically.
+
+Any luck, however it was computed, combines with others through its radius $R_L$ (\ref{eq:luck-to-radius}), as in ``\nameref{sec:combine-approximately-normal}'' (page~\pageref{sec:combine-approximately-normal}).  A luck on the line has $d_f=1$.  The radius from a mean and a covariance, $R_N=|\Sigma^{-1/2}(x-\mu)|$, is the luck radius only for a normal distribution; elsewhere it stands in for it only as far as theorem \ref{thm:zluck-clt} allows.
 
 \section{Discrete distributions}
 
 \subsection{Bernoulli and binomial}
 \index{Bernoulli distribution}\index{binomial distribution}
 \marginnote{$P(k;n,p)=\binom{n}{k} p^{k}(1-p)^{n-k}$, $k \in \{0,1,\ldots,n\}$.}
-The binomial counts successes in $n$ independent Bernoulli$(p)$ trials.  Mean $np$, variance $np(1-p)$.  Luck is computed from the cdf: $L(k) = F(k-1; n,p) + \tfrac{1}{2} P(k;n,p)$ when $P(k;n,p)$ is the largest tail, with the symmetric construction near the mode for the central tail.  Reproductive under addition of trial counts at the same $p$.  The wild-book Lethean chapter is built on this case at moderate $n$.
+The binomial counts successes in $n$ independent Bernoulli$(p)$ trials.  Mean $np$, variance $np(1-p)$.  The probabilities rise to one peak and fall, so the counts at least as probable as $k$ are a span of neighbours, from $a$ to $b$, with $k$ at one end.  By (\ref{eq:simple-luck-flat}), $L(k)=F(b)-F(a-1)-\frac{1}{2}|\omega(k)|$, where $\omega(k)$ is $k$ and, if it is exactly as probable, the count at the other end.  For one trial the more probable outcome has half its own probability as its luck, and the less probable one has the other's probability plus half its own.  Reproductive under addition of trial counts at the same $p$.  The wild-book Lethean chapter is built on this case at moderate $n$.
 
 \subsection{Poisson}
 \index{Poisson distribution}
 \marginnote{$P(k;\lambda) = e^{-\lambda} \lambda^k / k!$, $k \in \{0,1,2,\ldots\}$.}
-The standard model for rare-event counts in a fixed window.  Mean $\lambda$, variance $\lambda$ --- equal moments are the diagnostic.  Luck from the cdf.  Reproductive: $X_1 + X_2 \sim \mathrm{Poisson}(\lambda_1 + \lambda_2)$ when independent.  Large $\lambda$ limit recovers normal: $(X - \lambda)/\sqrt{\lambda} \to N(0,1)$, so $z_L$ via the normal form is calibrated in that regime.
+The standard model for rare-event counts in a fixed window.  Mean $\lambda$, variance $\lambda$ --- equal moments are the diagnostic.  One peak, at $\lfloor\lambda\rfloor$, so luck is by the span, as for the binomial.  Reproductive: $X_1 + X_2 \sim \mathrm{Poisson}(\lambda_1 + \lambda_2)$ when independent.  For large $\lambda$ the count is nearly normal, $(X - \lambda)/\sqrt{\lambda} \to N(0,1)$, and the one-dimensional normal luck (\ref{eq:normal-1d-luck}) with $\mu=\sigma^2=\lambda$ is a good reading.
 
 \subsection{Geometric and negative binomial}
 \index{geometric distribution}\index{negative binomial distribution}
 \marginnote{Geometric: $P(k;p) = (1-p)^{k-1} p$, $k \geq 1$.  Negative binomial: $P(k;r,p) = \binom{k+r-1}{k} p^r (1-p)^k$.}
-Waiting-time discrete analogues.  Geometric: mean $1/p$, variance $(1-p)/p^2$, memoryless.  Negative binomial generalises to $r$ successes.  Luck from the cdf.  Useful as a check for Poisson misspecification: variance$>$mean is the negative binomial tell.
+Waiting-time discrete analogues.  Geometric: mean $1/p$, variance $(1-p)/p^2$, memoryless.  Its probabilities only fall, so the span is everything up to $k$ and $L(k)=F(k)-\frac{1}{2}P(k)$.  Negative binomial generalises to $r$ successes; it has one peak, and its luck is by the span.  Useful as a check for Poisson misspecification: variance$>$mean is the negative binomial tell.
 
 \subsection{Discrete uniform}
 \index{uniform distribution!discrete}
 \marginnote{$P(k) = 1/N$ for $k \in \{1,\ldots,N\}$.}
-All outcomes tied --- the entire space is one equivalence class, so $|\Omega(k)| = 0$ and $|\omega(k)| = 1$ for every $k$, giving $L(k) = 1/2$ uniformly.  Useful as a sanity check: any luck implementation that does not return $1/2$ on the uniform distribution has a tie-correction bug.
+All outcomes tied --- the entire space is one equivalence class, so the span is everything and all of it is tied: $L(k) = 1-\frac{1}{2} = \frac{1}{2}$ for every $k$.  Useful as a sanity check: any luck implementation that does not return $1/2$ on the uniform distribution has a tie-correction bug.
 
 \subsection{Multinomial}
 \index{multinomial distribution}
 \marginnote{See chapter \ref{chap:multinomial}.}
-Counts $(k_1,\ldots,k_d)$ from $n$ trials over $d$ categories with probabilities $\pi$.  Mean $n\pi_i$, variance $n\pi_i(1-\pi_i)$, covariance $-n\pi_i\pi_j$.  Luck computed by enumeration on the simplex of count vectors or by Monte~Carlo; figure~\ref{fig:mulluck} lists the enumeration, and (\ref{eq:multinomial-approx-luck}) the large-sample approximation.
+Counts $(k_1,\ldots,k_d)$ from $n$ trials over $d$ categories with probabilities $\pi$.  Mean $n\pi_i$, variance $n\pi_i(1-\pi_i)$, covariance $-n\pi_i\pi_j$.  Not on the line, so there is no conjugate point: luck is computed by enumeration on the simplex of count vectors or by Monte~Carlo; figure~\ref{fig:mulluck} lists the enumeration, and (\ref{eq:multinomial-approx-luck}) the large-sample approximation.
 
 \section{Continuous distributions}
 
 \subsection{Continuous uniform}
 \index{uniform distribution!continuous}
 \marginnote{$f(x) = 1/(b-a)$ for $x \in [a,b]$.}
-The continuous analogue of the discrete uniform.  Density is constant, so the level set is the entire support; $|\Omega| = 0$, $|\omega| = 1$, and $L(x) = 1/2$ for every $x$.  Same sanity-check role.
+The continuous analogue of the discrete uniform.  The density is one flat spot, so it is not simple; by (\ref{eq:simple-luck-flat}) the span is the whole support and all of it is tied, and $L(x) = 1/2$ for every $x$.  Same sanity-check role.
 
 \subsection{Exponential}
 \index{exponential distribution}
 \marginnote{$f(x;\lambda) = \lambda e^{-\lambda x}$, $x \geq 0$.}
-Mean $1/\lambda$, variance $1/\lambda^2$.  Density is monotone decreasing, so the most-probable outcome is $x = 0$ and $L(x) = 1 - e^{-\lambda x} = F(x)$ directly.  Memoryless.  Sums of $k$ independent $\mathrm{Exp}(\lambda)$ give $\mathrm{Gamma}(k, 1/\lambda)$.
+Mean $1/\lambda$, variance $1/\lambda^2$.  The density only falls, so $x^*=0$ and $L(x) = F(x) = 1 - e^{-\lambda x}$.  Memoryless.  Sums of $k$ independent $\mathrm{Exp}(\lambda)$ give $\mathrm{Gamma}(k, 1/\lambda)$.
 
 \subsection{Gamma}
 \index{gamma distribution}
 \marginnote{$f(x;k,\theta) = \frac{1}{\Gamma(k) \theta^k} x^{k-1} e^{-x/\theta}$, $x > 0$.}
-Mean $k\theta$, variance $k\theta^2$.  For $k > 1$ the density is unimodal at $x = (k-1)\theta$, so the level set $\{y : f(y) = f(x)\}$ is two points and the luck integral splits into two pieces.  Chi-square is $\mathrm{Gamma}(d_f/2, 2)$; equation (\ref{eq:luck-normal}) in chapter \ref{chap:normal} is a Gamma cdf in disguise.
+Mean $k\theta$, variance $k\theta^2$.  For $k \leq 1$ the density only falls, and $L(x)=F(x)$.  For $k > 1$ it is simple with its peak at $(k-1)\theta$: solve $f(x^*)=f(x)$ on the other side of the peak, and $L(x)=|F(x^*)-F(x)|$.  Chi-square is $\mathrm{Gamma}(d_f/2, 2)$; equation (\ref{eq:luck-normal}) in chapter \ref{chap:normal} is a Gamma cdf in disguise.
 
 \subsection{Normal}
 \index{normal distribution}
 \marginnote{See chapter \ref{chap:normal}.}
-Multivariate normal $f(x;\mu,\Sigma)$.  Mean $\mu$, covariance $\Sigma$.  Luck via the change of variable $z = \Sigma^{-1/2}(x - \mu)$, $R = |z|$, giving $L = \gamma(d_f/2, R^2/2)/\Gamma(d_f/2)$.  Approximation $L \approx \tfrac{1}{2}[1 + \erf(R - \rho_{d_f})]$ is the closed-form $z_L$.  Combine via (\ref{eq:rl-combine}).
+Multivariate normal $f(x;\mu,\Sigma)$.  Mean $\mu$, covariance $\Sigma$.  On the line it is simple and symmetric, $x^*=2\mu-x$, and $L(x)=\erf\left|\frac{x-\mu}{\sqrt{2}\sigma}\right|$ (\ref{eq:normal-1d-luck}).  In $d_f$ dimensions the radius takes the place of the conjugate point: $z = \Sigma^{-1/2}(x - \mu)$, $R = |z|$, and $L = \gamma(d_f/2, R^2/2)/\Gamma(d_f/2)$.  With $z_L=R-\rho_{d_f}$, the approximation is $L \approx \tfrac{1}{2}[1 + \erf(z_L)]$.  Combine via (\ref{eq:rl-combine}).
 
 \subsection{Chi-square}
 \index{chi-square distribution}
 \marginnote{See chapter \ref{chap:chi2}.}
-The distribution of $R^2 = \sum z_i^2$ for $d_f$ independent standard normals.  Mean $d_f$, variance $2 d_f$.  Read as the squared radius of a normal outcome, its cdf is that outcome's luck (\ref{eq:luck-normal}), and in the large-$d_f$ limit $z_L \to N(0, 1/2)$ by theorem \ref{thm:zluck-clt}.  The luck of a $\rchi^2$-distributed observation in its own right uses the conjugate point of chapter \ref{chap:chi2}.  Sums of independent chi-squares are chi-square with summed degrees of freedom.
+The distribution of $R^2 = \sum z_i^2$ for $d_f$ independent standard normals.  Mean $d_f$, variance $2 d_f$.  Read as the squared radius of a normal outcome, its cdf is that outcome's luck (\ref{eq:luck-normal}), and in the large-$d_f$ limit $z_L \to N(0, 1/2)$ by theorem \ref{thm:zluck-clt}.  The luck of a $\rchi^2$-distributed observation in its own right is simple luck: for $d_f \leq 2$ the density only falls and $L(x)=F(x)$; for $d_f>2$ the peak is at $d_f-2$ and the conjugate point is solved for, as in chapter \ref{chap:chi2}.  Sums of independent chi-squares are chi-square with summed degrees of freedom.
 
 \subsection{Beta}
 \index{beta distribution}
 \marginnote{$f(x;\alpha,\beta) = x^{\alpha-1}(1-x)^{\beta-1} / B(\alpha,\beta)$, $x \in [0,1]$.}
-Mean $\alpha/(\alpha+\beta)$, variance $\alpha\beta / [(\alpha+\beta)^2(\alpha+\beta+1)]$.  Conjugate prior for the Bernoulli probability; the natural distribution of probabilities estimated from data.  Density can be monotone, unimodal, or U-shaped depending on $\alpha,\beta$; the level-set structure of luck follows.  Luck via the regularised incomplete beta cdf.
+Mean $\alpha/(\alpha+\beta)$, variance $\alpha\beta / [(\alpha+\beta)^2(\alpha+\beta+1)]$.  Conjugate prior for the Bernoulli probability; the natural distribution of probabilities estimated from data.  The cdf $F$ is the regularised incomplete beta function, and the shape decides the reading.  For $\alpha,\beta>1$ the density is simple with its peak at $(\alpha-1)/(\alpha+\beta-2)$: solve for $x^*$, and $L(x)=|F(x^*)-F(x)|$.  If it only falls ($\alpha \leq 1 \leq \beta$, not both $1$), $L(x)=F(x)$; if it only rises ($\beta \leq 1 \leq \alpha$, not both $1$), $L(x)=1-F(x)$.  For $\alpha=\beta=1$ it is the uniform.  For $\alpha,\beta<1$ it is U-shaped, with a peak at each edge, and is not simple; but a horizontal line still meets it twice, with the more probable outcomes now outside, so $L(x)=1-|F(x^*)-F(x)|$.
 
 \subsection{Cauchy}
 \index{Cauchy distribution}
 \marginnote{$f(x;x_0,\gamma) = \frac{1}{\pi\gamma}\cdot\frac{\gamma^2}{(x-x_0)^2 + \gamma^2}$.}
-No finite mean, no finite variance --- the closed-form $z_L = |\Sigma^{-1/2}(x-\mu)| - \rho_{d_f}$ is undefined.  Luck is nevertheless well-defined: the density is symmetric and unimodal at $x_0$, the cdf is $F(x) = \tfrac{1}{\pi}\arctan((x-x_0)/\gamma) + \tfrac{1}{2}$, so $L(x) = 2|F(x) - \tfrac{1}{2}| = \tfrac{2}{\pi}\arctan(|x-x_0|/\gamma)$.  Combine it through its radius (\ref{eq:luck-to-radius}).  This is the cleanest worked example of why the exact rule is not a technicality: the closed-form path simply does not apply.
+No finite mean, no finite variance --- there is no $R_N$.  Luck is nevertheless well-defined: the density is simple and symmetric about $x_0$, so $x^*=2x_0-x$; the cdf is $F(x) = \tfrac{1}{\pi}\arctan((x-x_0)/\gamma) + \tfrac{1}{2}$, so $L(x) = 2|F(x) - \tfrac{1}{2}| = \tfrac{2}{\pi}\arctan(|x-x_0|/\gamma)$.  Combine it through its radius (\ref{eq:luck-to-radius}).  This is the cleanest worked example of why the luck radius is not a technicality: the path through a mean and a covariance simply does not apply.
 
 \subsection{Pareto}
 \index{Pareto distribution}
 \marginnote{$f(x;\alpha,x_m) = \alpha x_m^\alpha / x^{\alpha+1}$, $x \geq x_m$.}
-Heavy-tailed power law.  Mean is finite only for $\alpha > 1$; variance only for $\alpha > 2$.  Density is monotone decreasing on $[x_m, \infty)$, so most-probable is $x_m$ and $L(x) = 1 - (x_m/x)^\alpha = F(x)$.  Combine with caution: sums of Paretos are not Pareto, and CLT may not apply if $\alpha \leq 2$.
+Heavy-tailed power law.  Mean is finite only for $\alpha > 1$; variance only for $\alpha > 2$.  The density only falls on $[x_m, \infty)$, so $x^*=x_m$ and $L(x) = F(x) = 1 - (x_m/x)^\alpha$.  Combine with caution: sums of Paretos are not Pareto, and CLT may not apply if $\alpha \leq 2$.
 
 \section{Constructions}
 
 \subsection{Mixtures}
 \index{mixture distribution}
-A mixture $f(x) = \sum_i w_i f_i(x)$ with $\sum_i w_i = 1$.  The level sets of $f$ are not those of its components, and are generally not convex, so the spherical-coordinates trick of chapter \ref{chap:normal} does not apply and the closed-form $z_L$ is meaningless.  Luck is computed by numerical integration or Monte~Carlo on the joint density, then combined through its radius (\ref{eq:luck-to-radius}).  Important applied case: any distribution whose ``noise'' is actually two regimes (a low-variance regime plus an outlier component).
+A mixture $f(x) = \sum_i w_i f_i(x)$ with $\sum_i w_i = 1$.  The level sets of $f$ are not those of its components.  With more than one peak it is not simple: on the line a horizontal line meets the skyline more than twice, and the luck is the probability of every span above the line, found numerically; in more dimensions, by numerical integration or Monte~Carlo.  Such a model is not a distorted normal (``Outside the rule'', chapter \ref{chap:normal}), so its luck combines as a bare luck, through its radius (\ref{eq:luck-to-radius}) with $d_f=1$.  Important applied case: any distribution whose ``noise'' is actually two regimes (a low-variance regime plus an outlier component).
 
 \subsection{Empirical}
 \index{empirical distribution}
-Given samples $x_1,\ldots,x_n$ and a model's probability $p$ for each, the luck of a new observation $x^*$ is estimated by counting the samples the model calls more probable, and half of those it calls equally probable: $\ell(x^*) = \left[\#\{i: p(x_i)>p(x^*)\} + \tfrac{1}{2}\#\{i: p(x_i)=p(x^*)\}\right]/n$, the estimate of the chapter Computation.  The samples stand in for the sum or integral; the ordering still comes from the model.  (The empirical pmf alone, with mass $1/n$ on each of $n$ distinct observations, ties every observation at $L=\frac{1}{2}$.)  If the samples come from the model, $\ell$ agrees with $L$ to within the noise bar $\sqrt{L(1-L)/n}$.
+Given samples $x_1,\ldots,x_n$ and a model's probability $p$ for each, the luck of a new observation $x$ is estimated by counting the samples the model calls more probable, and half of those it calls equally probable: $\ell(x) = \left[\#\{i: p(x_i)>p(x)\} + \tfrac{1}{2}\#\{i: p(x_i)=p(x)\}\right]/n$, the estimate of the chapter Computation.  The samples stand in for the sum or integral; the ordering still comes from the model.  (The empirical pmf alone, with mass $1/n$ on each of $n$ distinct observations, ties every observation at $L=\frac{1}{2}$.)  If the samples come from the model, $\ell$ agrees with $L$ to within the noise bar $\sqrt{L(1-L)/n}$.
 
 \section{Summary table}
 
-The following table consolidates the moments, density, and luck-evaluation method for each distribution.  ``Closed'' means $L(x)$ has a closed-form expression in elementary functions or standard special functions (incomplete gamma, incomplete beta).  ``cdf'' means $L(x)$ is computed by evaluating the cdf at $x$ and combining with tie correction.  ``MC'' means Monte~Carlo for $L$.
+The following table consolidates the moments and the reading of luck for each distribution.  $x^*$ is the conjugate point of simple luck; ``solve'' means it is found from $p(x^*)=p(x)$ on the other side of the peak.  ``Span'' is the rule for counts and flat spots (\ref{eq:simple-luck-flat}).  $F$ is the cdf.
 
 \begin{table*}
-\caption[Quick reference for luck on standard distributions.][1.4\baselineskip]{Quick reference for luck on standard distributions.  ``Read $L$'' indicates whether the analyst should evaluate the cdf directly (continuous, monotone-density cases), use the closed-form expression (normal) or the conjugate point (chi-square), or fall back on simulation (mixtures, multimodal).}
+\caption[Quick reference for luck on standard distributions.][1.4\baselineskip]{Quick reference for luck on standard distributions.  The last two columns give the conjugate point $x^*$ and the luck; where there is no conjugate point, the last column says how the luck is found.}
 \label{tab:reference}
 \small
-\begin{tabular}{lllllll}
+\begin{tabular}{llllll}
 \toprule
-Distribution & Support & Mean & Variance & $z_L$ closed? & Read $L$ \\
+Distribution & Support & Mean & Variance & $x^*$ & $L$ \\
 \midrule
-Bernoulli$(p)$            & $\{0,1\}$               & $p$               & $p(1-p)$              & via binomial & cdf + tie \\
-Binomial$(n,p)$           & $\{0,\ldots,n\}$        & $np$              & $np(1-p)$             & large $n$    & cdf + tie \\
-Poisson$(\lambda)$        & $\{0,1,\ldots\}$        & $\lambda$         & $\lambda$             & large $\lambda$ & cdf + tie \\
-Geometric$(p)$            & $\{1,2,\ldots\}$        & $1/p$             & $(1-p)/p^2$           & no           & cdf + tie \\
-Discrete uniform          & $\{1,\ldots,N\}$        & $(N+1)/2$         & $(N^2-1)/12$          & n/a          & $L = 1/2$ \\
-Multinomial$(n,\pi)$      & simplex of $\sum k_i=n$ & $n\pi_i$          & $n\pi_i(1-\pi_i)$     & no           & enumerate / MC \\
-Continuous uniform        & $[a,b]$                 & $(a+b)/2$         & $(b-a)^2/12$          & n/a          & $L = 1/2$ \\
-Exponential$(\lambda)$    & $[0,\infty)$            & $1/\lambda$       & $1/\lambda^2$         & no           & closed \\
-Gamma$(k,\theta)$         & $(0,\infty)$            & $k\theta$         & $k\theta^2$           & via chi$^2$  & closed \\
-Normal$(\mu,\Sigma)$      & $\R^{d_f}$              & $\mu$             & $\Sigma$              & yes          & closed \\
-Chi-square$_{d_f}$        & $[0,\infty)$            & $d_f$             & $2 d_f$               & yes (asym.)  & closed; $x^*$ \\
-Beta$(\alpha,\beta)$      & $[0,1]$                 & $\alpha/(\alpha+\beta)$ & $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ & no & closed \\
-Cauchy$(x_0,\gamma)$      & $\R$                    & undefined         & undefined             & no           & closed \\
-Pareto$(\alpha,x_m)$      & $[x_m,\infty)$          & $\alpha x_m/(\alpha-1)$ & $\frac{\alpha x_m^2}{(\alpha-1)^2(\alpha-2)}$ & no & closed \\
-Mixture                   & varies                  & $\sum w_i \mu_i$  & varies                & no           & MC \\
-Empirical                 & $\{x_1,\ldots,x_n\}$    & $\bar x$          & $s^2$                 & no           & rank + tie \\
+Bernoulli$(p)$            & $\{0,1\}$               & $p$               & $p(1-p)$              & ---          & span \\
+Binomial$(n,p)$           & $\{0,\ldots,n\}$        & $np$              & $np(1-p)$             & ---          & span \\
+Poisson$(\lambda)$        & $\{0,1,\ldots\}$        & $\lambda$         & $\lambda$             & ---          & span \\
+Geometric$(p)$            & $\{1,2,\ldots\}$        & $1/p$             & $(1-p)/p^2$           & ---          & $F(k)-\frac{1}{2}P(k)$ \\
+Discrete uniform          & $\{1,\ldots,N\}$        & $(N+1)/2$         & $(N^2-1)/12$          & ---          & $1/2$ \\
+Multinomial$(n,\pi)$      & simplex of $\sum k_i=n$ & $n\pi_i$          & $n\pi_i(1-\pi_i)$     & ---          & enumerate / MC \\
+Continuous uniform        & $[a,b]$                 & $(a+b)/2$         & $(b-a)^2/12$          & ---          & $1/2$ \\
+Exponential$(\lambda)$    & $[0,\infty)$            & $1/\lambda$       & $1/\lambda^2$         & $0$          & $F(x)$ \\
+Gamma$(k,\theta)$, $k>1$  & $(0,\infty)$            & $k\theta$         & $k\theta^2$           & solve        & $|F(x^*)-F(x)|$ \\
+Normal$(\mu,\sigma^2)$    & $\R$                    & $\mu$             & $\sigma^2$            & $2\mu-x$     & $2|F(x)-\frac{1}{2}|$ \\
+Normal$(\mu,\Sigma)$      & $\R^{d_f}$              & $\mu$             & $\Sigma$              & ---          & (\ref{eq:luck-normal}) \\
+Chi-square$_{d_f}$, $d_f>2$ & $[0,\infty)$          & $d_f$             & $2 d_f$               & solve        & $|F(x^*)-F(x)|$ \\
+Beta$(\alpha,\beta)$, $\alpha,\beta>1$ & $[0,1]$    & $\alpha/(\alpha+\beta)$ & $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ & solve & $|F(x^*)-F(x)|$ \\
+Cauchy$(x_0,\gamma)$      & $\R$                    & undefined         & undefined             & $2x_0-x$     & $2|F(x)-\frac{1}{2}|$ \\
+Pareto$(\alpha,x_m)$      & $[x_m,\infty)$          & $\alpha x_m/(\alpha-1)$ & $\frac{\alpha x_m^2}{(\alpha-1)^2(\alpha-2)}$ & $x_m$ & $F(x)$ \\
+Mixture                   & varies                  & $\sum w_i \mu_i$  & varies                & ---          & numerical \\
+Empirical                 & $\{x_1,\ldots,x_n\}$    & $\bar x$          & $s^2$                 & ---          & rank + tie \\
 \bottomrule
 \end{tabular}
 \end{table*}
