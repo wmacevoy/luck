@@ -1,0 +1,71 @@
+% Beginner's Luck -- luck for a reader with a caseload and no statistics.
+% A draft: see README.md for the reader, the words and the voice.
+
+\documentclass{tufte-book}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{colorlinks, allcolors=black} % prints in black and white; links stay clickable
+
+% Chapters are numbered here (they are not in Luck or Wild Luck): the text
+% sends the reader to "chapter 7", and a beginner should find it by number.
+\setcounter{secnumdepth}{0}
+
+% A spreadsheet cell, exactly as typed.  It is set like a URL so that a long
+% formula can break across lines, and so that $ & % # ^ _ need no escaping.
+\DeclareUrlCommand\cell{\urlstyle{tt}}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\(\do\)\do\,\do\*\do\+\do\=\do\:\do\$\do\>\do\<}
+\makeatother
+
+\emergencystretch=3em % long spreadsheet cells need room to break
+
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\title{Beginner's Luck}
+\author[W. MacEvoy]{Warren D. MacEvoy}
+\publisher{Draft, December 2026}
+
+\begin{document}
+
+% Workaround for tufte-book + TeX Live 2022 case-changing breakage; see
+% ../main.tex for the explanation.
+\renewcommand{\allcaps}[1]{\textsmallcaps{#1}}
+\renewcommand{\smallcaps}[1]{\textsmallcaps{#1}}
+\renewcommand{\allcapsspacing}[1]{#1}
+\renewcommand{\smallcapsspacing}[1]{#1}
+\renewcommand{\textsc}[1]{\textsmallcaps{#1}}
+
+\frontmatter
+\maketitle
+
+\include{00-who-we-think-you-are}
+
+\tableofcontents
+
+\mainmatter
+\part{How surprised to be}
+\include{01-heads-in-a-row}
+\include{02-a-model-is-a-list}
+\include{03-luck}
+\include{04-counts}
+\include{05-rare-events}
+\include{06-measurements}
+\include{07-what-you-chose-to-look-at}
+\include{08-too-tidy}
+
+\part{Changing what you expect}
+\include{09-split-the-expectation}
+\include{10-it-has-seen-the-answers}
+\include{11-many-ordinary-weeks}
+\include{12-two-expectations-same-weeks}
+
+\appendix
+\include{90-reading-a-paper}
+\include{91-the-exact-number}
+
+\end{document}

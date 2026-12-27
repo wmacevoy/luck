@@ -1,7 +1,7 @@
 """The two figures of beginners-luck.md, in the book's black-and-white style.
 
 Run: pixi run -e test python beginner/figures.py
-Writes ruler.pdf, ruler.png, strip.pdf and strip.png beside this file."""
+Writes ruler.pdf and strip.pdf beside this file."""
 import logging
 from pathlib import Path
 
@@ -22,7 +22,6 @@ ONE_IN = {1: "2", 2: "4", 3: "8", 4: "16", 5: "32", 7: "about a hundred", 10: "a
 
 def save(fig, name):
     fig.savefig(HERE / f"{name}.pdf", metadata={"CreationDate": None})
-    fig.savefig(HERE / f"{name}.png", dpi=200, metadata={"Software": None})
     plt.close(fig)
 
 

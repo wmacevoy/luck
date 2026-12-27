@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the PDFs in the pixi environment (Linux/macOS); they land in pdfs/.
-#   ./build.sh                  # the book and wild (make all)
-#   ./build.sh main slides      # targets: main, wild, slides, snart, figures
+#   ./build.sh                  # the book, wild and beginner (make all)
+#   ./build.sh main slides      # targets: main, wild, beginner, slides, snart, figures
 # ./build-docker.sh runs the same environment inside Docker (same arguments).
 set -euo pipefail
 

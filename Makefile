@@ -50,13 +50,15 @@ FIGURES := $(addprefix graphics/,arrange.pdf normal1.pdf chi2-conj.pdf chi2.pdf 
 MAIN_SRC := main.tex $(filter-out main.tex slides.tex snart.tex summary.tex,$(wildcard *.tex)) \
             bibliography.bib $(FIGURES)
 WILD_SRC := $(wildcard wild/*.tex)
+BEGINNER_SRC := $(wildcard beginner/*.tex) beginner/ruler.pdf beginner/strip.pdf
 
-.PHONY: all main wild slides snart figures clean test test-python test-r
+.PHONY: all main wild beginner slides snart figures clean test test-python test-r
 
-all: main wild
+all: main wild beginner
 
 main: $(PDF_DIR)/main.pdf
 wild: $(PDF_DIR)/wild.pdf
+beginner: $(PDF_DIR)/beginner.pdf
 slides: $(PDF_DIR)/slides.pdf
 snart: $(PDF_DIR)/snart.pdf
 figures: $(FIGURES)
@@ -69,6 +71,9 @@ $(PDF_DIR)/main.pdf: $(MAIN_SRC)
 
 $(PDF_DIR)/wild.pdf: $(WILD_SRC)
 	$(call pdf_rule,wild/main.tex,wild)
+
+$(PDF_DIR)/beginner.pdf: $(BEGINNER_SRC)
+	$(call pdf_rule,beginner/main.tex,beginner)
 
 $(PDF_DIR)/slides.pdf: slides.tex graphics/normal-hist.pdf
 	$(call pdf_rule,slides.tex,slides)

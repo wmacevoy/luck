@@ -1,8 +1,10 @@
 # Beginner's Luck
 
 A third book, beside *Luck* (the repository root) and *Wild Luck* (`wild/`):
-luck for a reader with no statistics.  It is a draft in Markdown with TeX
-math, one file per chapter, started 2026-12-27.  The chapters were drafted by
+luck for a reader with no statistics.  It is a draft in LaTeX (tufte-book,
+like the other two), one file per chapter, started 2026-12-27 and converted
+from Markdown the same day.  Build it with `./build.sh beginner`; the PDF
+lands in `pdfs/beginner.pdf`.  The chapters were drafted by
 Claude from an outline worked out with Warren; he has not yet read them
 through.
 
@@ -10,7 +12,8 @@ through.
 
 | file | what |
 |---|---|
-| `00-who-we-think-you-are.md` | the preamble |
+| `main.tex` | the book: preamble, parts, the `\cell` command |
+| `00-who-we-think-you-are.tex` | the preamble |
 | `01-…` to `08-…` | Part One: how surprised to be |
 | `09-…` to `12-…` | Part Two: changing what you expect |
 | `90-…`, `91-…` | appendices |
@@ -18,7 +21,7 @@ through.
 | `numbers/chNN.py` | prints (and asserts) every number chapter NN states |
 | `check.py` | runs all of `numbers/`: `pixi run -e test python beginner/check.py` |
 | `sheet.py` | tries a spreadsheet formula in LibreOffice: `from sheet import calc` |
-| `figures.py` | draws `ruler` and `strip` (PDF and PNG), black and white |
+| `figures.py` | draws `ruler.pdf` and `strip.pdf`, black and white |
 
 ## The reader
 
@@ -27,7 +30,7 @@ a shop lead.  They look after a few dozen of something, know from experience
 what an ordinary week looks like, and must decide today whether this week is
 different.  They are not an analyst and never will be.  They may have taken
 one statistics course and kept nothing from it.  Read
-`00-who-we-think-you-are.md` first; it is the contract with this reader.
+`00-who-we-think-you-are.tex` first; it is the contract with this reader.
 
 ## The words
 
@@ -79,7 +82,8 @@ show as plainly as what it shows.
 
 In this order.  The headings in bold are literal.
 
-1. `# N. Title`
+1. `\chapter{Title}\label{ch:key}` (chapters are numbered in this book; refer
+   to one as `chapter~\ref{ch:key}`)
 2. **The question.**  One line, in the reader's words.
 3. A short story from one trade: who, what they look after, what happened.
 4. *What did you expect?*  The expectation, written down before any data.
@@ -88,12 +92,15 @@ In this order.  The headings in bold are literal.
 6. What the reading does not say, and what to do next.
 7. The same idea for a second trade, in a paragraph or two.
 8. **Spreadsheet.**  The cells, exactly as typed, each tried with `sheet.py`.
+   A cell is written `\cell{=BINOM.DIST(k,20,0.7,FALSE)}`: it is set like a
+   URL, so `$ & % # ^ _` need no escaping and a long formula can break.
 9. **Ask the agent.**  What to ask, and **Check**: how to verify the answer in
    a few cells or by hand.  The reader should never have to take its word.
 10. **Try it.**  Three to five exercises on the reader's own numbers or on
     numbers given; no answers that need anything past this chapter.
 
-Sub-headings (`##`) inside a chapter are fine where they help.  A chapter is
+Sections (`\section`) inside a chapter are fine where they help.  A table
+too wide for the text goes in a `fullwidth` environment.  A chapter is
 about 1200 to 2000 words.  One idea each.  If a second idea
 turns up, it belongs to another chapter: say which in your report.
 
@@ -117,7 +124,7 @@ turns up, it belongs to another chapter: say which in your report.
   reader looks at the number for that.
 - The arithmetic the reader does is: say it as one in so many, count
   doublings.  Nothing else.  The exact signed coin-luck of the other two books
-  is only in `91-the-exact-number.md`.
+  is only in `91-the-exact-number.tex`.
 - Combining is one spreadsheet cell, with one sentence of why.
 - A surprising week means the reader was lucky or the expectation is wrong;
   Part Two is about changing the expectation until the surprises stop, and

@@ -17,7 +17,7 @@ from the tag and read *For copies* in that release's CHANGELOG.
 
 Research notes / book titled "Luck" by Warren D. MacEvoy on a probability-theory concept (a "luck" statistic built from a Mahalanobis-style radius for normal / chi-square / multinomial models). The repo contains:
 
-1. A LaTeX (Tufte-book) manuscript at the repo root (`main.tex` and `\include`d chapters), plus a second book in `wild/` and the draft of a third, *Beginner's Luck*, in `beginner/` (Markdown, one file per chapter; `beginner/README.md` is its guide: the reader, the words, the voice, and the rule that `beginner/numbers/chNN.py` prints every number chapter NN states).
+1. A LaTeX (Tufte-book) manuscript at the repo root (`main.tex` and `\include`d chapters), plus a second book in `wild/` and the draft of a third, *Beginner's Luck*, in `beginner/` (tufte-book, one file per chapter, built by `./build.sh beginner`; `beginner/README.md` is its guide: the reader, the words, the voice, and the rule that `beginner/numbers/chNN.py` prints every number chapter NN states).
 2. Two parallel numerical implementations of the same mathematical objects (`zluck`, `mnluck`, `chi2luck`, `mnprobln`, `mnsamp`, ...) in **Python** (`python/luck.py`, numpy/scipy) and **R** (`R/`). Scilab (`scilab/`) and Maxima (`maxima/`) were ported to Python and removed on 2026-12-08 (Warren's decision); they are in git history before that date.
 
 Changes to a definition usually need to be reflected in more than one of those backends to keep them consistent — check the others before declaring a change done.
@@ -29,13 +29,13 @@ One toolchain everywhere: `pixi.toml` (tectonic, python, make), the same pattern
 `pixi.lock` is local and untracked (Warren, 2026-12-17): different hardware pins different versions, so each machine resolves its own. Don't commit it or remove it from `.gitignore`.
 
 ```
-./build.sh                 # pixi + tectonic: main and wild (make all)
-./build.sh main slides     # targets: main, wild, slides, snart, figures
+./build.sh                 # pixi + tectonic: main, wild and beginner (make all)
+./build.sh main slides     # targets: main, wild, beginner, slides, snart, figures
 ./build-docker.sh          # same pixi env inside Docker, same args
 pixi run -e test test      # python + R tests (the "test" env adds numpy/scipy/sympy/R/testthat)
 ```
 
-PDFs land in `pdfs/` (`main.pdf`, `wild.pdf`, ...); intermediate files in `tmp/<name>/`. Neither is tracked. `ENGINE=lualatex make` uses latexmk and a local TeX Live instead, if you have one.
+PDFs land in `pdfs/` (`main.pdf`, `wild.pdf`, `beginner.pdf`, ...); intermediate files in `tmp/<name>/`. Neither is tracked. `ENGINE=lualatex make` uses latexmk and a local TeX Live instead, if you have one.
 
 - **tectonic** is XeTeX-based and downloads TeX packages on demand; it runs bibtex itself. It does **not** run makeindex (and conda-forge doesn't package it), so the Makefile runs `tools/makeindex.py` (a stdlib makeindex, byte-identical to the real one on this book's index) and compiles a second time.
 - **`tools/check_log.py`** runs after every build and **fails it on silent content loss** (missing glyphs, undefined references/citations, substituted fonts). A fatal report means characters dropped from the PDF, not noise to suppress.
