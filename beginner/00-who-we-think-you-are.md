@@ -60,11 +60,14 @@ why the week was different.
 
 | who | their question | chapters |
 |---|---|---|
-| an aide at a nursing home | which dessert gets the evening pills taken? | 4, 11 |
-| a paramedic station | one more medic, or more time off? | 5, 12 |
-| a kindergarten teacher | how long should recess and rest be? | 6, 10 |
-| a ward nurse | was it the new night crew? | 5, 9 |
+| an aide at a nursing home | which dessert gets the evening pills taken? | 3, 4, 11 |
+| a paramedic station | one more medic, or more time off? | 1, 5, 12 |
+| a kindergarten teacher | how long should recess and rest be? | 2, 6, 10 |
+| a third-grade teacher | one student stands out on the reading sheet; so? | 7 |
+| a ward nurse | was it the new night crew? | 3, 5, 9 |
 | a police sergeant | why are this officer's numbers always right? | 8 |
+| a rancher | was it a hard spring, and does the mineral work? | 1, 9, 12 |
+| a shop lead | did the new feed rate help? | 10, 11 |
 
 ## What you need
 
@@ -72,5 +75,12 @@ Arithmetic, and a spreadsheet.  If you have an agent to do the number
 crunching, use it; each chapter shows how to ask, and how to check the answer
 yourself in a few cells.  You should never have to take its word.
 
-> **FILL:** how the chapters are laid out (a question, what you expected, the
-> idea, the spreadsheet, the agent box); where to get the spreadsheets.
+## How the chapters go
+
+Every chapter has the same parts in the same order: a question; a story from
+someone's work; *what did you expect?*; one idea, worked on the story; what
+the reading does not say; the same idea in another trade; the spreadsheet
+cells, exactly as typed; what to ask an agent, and how to check its answer;
+and a few things to try on your own numbers.
+
+The people in the stories are invented, and so are their numbers.

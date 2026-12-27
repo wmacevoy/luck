@@ -17,7 +17,7 @@ from the tag and read *For copies* in that release's CHANGELOG.
 
 Research notes / book titled "Luck" by Warren D. MacEvoy on a probability-theory concept (a "luck" statistic built from a Mahalanobis-style radius for normal / chi-square / multinomial models). The repo contains:
 
-1. A LaTeX (Tufte-book) manuscript at the repo root (`main.tex` and `\include`d chapters), plus a second book in `wild/`.
+1. A LaTeX (Tufte-book) manuscript at the repo root (`main.tex` and `\include`d chapters), plus a second book in `wild/` and the draft of a third, *Beginner's Luck*, in `beginner/` (Markdown, one file per chapter; `beginner/README.md` is its guide: the reader, the words, the voice, and the rule that `beginner/numbers/chNN.py` prints every number chapter NN states).
 2. Two parallel numerical implementations of the same mathematical objects (`zluck`, `mnluck`, `chi2luck`, `mnprobln`, `mnsamp`, ...) in **Python** (`python/luck.py`, numpy/scipy) and **R** (`R/`). Scilab (`scilab/`) and Maxima (`maxima/`) were ported to Python and removed on 2026-12-08 (Warren's decision); they are in git history before that date.
 
 Changes to a definition usually need to be reflected in more than one of those backends to keep them consistent — check the others before declaring a change done.
@@ -65,6 +65,7 @@ The R directory is self-contained and uses a **local conda env at `R/.venv`** bu
 - `shape.py` — three experiments the book cites by name: `combine` and `reading` print the numbers of the combining rule in `normal.tex`, and `repair` is cited from `proofs.tex`. Each asserts its claims; `make test-python` runs it. The file was written for a chapter, The Shape of Luck, taken out of the book on 2026-12-24; the chapter and its other experiments are in git history (`4434a83`).
 - `figures.py` — every figure in the book; `examples.py` — the worked examples, quiz scripts and Maxima derivations, runnable by name (`python examples.py all`).
 - `lethean.py`, `drive_kalman.py`, `dice.py`, `mortgage.py` and the `luck_*.py` scripts serve the Wild book: each Wild chapter names the script its numbers come from. `make test-python` runs `dice.py` and `mortgage.py` (they only have to run; they assert nothing). Wild's climate chapter is served by `R/climate.R`, `R/Verkhoyansk.R` and `python/climate_joint.py` (the joint model; `--check` runs in `make test-python` and skips where the station files are absent), whose outputs (`R/*.out`, force-added past `.gitignore`) are tracked and whose station files (`R/data/`) are not.
+- `beginner/check.py` runs every `beginner/numbers/chNN.py`; `make test-python` runs it. Each script asserts its chapter's claims and tries the chapter's spreadsheet formulas in LibreOffice through `beginner/sheet.py` (skipped, with a printed line, where `soffice` is absent). `beginner/figures.py` draws its two figures.
 - `review/` holds a review of the main text's proofs: `README.md` (findings), `check_claims.py` (`pixi run -e test python review/check_claims.py`), and `lean/` (Lean 4 + Mathlib; `.lake/` is untracked and large).
 
 ## Cross-language correspondences

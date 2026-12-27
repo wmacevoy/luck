@@ -2,7 +2,9 @@
 
 A third book, beside *Luck* (the repository root) and *Wild Luck* (`wild/`):
 luck for a reader with no statistics.  It is a draft in Markdown with TeX
-math, one file per chapter, started 2026-12-27.
+math, one file per chapter, started 2026-12-27.  The chapters were drafted by
+Claude from an outline worked out with Warren; he has not yet read them
+through.
 
 ## The files
 
@@ -52,7 +54,9 @@ same things.
   believing what you expected** (thirty).
 - **combine**: several lucks into one, with the cell in chapter 9.
 - **too tidy**: tails that matter.  A report can be too tidy (chapter 8) and
-  so can an expectation fitted to what it is read on (chapter 10).
+  so can an expectation fitted to what it is read on (chapter 10).  A number
+  tidied against a line (a pass mark, a target, 100%) sits at the edge of its
+  list and reads in heads; chapter 8 says so.
 
 Words the body does not use: null hypothesis, p-value, significant,
 distribution, variance, standard deviation (say "spread"), mean (say "middle"
@@ -89,7 +93,8 @@ In this order.  The headings in bold are literal.
 10. **Try it.**  Three to five exercises on the reader's own numbers or on
     numbers given; no answers that need anything past this chapter.
 
-A chapter is about 1200 to 2000 words.  One idea each.  If a second idea
+Sub-headings (`##`) inside a chapter are fine where they help.  A chapter is
+about 1200 to 2000 words.  One idea each.  If a second idea
 turns up, it belongs to another chapter: say which in your report.
 
 ## The rules for numbers

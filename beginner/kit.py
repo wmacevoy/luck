@@ -22,6 +22,8 @@ def coins(L):
 def ladder(L):
     """What the reader does: the leftover as one in N, and the doublings to reach N."""
     left, side = (1 - L, "heads") if L >= 0.5 else (L, "tails")
+    if left <= 0:  # a luck of exactly 0 or 1: past what the list can say
+        return np.inf, np.inf, f"more {side} than can be counted"
     n = -np.log2(left)
     lo = int(np.floor(n))
     if n - lo < 0.35:

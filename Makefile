@@ -94,6 +94,7 @@ test-python:
 	cd python && $(PYTHON) mortgage.py > /dev/null
 	cd python && $(PYTHON) climate_joint.py --check
 	$(PYTHON) ml/rng/test_maxluck.py
+	$(PYTHON) beginner/check.py > /dev/null
 
 test-r:
 	cd R/tests/testthat && Rscript -e 'testthat::test_dir(".", stop_on_failure=TRUE, stop_on_warning=TRUE)'
