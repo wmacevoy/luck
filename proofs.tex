@@ -361,6 +361,28 @@ E([\ell-L]^2) = \frac{1}{n} \left\{ L \cdot (1-L) - \frac{1}{4} |\omega| \right 
 \end{equation}
 which is the other thing we wanted to prove.
 
+\begin{theorem}{Luck in stages.}
+\label{thm:stages}
+Let every outcome $y$ of a finite space have a surprisal $\sigma(y)=-\log_2 p(y)$ and a label $\beta(y)$ with $|\beta(y)-\sigma(y)| \leq h$.  For a fixed $x$, let $\underline{L}$ be the mass of the outcomes with $\beta(y)<\sigma(x)-h$, and $w$ the mass of the \emph{band}, the outcomes with $|\beta(y)-\sigma(x)| \leq h$.  Let $q$ be the luck of $x$ in the band alone, with each probability in the band divided by $w$.  Then
+\begin{equation}
+\label{eq:stages-split}
+L(x)=\underline{L}+w q \,, \qquad \underline{L} \leq L(x) \leq \underline{L}+w \,.
+\end{equation}
+If $\ell=\underline{L}+w\hat{q}$, where $\hat{q}$ is the estimator of this section taken on $n$ independent samples of the band, then
+\begin{equation}
+\label{eq:stages-variance}
+E(\ell)=L(x) \,, \qquad E([\ell-L(x)]^2)=\frac{w^2}{n}\left[q \cdot (1-q)-\frac{|\omega(x)|}{4w}\right] \leq \frac{w^2}{4n} \,.
+\end{equation}
+
+Proof.  If $\beta(y)<\sigma(x)-h$ then $\sigma(y) \leq \beta(y)+h<\sigma(x)$, so $y$ is more probable than $x$: $y \in \Omega(x)$.  If $\beta(y)>\sigma(x)+h$ then $\sigma(y)>\sigma(x)$, so $y$ is in neither $\Omega(x)$ nor $\omega(x)$.  What is left is the band, which holds $x$ and all of $\omega(x)$.  So $|\Omega(x)|=\underline{L}+|\Omega(x) \cap \text{band}|$, and
+\begin{equation*}
+L(x)=\underline{L}+w\left[\frac{|\Omega(x) \cap \text{band}|}{w}+\frac{1}{2}\frac{|\omega(x)|}{w}\right]=\underline{L}+w q \,.
+\end{equation*}
+The bracket follows from $0 \leq q \leq 1$.  The band with its probabilities divided by $w$ is a finite probability space, in which the equally probable class of $x$ has mass $|\omega(x)|/w$, so (\ref{eq:elmeanx}) and (\ref{eq:elvariancex}) hold there for $\hat{q}$ and $q$; multiplying by $w$ and $w^2$ gives (\ref{eq:stages-variance}).  The labels $\beta$ decide which outcomes are in the band, and appear nowhere else.
+
+In the section ``\nameref{sec:stages}'' the label is the final bin, $\beta(y)=\delta \cdot (b_1+\cdots+b_T)$, and $h=\frac{1}{2}T\delta$.  A path is drawn from the band last stage first: its final state and bin $(s_T,b)$ with probability $M_T(s_T,b)/w$, and then each step $(s,c,b)$ into $(s',b')$ with probability $p_t(c \mid s) M_{t-1}(s,b)/M_t(s',b')$, which sum to one by (\ref{eq:stages-forward}).  The product over the stages telescopes to $p(y)/w$, since $M_0=1$ at the start, so the path is a sample of the band.
+\end{theorem}
+
 \section{Infinite and continuous spaces.}\label{sec:proofs-general}
 Theorems \ref{thm:fifty}, \ref{thm:smooth-uniformity}, \ref{thm:moments}, and \ref{thm:interval-uniformity} were proven above for a finite probability space $X$.  They are true for any probability space $X$ in which outcomes are ordered by a probability or density $p$:
 \begin{align}

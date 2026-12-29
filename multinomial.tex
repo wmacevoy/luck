@@ -82,13 +82,22 @@ $(16,0,0,0)$ & $+7.6$ & $12.44$ & $+7.4$ \\
 The approximation calls the expected counts, $(9,3,3,1)$, infinitely too typical; they are six coins too typical.  It reads $(12,2,2,0)$ as slightly lucky when it is unlucky.  It cannot tell apart three outcomes that share $t=4.44$ and have different lucks.  The lucky end, $(16,0,0,0)$, it gets about right.  The approximation is worst at the unlucky end, so when the sample is small, or the unlucky tail is the question, compute the luck exactly or numerically (the chapter Computation).
 \end{example}
 
+\subsection{The Multinomial in Stages}\label{sec:multinomial-stages}
+The counts can be chosen one category at a time.  With $N_i=N-x_1-\cdots-x_{i-1}$ samples left and $q_i=p_i/(p_i+\cdots+p_n)$, the count $x_i$ is binomial in the samples left, and (\ref{eq:multinomial}) is the product
+\begin{equation}
+\index{multinomial ! in stages}
+\label{eq:multinomial-stages}
+P_{\text{multinomial}}(x;p)=\prod_{i=1}^{n-1} \binom{N_i}{x_i} q_i^{x_i} (1-q_i)^{N_i-x_i} \,.
+\end{equation}
+Each factor depends on the earlier counts only through $N_i$.  This is the form ``\nameref{sec:stages}'' (page~\pageref{sec:stages}) needs: it computes multinomial luck, with a bound on its error, for samples far too large to sum.
+
 \section{Summary}
 \begin{itemize}
 \item The probability of obtaining $\{x_i\}_{i=1}^{n}$ counts after $N$ samples from $n$ bins with probabilities $\{p_i\}_{i=1}^{n}$ is given by the multinomial distribution,
 \begin{equation}
 P_{\text{multinomial}}(x;p)={N!}\prod_{i=1}^{n} \frac{p_i^{x_i}}{x_i!} \,. 
 \end{equation}
-\item There is no generally simple closed form to compute the luck associated with this distribution (see the chapter Computation).
+\item There is no generally simple closed form to compute the luck associated with this distribution.  It can be computed in stages (\ref{eq:multinomial-stages}), with a bound on the error (see the chapter Computation).
 \item Because of the constraint $\sum x_i = N$, one degree of freedom is lost, resulting in
 \begin{align}
 z_L &= \sqrt{\sum_{i=1}^{n}{\frac{(x_i-Np_i)^2}{Np_i}}}-\rho_{n-1} \,, \qquad \rho_{n-1}=\sqrt{n-\frac{3}{2}} \,, \\

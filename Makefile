@@ -96,6 +96,7 @@ test-python:
 	cd python && $(PYTHON) shape.py > /dev/null
 	cd python && $(PYTHON) test_luck_ties.py
 	cd python && $(PYTHON) test_luck_extremes.py
+	cd python && $(PYTHON) test_stages.py > /dev/null
 	cd python && $(PYTHON) dice.py > /dev/null
 	cd python && $(PYTHON) mortgage.py > /dev/null
 	cd python && $(PYTHON) climate_joint.py --check

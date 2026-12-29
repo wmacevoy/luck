@@ -18,7 +18,7 @@ E((\ell(x)-L(x))^2) \leq \frac{1}{n} L(x) \cdot (1-L(x)) \leq \frac{1}{4n}\,.
 
 \begin{example}{Multinomial.} 
 \index{examples ! multinomial estimate}
-We are aware of no computationally efficient way to exactly compute the luck for a multinomial distribution other than the explicit sum.  Suppose there is a questionnaire with 4 possible answers with category probabilities $0.1$, $0.2$, $0.3$, and $0.4$.  How lucky would it be to get $13$, $15$, $27$ and $45$ responses of each respective answer in 100 samples? 
+The explicit sum over every outcome is exact, but the outcomes of a multinomial distribution soon become too many to list (``\nameref{sec:stages}'', page~\pageref{sec:stages}, reaches further).  Suppose there is a questionnaire with 4 possible answers with category probabilities $0.1$, $0.2$, $0.3$, and $0.4$.  How lucky would it be to get $13$, $15$, $27$ and $45$ responses of each respective answer in 100 samples? 
 
 % This example is small enough to compute the exact luck of $0.6287498$,  indicating this is a fairly typical result.
 
@@ -147,3 +147,49 @@ z = (nluck - L) / sd
 \end{figure}
 
 \end{example}
+
+\section{Luck in Stages}\label{sec:stages}
+\index{luck $L$ ! in stages}
+A sample spends most of its effort far from the question.  The variance bound above is $\frac{1}{n}L(1-L)$ wherever $x$ is, so reading $C=30$ takes about a billion samples, nearly all of them outcomes that are obviously more probable than $x$.  When the model is built in stages, that part of the space can be summed instead of sampled.
+
+Suppose an outcome is a path $y=(c_1,\ldots,c_T)$ of choices, and the probability of each choice depends on the earlier ones only through a state $s_t$:
+\begin{equation}
+\label{eq:stages}
+p(y)=\prod_{t=1}^{T} p_t(c_t \mid s_{t-1}) \,, \qquad s_t = n_t(s_{t-1},c_t) \,.
+\end{equation}
+The state is what the later probabilities depend on and nothing more; many paths pass through the same state.  The multinomial distribution has this form with one stage for each category but the last (\ref{eq:multinomial-stages}).
+
+Define the \emph{surprisal}\index{surprisal $\sigma$} of an outcome as $\sigma(y)=-\log_2 p(y)$.  It is measured in coins: an outcome with $\sigma=10$ is as probable as one particular run of ten tosses.\marginnote{Surprisal and coin-luck are both in coins and are different things.  $\sigma(x)$ says how probable $x$ is; $C(x)$ says how much of the model is more probable.  The most probable outcome of the questionnaire has $\sigma=9.6$ and $C=-10.6$.
+
+For a density, $\sigma$ is in coins only once a unit of volume is chosen.  Another unit moves every $\sigma$ equally, and so does not move luck.}  Less surprisal is more probable, so luck is the distribution of surprisal: $|\Omega(x)|$ is the mass with $\sigma(y)<\sigma(x)$ and $|\omega(x)|$ the mass with $\sigma(y)=\sigma(x)$.  By (\ref{eq:stages}) surprisal is a sum over the stages,
+\begin{equation}
+\sigma(y)=\sum_{t=1}^{T} \sigma_t \,, \qquad \sigma_t=-\log_2 p_t(c_t \mid s_{t-1}) \,,
+\end{equation}
+and the distribution of a sum can be built a stage at a time.  Round each $\sigma_t$ to the nearest multiple of a bin width $\delta$, a fraction of a coin, $b_t=\lfloor \sigma_t/\delta \rceil$, and let $M_t(s,b)$ be the mass of the paths that reach state $s$ after $t$ stages with $b_1+\cdots+b_t=b$:
+\begin{equation}
+\label{eq:stages-forward}
+M_t(s',b')=\sum p_t(c \mid s)\, M_{t-1}(s,b) \,,
+\end{equation}
+summed over the $(s,c,b)$ with $n_t(s,c)=s'$ and $b+b_t=b'$.  The work is the number of states times choices times bins, for each stage, however many paths there are.
+
+Each rounding is off by at most $\frac{1}{2}\delta$, so a path's final bin satisfies $|b\delta-\sigma(y)| \leq \frac{1}{2}T\delta$.  The final bins therefore split the model in three for a given $x$: the mass $\underline{L}$ of bins more than $\frac{1}{2}T\delta$ below $\sigma(x)$, which is certainly in $\Omega(x)$; the mass of bins more than $\frac{1}{2}T\delta$ above, which is certainly less probable than $x$; and the mass $w$ of the \emph{band} between them.  Without any sampling,
+\begin{equation}
+\label{eq:stages-bracket}
+\underline{L} \leq L(x) \leq \underline{L}+w \,.
+\end{equation}
+
+Only the band is sampled.  The tables $M_t$ record how much mass arrived at each state and bin, and from where, so a path can be drawn last stage first from exactly the paths whose final bin is in the band.  Draw $n$ such paths, compare each one's own surprisal (not its bin's) with $\sigma(x)$, and let $q$ be the fraction more probable than $x$ plus half the fraction equally probable.  Then
+\begin{equation}
+\label{eq:stages-estimate}
+\ell(x)=\underline{L}+w q \,, \qquad E(\ell(x))=L(x) \,, \qquad E((\ell(x)-L(x))^2) \leq \frac{w^2}{4n} \,.
+\end{equation}
+The rounding chooses which paths are sampled and never how one is counted, so it adds no bias (theorem \ref{thm:stages}, page~\pageref{thm:stages}).  The band narrows with $\delta$, and the error with it.
+
+\begin{example}{The questionnaire, in stages.}
+\index{examples ! multinomial in stages}
+For the questionnaire above, with $\delta=\frac{1}{64}$ of a coin, the bracket (\ref{eq:stages-bracket}) is $0.6245 \leq L \leq 0.6354$, and $n=2000$ paths in the band give $\ell=0.6286$ with standard error $0.0001$; the plain estimate needed $10{,}000$ samples for a standard error of $0.005$.\marginnote{In Python, \texttt{python/stages.py}; its user guide, \texttt{docs/stages.md} (\url{https://wmacevoy.github.io/luck/stages}), works this example and the ones that follow, and \texttt{python/test\_stages.py} checks every number in it.}  The same tables read the reversed counts $(40,30,20,10)$ as $1-L=3.96\times10^{-20}$, $C=+64.5$, with a standard error of $10^{-23}$.  No sample reaches that.
+
+For a thousand answers in six categories with probabilities $0.05$, $0.1$, $0.15$, $0.2$, $0.2$ and $0.3$ there are about $8\times10^{12}$ outcomes, too many to sum.  The tables take a few seconds.  They read the counts $(100,100,150,200,200,250)$ as $1-L=3.4\times10^{-9}$, $C=+28.1$.  The approximation (\ref{eq:multinomial-approx-luck}) reads them as $1-L=2.7\times10^{-11}$, $C=+35.1$: seven coins too lucky, with no category expecting fewer than fifty.
+\end{example}
+
+A model need not be multinomial: any model that can be written as (\ref{eq:stages}) with a small state will do, such as counts in groups with different rates, or a sequence in which each step depends on the last.  Luck still depends on what is called an outcome.  Here the outcome is the path, so writing the stages chooses the reading: a hundred answers written as a hundred stages of one answer each has the order of the answers as its outcome, not the counts.
