@@ -52,11 +52,12 @@ MAIN_SRC := main.tex $(filter-out main.tex slides.tex snart.tex summary.tex,$(wi
 WILD_SRC := $(wildcard wild/*.tex)
 BEGINNER_SRC := $(wildcard beginner/*.tex) beginner/ruler.pdf beginner/strip.pdf
 
-.PHONY: all main wild beginner slides snart figures clean test test-python test-r
+.PHONY: all luck main wild beginner slides snart figures clean test test-python test-r
 
-all: main wild beginner
+all: luck wild beginner
 
-main: $(PDF_DIR)/main.pdf
+# "main" is the old name of the luck target.
+luck main: $(PDF_DIR)/luck.pdf
 wild: $(PDF_DIR)/wild.pdf
 beginner: $(PDF_DIR)/beginner.pdf
 slides: $(PDF_DIR)/slides.pdf
@@ -66,8 +67,8 @@ figures: $(FIGURES)
 $(FIGURES): python/figures.py python/luck.py
 	$(PYTHON) python/figures.py $@
 
-$(PDF_DIR)/main.pdf: $(MAIN_SRC)
-	$(call pdf_rule,main.tex,main)
+$(PDF_DIR)/luck.pdf: $(MAIN_SRC)
+	$(call pdf_rule,main.tex,luck)
 
 $(PDF_DIR)/wild.pdf: $(WILD_SRC)
 	$(call pdf_rule,wild/main.tex,wild)

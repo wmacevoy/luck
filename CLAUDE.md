@@ -29,13 +29,13 @@ One toolchain everywhere: `pixi.toml` (tectonic, python, make), the same pattern
 `pixi.lock` is local and untracked (Warren, 2026-12-17): different hardware pins different versions, so each machine resolves its own. Don't commit it or remove it from `.gitignore`.
 
 ```
-./build.sh                 # pixi + tectonic: main, wild and beginner (make all)
-./build.sh main slides     # targets: main, wild, beginner, slides, snart, figures
+./build.sh                 # pixi + tectonic: luck, wild and beginner (make all)
+./build.sh luck slides     # targets: luck, wild, beginner, slides, snart, figures
 ./build-docker.sh          # same pixi env inside Docker, same args
 pixi run -e test test      # python + R tests (the "test" env adds numpy/scipy/sympy/R/testthat)
 ```
 
-PDFs land in `pdfs/` (`main.pdf`, `wild.pdf`, `beginner.pdf`, ...); intermediate files in `tmp/<name>/`. Neither is tracked. `ENGINE=lualatex make` uses latexmk and a local TeX Live instead, if you have one.
+PDFs land in `pdfs/` (`luck.pdf` from `main.tex`, `wild.pdf`, `beginner.pdf`, ...); intermediate files in `tmp/<name>/`. Neither is tracked. `ENGINE=lualatex make` uses latexmk and a local TeX Live instead, if you have one.
 
 - **tectonic** is XeTeX-based and downloads TeX packages on demand; it runs bibtex itself. It does **not** run makeindex (and conda-forge doesn't package it), so the Makefile runs `tools/makeindex.py` (a stdlib makeindex, byte-identical to the real one on this book's index) and compiles a second time.
 - **`tools/check_log.py`** runs after every build and **fails it on silent content loss** (missing glyphs, undefined references/citations, substituted fonts). A fatal report means characters dropped from the PDF, not noise to suppress.

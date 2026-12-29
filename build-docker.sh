@@ -2,7 +2,7 @@
 # Build the PDFs inside Docker, using the same pixi environment as ./build.sh
 # (see .devcontainer/Dockerfile). Same arguments as ./build.sh.
 #   ./build-docker.sh               # the book and wild
-#   ./build-docker.sh main          # one target
+#   ./build-docker.sh luck          # one target
 #   ./build-docker.sh test          # python + R tests
 set -euo pipefail
 

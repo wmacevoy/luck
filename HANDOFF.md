@@ -23,7 +23,7 @@ Wild chapters. Each needs Warren's decisions at the points marked **Decide**.
     for the scenarios, `... dose` for the dose-response table.
   - `HANDOFF.md` (this file).
   If those are not on `master` in your clone, stop and ask Warren; they exist only on the laptop.
-- Build: `./build.sh` (pixi + tectonic) → `pdfs/main.pdf`, `pdfs/wild.pdf` (Wild was 46 pages,
+- Build: `./build.sh` (pixi + tectonic) → `pdfs/luck.pdf`, `pdfs/wild.pdf` (Wild was 46 pages,
   clean). Tests: `pixi run -e test test`. See `CLAUDE.md`.
 
 ## 1. Task 1 — vendor SE1 and DM1
