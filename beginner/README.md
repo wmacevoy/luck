@@ -22,6 +22,30 @@ through.
 | `check.py` | runs all of `numbers/`: `pixi run -e test python beginner/check.py` |
 | `sheet.py` | tries a spreadsheet formula in LibreOffice: `from sheet import calc` |
 | `figures.py` | draws `ruler.pdf` and `strip.pdf`, black and white |
+| `page_check.py` | checks the page's arithmetic against `kit.py` and `python/stages.py` (in node; skipped with a printed line where node is absent) |
+
+## The page
+
+`docs/beginner/` is the book's companion, published at
+https://wmacevoy.github.io/luck/beginner/: `index.html` (the page) and
+`luck.js` (its arithmetic, with no page in it, so node can run it).  The
+reader writes the expectation as groups, each "a fixed number, each with the
+same chance" (chapter 4) or "no fixed number: many chances, each unlikely"
+(chapter 5), types what happened, and chooses the reading: the total, or each
+group's own count (chapters 7 and 9).  The page gives the luck, the left over,
+the coins, the ruler, the list as bars, and the reading as a recipe to do by
+hand, which it will run.  Nothing typed leaves the page.
+
+The page and the book are companions, so they change together:
+
+- The page uses the book's words and no others.  Its "reads as" is
+  `kit.ladder`, ported; `page_check.py` holds them equal.
+- Its examples are the book's stories.  What a chapter says the page reads is
+  asserted in `page_check.py`.
+- Each group's own count, read together, is the luck of the whole row of
+  counts (the method of `docs/stages.md`), not chapter 9's combining cell.
+  They agree within a coin on the book's cases, and chapter 9 says so.
+- The page does not read measurements (chapter 6).
 
 ## The reader
 
@@ -94,9 +118,11 @@ In this order.  The headings in bold are literal.
 8. **Spreadsheet.**  The cells, exactly as typed, each tried with `sheet.py`.
    A cell is written `\cell{=BINOM.DIST(k,20,0.7,FALSE)}`: it is set like a
    URL, so `$ & % # ^ _` need no escaping and a long formula can break.
-9. **Ask the agent.**  What to ask, and **Check**: how to verify the answer in
+9. **The page.**  Where the page can do the chapter's reading (chapters 4, 5
+   and 9): what to type and what it reads, asserted in `page_check.py`.
+10. **Ask the agent.**  What to ask, and **Check**: how to verify the answer in
    a few cells or by hand.  The reader should never have to take its word.
-10. **Try it.**  Three to five exercises on the reader's own numbers or on
+11. **Try it.**  Three to five exercises on the reader's own numbers or on
     numbers given; no answers that need anything past this chapter.
 
 Sections (`\section`) inside a chapter are fine where they help.  A table

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beginner's Luck: the page</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 18px/1.5 Georgia, "Iowan Old Style", "Palatino Linotype", serif; max-width: 44rem;
+         margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  h1 { font-size: 1.9rem; font-weight: normal; font-style: italic; margin: 0 0 .2rem; }
+  h2 { font-size: 1.25rem; font-weight: normal; font-style: italic; margin: 2.2rem 0 .5rem; }
+  p { margin: .6rem 0; }
+  .small { font-size: .85rem; }
+  .quiet { opacity: .75; }
+  input, select, button { font: inherit; color: inherit; }
+  input[type=number] { width: 4.2rem; padding: .1rem .25rem; }
+  input[type=text] { width: 11rem; padding: .1rem .25rem; }
+  button { padding: .2rem .7rem; margin: .15rem .3rem .15rem 0; background: transparent;
+           border: 1px solid currentColor; border-radius: 3px; cursor: pointer; }
+  button.plain { border: none; text-decoration: underline; padding: 0; }
+  fieldset { border: none; border-left: 2px solid currentColor; margin: .7rem 0; padding: .1rem 0 .1rem .8rem; }
+  fieldset div { margin: .25rem 0; }
+  table { border-collapse: collapse; margin: .8rem 0; font-size: .95rem; }
+  th, td { text-align: left; padding: .2rem .9rem .2rem 0; vertical-align: top; }
+  th { font-weight: normal; font-style: italic; border-bottom: 1px solid currentColor; }
+  tr.sum td { border-top: 1px solid currentColor; }
+  #reading { font-size: 1.15rem; }
+  #verdict { font-weight: bold; }
+  svg { display: block; width: 100%; height: auto; margin: .8rem 0; }
+  svg text { fill: currentColor; font-family: inherit; }
+  .warn { border-left: 2px solid currentColor; padding-left: .8rem; font-style: italic; }
+  label { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<h1>Beginner's Luck: the page</h1>
+<p class="quiet">A companion to the book <em>Beginner's Luck</em> by Warren D. MacEvoy.
+Write down what you expect. Type what happened. Read how surprising it is, in coins.</p>
+<p class="small quiet">Nothing you type leaves this page. It has no server behind it:
+turn off your network and it still works.</p>
+
+<p class="small">Or start from one of the book's stories:
+  <span id="examples"></span></p>
+
+<h2>What did you expect?</h2>
+<p>Write it down before you look at what happened. One line for each group you look after.</p>
+<div id="rows"></div>
+<p><button id="add">Add a group</button></p>
+<p class="small quiet">The page adds one line to your expectation, as chapter 4 does:
+<em>within a group each has the same chance, and one does not affect the next.</em>
+It is seldom quite true. See what the reading does not say, below.</p>
+
+<div id="whichReading" hidden>
+<h2>What counts as the same result?</h2>
+<p>Choose before you look.</p>
+<p><label><input type="radio" name="reading" value="total" checked> The total.</label>
+   <span class="small quiet">Seven in all is seven in all, whichever group they were in.</span><br>
+   <label><input type="radio" name="reading" value="each"> Each group's own count.</label>
+   <span class="small quiet">Six in one group and one in the other is not one and six.</span></p>
+</div>
+
+<h2>The reading</h2>
+<div id="out" aria-live="polite">
+  <p id="problem" class="warn" hidden></p>
+  <p id="reading"></p>
+  <p id="verdict"></p>
+  <div id="ruler"></div>
+  <div id="groups"></div>
+  <div id="list"></div>
+</div>
+
+<h2>Try it by hand</h2>
+<p>You do not have to take the page's word. Here is the same reading as something you could do
+at a table with a tally sheet.</p>
+<ol id="recipe"></ol>
+<p><button id="try100">Do it 100 times</button><button id="try1000">1000 times</button>
+   <button id="tryReset" class="plain">start over</button></p>
+<p id="tally"></p>
+
+<h2>What the reading does not say</h2>
+<p>It does not say why. A reading in heads says that what happened is not what your expectation
+produces, by about that many coins. You were lucky, or what you expected is wrong. The book's
+second half is about changing the expectation until the surprises stop.</p>
+<p>It leans on the added line. If the ones you look after <em>differ</em> from each other and do not
+affect one another, the reading is the cautious one: split them into groups and it will only get
+stranger. If they <em>move together</em>, on a late dinner or a storm, the page is too easily
+surprised. Ask what else was different for everybody that day.</p>
+<p>It reads what you chose to read. If you tried several ways of counting and kept the strangest,
+the coins are worth less than they look (chapter 7).</p>
+
+<h2>Where this is in the book</h2>
+<table>
+  <tr><th>on the page</th><th>in the book</th></tr>
+  <tr><td>coins, and the ruler</td><td>chapter 1</td></tr>
+  <tr><td>the list, and luck</td><td>chapters 2 and 3</td></tr>
+  <tr><td>a fixed number, each with the same chance</td><td>chapter 4</td></tr>
+  <tr><td>no fixed number: many chances, each unlikely</td><td>chapter 5</td></tr>
+  <tr><td>what counts as the same result</td><td>chapter 7</td></tr>
+  <tr><td>tails that matter</td><td>chapter 8</td></tr>
+  <tr><td>groups, read together</td><td>chapter 9</td></tr>
+</table>
+<p class="small quiet">The page does not read measurements (chapter 6); the spreadsheet in that chapter does.
+How the page reads several groups together is in the guide
+<a href="../stages">Luck in stages</a>. The source is in
+<a href="https://github.com/wmacevoy/luck">the repository</a>.</p>
+
+<script src="luck.js"></script>
+<script>
+(function () {
+  "use strict";
+  var B = BeginnersLuck, $ = function (id) { return document.getElementById(id); };
+
+  var EXAMPLES = [
+    { label: "the dessert nights (chapter 4)", reading: "total",
+      rows: [{ kind: "count", name: "took their pills", n: 20, a: 7, b: 10, seen: 18 }] },
+    { label: "residents who differ (chapter 4)", reading: "total",
+      rows: [{ kind: "count", name: "nearly always", n: 10, a: 19, b: 20, seen: 10 },
+             { kind: "count", name: "about half the time", n: 8, a: 11, b: 20, seen: 7 },
+             { kind: "count", name: "nearly never", n: 2, a: 1, b: 20, seen: 1 }] },
+    { label: "calls that waited (chapter 5)", reading: "total",
+      rows: [{ kind: "crowd", name: "calls that waited", m: 4, seen: 9 }] },
+    { label: "the new night crew (chapter 9)", reading: "each",
+      rows: [{ kind: "crowd", name: "falls, new crew", m: 10, seen: 17 },
+             { kind: "crowd", name: "falls, regular crew", m: 20, seen: 11 }] },
+    { label: "heifers and cows (chapter 9)", reading: "each",
+      rows: [{ kind: "count", name: "heifers needing help", n: 24, a: 1, b: 20, seen: 7 },
+             { kind: "count", name: "cows needing help", n: 96, a: 1, b: 20, seen: 1 }] }
+  ];
+  var rows = [], tries = null;
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag), k;
+    for (k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs, text) {
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag), k;
+    for (k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ---- the form --------------------------------------------------------------
+  function number(row, key, label, step) {
+    var input = el("input", { type: "number", min: "0", step: step || "1", "aria-label": label });
+    input.value = row[key];
+    input.addEventListener("input", function () { row[key] = input.value === "" ? NaN : Number(input.value); read(); });
+    return input;
+  }
+  function drawRows() {
+    var box = $("rows");
+    box.textContent = "";
+    rows.forEach(function (row, i) {
+      var set = el("fieldset"), line1 = el("div"), line2 = el("div"), line3 = el("div");
+      var name = el("input", { type: "text", "aria-label": "what you count", placeholder: "what you count" });
+      name.value = row.name || "";
+      name.addEventListener("input", function () { row.name = name.value; read(); });
+      var kind = el("select", { "aria-label": "the kind of count" });
+      [["count", "a fixed number, each with the same chance"],
+       ["crowd", "no fixed number: many chances, each unlikely"]].forEach(function (o) {
+        var opt = el("option", { value: o[0] }, o[1]);
+        if (row.kind === o[0]) opt.selected = true;
+        kind.appendChild(opt);
+      });
+      kind.addEventListener("change", function () { row.kind = kind.value; drawRows(); read(); });
+      line1.append(name, " ", kind);
+      if (row.kind === "count")
+        line2.append("Of ", number(row, "n", "how many you look after"), ", about ",
+                     number(row, "a", "so many", "any"), " in ", number(row, "b", "in so many", "any"), ".");
+      else
+        line2.append("About ", number(row, "m", "about so many in all", "any"), " in all.");
+      line3.append("This time: ", number(row, "seen", "what happened this time"), " ");
+      if (rows.length > 1) {
+        var gone = el("button", { "class": "plain small" }, "remove");
+        gone.addEventListener("click", function () { rows.splice(i, 1); drawRows(); read(); });
+        line3.append(gone);
+      }
+      set.append(line1, line2, line3);
+      box.appendChild(set);
+    });
+    $("whichReading").hidden = rows.length < 2;
+  }
+  function load(example) {
+    rows = example.rows.map(function (r) { return Object.assign({ n: 20, a: 7, b: 10, m: 4 }, r); });
+    document.querySelector('input[name=reading][value="' + example.reading + '"]').checked = true;
+    drawRows(); read();
+  }
+  function reading() { return rows.length < 2 ? "total" : document.querySelector("input[name=reading]:checked").value; }
+
+  // ---- words -----------------------------------------------------------------
+  function whole(x) { return Number.isInteger(x) && x >= 0; }
+  function problemWith(row, i) {
+    var which = rows.length > 1 ? "Group " + (i + 1) + ": " : "";
+    if (row.kind === "count") {
+      if (!whole(row.n) || row.n < 1 || row.n > 2000) return which + "how many you look after is a whole number from 1 to 2000.";
+      if (!(row.a >= 0) || !(row.b > 0) || row.a > row.b) return which + "\u201cabout so many in so many\u201d needs the first number no larger than the second.";
+    } else if (!(row.m >= 0) || row.m > 500) return which + "\u201cabout so many in all\u201d is a number from 0 to 500.";
+    if (!whole(row.seen)) return which + "what happened this time is a whole number.";
+    return null;
+  }
+  function listOf(row) { return row.kind === "count" ? B.countList(row.n, row.a / row.b) : B.crowdList(row.m); }
+  function usual(row) { var u = row.kind === "count" ? row.n * row.a / row.b : row.m; return String(Math.round(u * 10) / 10); }
+  function showLuck(L, upper) {
+    var left = Math.min(L, upper);
+    if (!(left > 0)) return L >= 0.5 ? "1" : "0";
+    var p = places(left);
+    if (p > 8) return L >= 0.5 ? "1, to eight places" : "0, to eight places";
+    return L.toFixed(p);
+  }
+  // Two decimals, as the book writes a luck; more when the left over is small.
+  function places(left) { return left >= 0.02 ? 2 : Math.ceil(-Math.log10(left)) + 1; }
+  function oneIn(x) {
+    if (x === Infinity) return "none";
+    if (x < 99.5) return "one in " + Math.round(x);
+    if (x >= 0.95e9) return "one in " + Number((x / 1e9).toPrecision(2)) + " billion";
+    if (x >= 0.95e6) return "one in " + Number((x / 1e6).toPrecision(2)) + " million";
+    return "one in " + Number(x.toPrecision(2)).toLocaleString("en-US");
+  }
+  function doublings(lad) {
+    var all = ["Two", "four", "eight", "sixteen", "thirty-two"], n = Math.round(lad.n);
+    return lad.words.indexOf(" or ") < 0 && n >= 1 && n <= 5 && lad.n <= 5.35 ? all.slice(0, n).join(", ") + ": " : "";
+  }
+  function verdict(lad) {
+    if (lad.n >= 29.5) return lad.heads ? "Stop believing what you expected." : "Too tidy: stop believing it.";
+    if (lad.n >= 9.5) return lad.heads ? "Worth a second look." : "Too tidy: a second look.";
+    if (lad.n > 3.5) return lad.heads ? "Past nothing, and short of a second look." :
+      "Closer to the most likely result than usual. Short of a second look.";
+    return lad.heads ? "Nothing." : "Nothing. It is close to the most likely result, and that is all the tails are saying.";
+  }
+
+  // ---- the reading -----------------------------------------------------------
+  var now = null;   // what was last read: lists, counts, the list drawn, and how a try is judged
+  function read() {
+    var problem = null;
+    rows.forEach(function (row, i) { problem = problem || problemWith(row, i); });
+    $("problem").hidden = !problem;
+    $("problem").textContent = problem || "";
+    ["reading", "verdict", "ruler", "groups", "list", "tally"].forEach(function (id) { $(id).textContent = ""; });
+    $("recipe").textContent = "";
+    now = null; tries = null;
+    if (problem) return;
+
+    var lists = rows.map(listOf), seen = rows.map(function (r) { return r.seen; });
+    var each = rows.map(function (r, i) { return B.luckOfList(lists[i], r.seen); });
+    var how = reading(), r, shown = null, k = null;
+    if (how === "total") {
+      shown = B.totalList(lists);
+      k = seen.reduce(function (a, b) { return a + b; }, 0);
+      r = B.luckOfList(shown, k);
+    } else r = B.luckOfGroups(lists, seen);
+    now = { lists: lists, seen: seen, how: how, shown: shown, k: k, r: r };
+
+    var lad = B.ladder(r.L, r.upper), left = Math.min(r.L, r.upper);
+    if (r.L === 1 && r.upper === 0 && !r.past) {
+      $("reading").textContent = "That cannot happen at all on what you wrote down.";
+      $("verdict").textContent = "Check the numbers; if they are right, your expectation is wrong.";
+    } else if (r.past) {
+      $("reading").textContent = "Luck 1, to more than " + r.past + " coins. The page stops counting there.";
+      $("verdict").textContent = "Stop believing what you expected.";
+      lad = { n: r.past, heads: true, words: "more than " + r.past + " heads" };
+    } else {
+      var count = doublings(lad);
+      $("reading").textContent = "Luck " + showLuck(r.L, r.upper) + ". Left over" +
+        (places(left) <= 8 ? " " + left.toFixed(places(left)) : "") + ": about " + oneIn(lad.oneIn) + ". " +
+        count + (count ? lad.words : lad.words.charAt(0).toUpperCase() + lad.words.slice(1)) + ".";
+      $("verdict").textContent = verdict(lad);
+    }
+    drawRuler(lad);
+    if (rows.length > 1) drawGroups(each, r, lad);
+    if (shown) drawList(shown, k, r);
+    drawRecipe();
+  }
+
+  function drawGroups(each, r, lad) {
+    var t = el("table"), head = el("tr");
+    ["group", "on a usual time", "this time", "luck", "left over", "reads as"].forEach(function (h) { head.appendChild(el("th", {}, h)); });
+    t.appendChild(head);
+    rows.forEach(function (row, i) {
+      var l = B.ladder(each[i].L, each[i].upper), tr = el("tr");
+      [row.name || "group " + (i + 1), usual(row), row.seen, showLuck(each[i].L, each[i].upper), oneIn(l.oneIn), l.words]
+        .forEach(function (v) { tr.appendChild(el("td", {}, String(v))); });
+      t.appendChild(tr);
+    });
+    var sum = el("tr", { "class": "sum" });
+    var total = rows.reduce(function (a, row) { return a + row.seen; }, 0);
+    [now.how === "total" ? "the total" : "read together", rows.map(usual).reduce(function (a, b) { return Math.round((+a + +b) * 10) / 10; }),
+     now.how === "total" ? total : "", r.past ? "1" : showLuck(r.L, r.upper), r.past ? "" : oneIn(lad.oneIn), lad.words]
+      .forEach(function (v) { sum.appendChild(el("td", {}, String(v))); });
+    t.appendChild(sum);
+    $("groups").appendChild(t);
+  }
+
+  function drawRuler(lad) {
+    var W = 720, H = 150, y = 78, pad = 34, s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "The ruler, from thirty tails to thirty heads. This reading: " + lad.words + "." });
+    function x(n) { return pad + (W - 2 * pad) * (n + 31) / 62; }
+    function line(x1, y1, x2, y2, w) { s.appendChild(svg("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: "currentColor", "stroke-width": w || 1 })); }
+    function text(tx, ty, str, anchor, size) { s.appendChild(svg("text", { x: tx, y: ty, "text-anchor": anchor || "middle", "font-size": size || 12 }, str)); }
+    line(x(-30), y, x(30), y, 2);
+    for (var n = -30; n <= 30; n++) {
+      if (n === 0) continue;
+      var big = Math.abs(n) % 5 === 0;
+      line(x(n), y - (big ? 8 : 4), x(n), y + (big ? 8 : 4));
+    }
+    line(x(0), y - 10, x(0), y + 10);
+    [[-30, "30 tails"], [-20, "20"], [-10, "10 tails"], [0, "the middle"], [10, "10 heads"], [20, "20"], [30, "30 heads"]]
+      .forEach(function (l) { text(x(l[0]), y + 24, l[1]); });
+    [[-30, "a billion", "start"], [-20, "a million"], [-10, "a thousand"], [10, "a thousand"], [20, "a million"], [30, "a billion", "end"]]
+      .forEach(function (l) { text(x(l[0]) + (l[2] === "start" ? -22 : l[2] === "end" ? 22 : 0), y + 39, "one in " + l[1], l[2] || "middle", 10); });
+    line(x(-3), y + 50, x(3), y + 50); line(x(-3), y + 46, x(-3), y + 50); line(x(3), y + 46, x(3), y + 50);
+    text(x(0), y + 64, "nothing");
+    text(x(10), y + 58, "a second look"); text(x(-10) + 8, y + 58, "too tidy: a second look");
+    text(x(30) + 22, y + 58, "stop believing", "end"); text(x(-30) - 22, y + 58, "too tidy: stop believing it", "start");
+    text(x(30), 14, "stranger than expected", "end", 11);
+    text(x(-30), 14, "closer to the most likely than expected", "start", 11);
+    if (lad.n !== undefined) {
+      var past = !(lad.n <= 30), at = x((lad.heads ? 1 : -1) * (past ? 30.8 : lad.n));
+      s.appendChild(svg("path", { d: "M" + at + " " + (y - 10) + " l-7 -14 h14 z", fill: "currentColor" }));
+      text(Math.min(Math.max(at, 80), W - 80), y - 30, (past ? "past the end: " : "") + lad.words, "middle", 14);
+    }
+    $("ruler").appendChild(s);
+  }
+
+  // The list as bars: black is more likely than what happened, hatched is
+  // equally likely, open is less likely.  Dots are the tally of the tries.
+  function drawList(list, k, r) {
+    var top = 0, lo = 0, hi = list.length - 1, i;
+    for (i = 0; i < list.length; i++) top = Math.max(top, list[i]);
+    while (lo < k && list[lo] < top / 400) lo++;
+    while (hi > k && list[hi] < top / 400) hi--;
+    if (k < lo) lo = Math.max(0, k); if (k > hi) hi = Math.min(list.length - 1, k);
+    var shownTop = top;
+    if (tries) for (i = lo; i <= hi; i++) shownTop = Math.max(shownTop, tries.at[i] / tries.n || 0);
+    var count = hi - lo + 1, W = 720, H = 230, base = 180, left = 10, bw = (W - 2 * left) / count;
+    var mine = k >= 0 && k < list.length ? list[k] : 0;
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "The list: how likely each count is. Black bars are more likely than what happened." });
+    var defs = svg("defs"), pat = svg("pattern", { id: "hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    pat.appendChild(svg("line", { x1: 0, y1: 0, x2: 0, y2: 6, stroke: "currentColor", "stroke-width": 3 }));
+    defs.appendChild(pat); s.appendChild(defs);
+    var every = Math.ceil(count / 24);
+    for (i = lo; i <= hi; i++) {
+      var h = (base - 30) * list[i] / shownTop, bx = left + (i - lo) * bw;
+      var same = mine > 0 && Math.abs(list[i] - mine) <= 1e-9 * mine;
+      s.appendChild(svg("rect", { x: bx + bw * 0.12, y: base - h, width: bw * 0.76, height: Math.max(h, 0.5),
+        fill: same ? "url(#hatch)" : list[i] > mine ? "currentColor" : "none", stroke: "currentColor", "stroke-width": 1 }));
+      if ((i - lo) % every === 0 || i === k)
+        s.appendChild(svg("text", { x: bx + bw / 2, y: base + 16, "text-anchor": "middle", "font-size": 11,
+          "font-weight": i === k ? "bold" : "normal" }, String(i)));
+      if (i === k) {
+        s.appendChild(svg("path", { d: "M" + (bx + bw / 2) + " " + (base + 22) + " l-6 12 h12 z", fill: "currentColor" }));
+        s.appendChild(svg("text", { x: Math.min(Math.max(bx + bw / 2, 40), W - 40), y: base + 47, "text-anchor": "middle", "font-size": 12 }, "this time"));
+      }
+      if (tries && tries.n) {
+        var ty = base - (base - 30) * (tries.at[i] / tries.n) / shownTop;
+        s.appendChild(svg("circle", { cx: bx + bw / 2, cy: ty, r: Math.min(4, bw * 0.3), fill: "Canvas", stroke: "currentColor", "stroke-width": 1.5 }));
+      }
+    }
+    s.appendChild(svg("line", { x1: left, y1: base, x2: W - left, y2: base, stroke: "currentColor" }));
+    var box = $("list");
+    box.textContent = "";
+    box.appendChild(s);
+    var more = Math.max(r.L - (r.L + r.upper > 0 ? sameShare(list, mine) / 2 : 0), 0);
+    box.appendChild(el("p", { "class": "small quiet" },
+      "The list. Black: more likely than what happened, " + more.toFixed(more < 0.995 ? 2 : 4) + " of it. Hatched: equally likely, " +
+      sameShare(list, mine).toPrecision(2) + ", and half of that counts. Open: less likely." +
+      (tries && tries.n ? " The dots are your tries." : "")));
+  }
+  function sameShare(list, mine) {
+    var s = 0;
+    for (var i = 0; i < list.length; i++) if (mine > 0 && Math.abs(list[i] - mine) <= 1e-9 * mine) s += list[i];
+    return s;
+  }
+
+  // ---- try it by hand --------------------------------------------------------
+  function drawRecipe() {
+    var ol = $("recipe");
+    rows.forEach(function (row) {
+      var what = row.name ? " (" + row.name + ")" : "";
+      if (row.kind === "count" && whole(row.a) && whole(row.b))
+        ol.appendChild(el("li", {}, "For each of the " + row.n + what + ", draw a number from 1 to " + row.b + ". " +
+          (row.a === 0 ? "None counts." : row.a + " or less counts.") + " Write down how many counted."));
+      else if (row.kind === "count")
+        ol.appendChild(el("li", {}, "For each of the " + row.n + what + ", let it count with a chance of " + row.a + " in " + row.b + ". Write down how many counted."));
+      else
+        ol.appendChild(el("li", {}, "A thousand chances" + what + ", each counting " + row.m + " times in a thousand. Write down how many counted. (The page draws from the list, which is the same thing.)"));
+    });
+    ol.appendChild(el("li", {}, now.how === "total" ? (rows.length > 1 ? "Add them up. That is one try." : "That is one try.") : "That row of counts is one try."));
+    ol.appendChild(el("li", {}, "Do it many times. Count the tries that were more likely than what happened, and add half of those equally likely. Divide by the number of tries. That is the luck."));
+  }
+  function tryIt(times) {
+    if (!now) return;
+    if (!tries) tries = { n: 0, more: 0, same: 0, at: now.shown ? new Float64Array(now.shown.length) : null, random: B.randomFrom(20261229) };
+    var mine = 0, t, i;
+    if (now.how === "each") for (i = 0; i < now.lists.length; i++) mine -= Math.log2(now.lists[i][now.seen[i]] || 0);
+    for (t = 0; t < times; t++) {
+      var total = 0, s = 0;
+      for (i = 0; i < now.lists.length; i++) {
+        var c = B.drawFromList(now.lists[i], tries.random);
+        total += c; s -= Math.log2(now.lists[i][c]);
+      }
+      tries.n++;
+      if (now.how === "total") {
+        tries.at[total]++;
+        var p = now.shown[total], q = now.k < now.shown.length ? now.shown[now.k] : 0;
+        if (q > 0 && Math.abs(p - q) <= 1e-9 * q) tries.same++; else if (p > q) tries.more++;
+      } else if (Math.abs(s - mine) <= 1.5e-8) tries.same++; else if (s < mine) tries.more++;
+    }
+    var estimate = (tries.more + tries.same / 2) / tries.n;
+    $("tally").textContent = "Of " + tries.n.toLocaleString("en-US") + " tries, " + tries.more.toLocaleString("en-US") +
+      " were more likely than what happened and " + tries.same.toLocaleString("en-US") + " equally likely: luck about " +
+      estimate.toFixed(tries.n >= 5000 ? 3 : 2) + ". The page's reading is " + showLuck(now.r.L, now.r.upper) + "." +
+      (Math.min(now.r.L, now.r.upper) * tries.n < 3 ? " Tries cannot see this far out: you would need about " +
+        oneIn(30 / Math.min(now.r.L, now.r.upper)).replace("one in ", "") + " of them. The list can." : "");
+    if (now.shown) drawList(now.shown, now.k, now.r);
+  }
+
+  // ---- start -----------------------------------------------------------------
+  EXAMPLES.forEach(function (example, i) {
+    var b = el("button", { "class": "plain" }, example.label);
+    b.addEventListener("click", function () { load(example); });
+    $("examples").append(b, i < EXAMPLES.length - 1 ? "; " : ".");
+  });
+  $("add").addEventListener("click", function () {
+    rows.push({ kind: rows.length ? rows[rows.length - 1].kind : "count", name: "", n: 20, a: 7, b: 10, m: 4, seen: 0 });
+    drawRows(); read();
+  });
+  document.querySelectorAll("input[name=reading]").forEach(function (radio) { radio.addEventListener("change", read); });
+  $("try100").addEventListener("click", function () { tryIt(100); });
+  $("try1000").addEventListener("click", function () { tryIt(1000); });
+  $("tryReset").addEventListener("click", function () { tries = null; $("tally").textContent = ""; if (now && now.shown) drawList(now.shown, now.k, now.r); });
+  load(EXAMPLES[0]);
+})();
+</script>
+</body>
+</html>

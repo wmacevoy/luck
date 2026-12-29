@@ -9,3 +9,7 @@ for path in sorted((Path(__file__).resolve().parent / "numbers").glob("ch*.py"))
     print(f"==== {path.name}")
     sys.stdout.flush()
     runpy.run_path(str(path), run_name="__main__")
+
+print("==== page_check.py")
+sys.stdout.flush()
+runpy.run_path(str(Path(__file__).resolve().parent / "page_check.py"), run_name="__main__")
